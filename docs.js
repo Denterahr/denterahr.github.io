@@ -13,7 +13,7 @@ window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff}body
 ".dx-body hr{border:0;border-top:1px solid #999;margin:10px 0}.dx-body img{max-width:100%}" +
 ".dx-body .vv.empty{display:inline-block;min-width:96px;border-bottom:1px dotted #555;vertical-align:baseline}.dx-body .vv.area{display:block;white-space:pre-wrap;min-height:62px;border-bottom:1px dotted #555}.dx-body .vv.area.empty{min-width:0}" +
 ".dx-body .vv{font-weight:600;color:#111}.dx-body .cb{font-size:16px;line-height:1}" +
-".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgw img.sg.st{height:80px;max-width:130px}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
+".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgw img.sg.st{height:80px;max-width:130px}.dx-body .sst{display:inline-flex;align-items:center;position:relative;vertical-align:middle}.dx-body .sst .sgst.on{position:relative;margin-inline-start:-48px;mix-blend-mode:multiply}.dx-body .sst img.sg.st{transform:rotate(-9deg);opacity:.92}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
 ".pt{width:100%;border-collapse:collapse}.pt>tbody>tr>td,.pt>thead>tr>td,.pt>tfoot>tr>td{padding:0;border:0}.sph{height:92px}.spf{height:74px}.phx{position:fixed;top:0;left:0;right:0;background:#fff}.pfx{position:fixed;bottom:0;left:0;right:0;background:#fff}.dx-body table.t tr{page-break-inside:avoid}.dx-body .keep,.dx-body table.jds,.dx-body table.sr,.dx-body .jdb li{page-break-inside:avoid;break-inside:avoid}.dx-body .bar,.dx-body h1,.dx-body h2,.dx-body h3,.dx-body h4{page-break-after:avoid;break-after:avoid}";
 window.DX_CSS = window.DOC_CSS +
 ".dx{--dxb:var(--border,#DEE5E9)}.dx-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.dx-search{flex:1;min-width:220px;max-width:380px}.dx-search input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px}" +
@@ -46,7 +46,7 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 ".dx-tabs button i{font-style:normal;background:var(--warn);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
 ".dx-rq{display:grid;gap:10px}.dx-rq label.dx-l{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}.dx-rq input[type=text],.dx-rq input[type=tel],.dx-rq select,.dx-rq textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}" +
 ".dx-rq .dx-ck{display:flex;flex-wrap:wrap;gap:6px}.dx-rq .dx-ck label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}.dx-rq .dx-ck label.done{opacity:.55}" +
-".dx-body .sig.stamp.on img{height:80px;max-width:130px}" +
+".dx-body .sig.stamp.on img{height:80px;max-width:130px}.dx-body .sst .sig.stamp{margin-inline-start:6px}.dx-body .sst .sig.stamp.on{position:relative;margin-inline-start:-48px;background:none;border-color:transparent;overflow:visible;mix-blend-mode:multiply}.dx-body .sst .sig.stamp.on img{transform:rotate(-9deg);opacity:.92}" +
 ".dx-dt{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit;text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}.dx-dt em{font-style:normal;color:var(--ink-faint)}.dx-dt svg{flex:none;opacity:.7}" +
 ".dx-cal{position:fixed;z-index:420;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.28);padding:10px;width:300px;font-size:13px}" +
 ".dx-cal .dx-st{margin-bottom:8px}.dx-cal .ch{display:flex;gap:4px;align-items:center;margin-bottom:6px}.dx-cal .ch select{flex:1;font-family:inherit;font-size:12.5px;padding:5px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink)}" +
@@ -120,13 +120,14 @@ function fname(s){ return String(s || 'document').replace(/[\\/:*?"<>|]+/g, ' ')
 /* ---------- macros: {{name|t}} [[sig role]] [[stamp]] [[cb text]] [[sigrow a|b|c]] ---------- */
 function chip(n, t){ return '<span class="v" data-v="' + esc(n) + '"' + (t ? ' data-t="' + t + '"' : '') + ' contenteditable="false">' + esc(n) + '</span>'; }
 function sigBox(role, stamp){ return '<span class="sig' + (stamp ? ' stamp' : '') + '" data-role="' + esc(role) + '" contenteditable="false"></span>'; }
+function sigOf(r){ r = r.trim(); return /\*$/.test(r) ? '<span class="sst" contenteditable="false">' + sigBox(r.replace(/\*$/, '').trim()) + sigBox('الختم', true) + '</span>' : sigBox(r); }
 function expand(h){
   h = String(h || '');
   h = h.replace(/\[\[sigrow ([^\]]+)\]\]/g, function(_, r){
     var rs = r.split('|');
-    return '<table class="t sr"><tbody><tr>' + rs.map(function(x){ x = x.trim(); return '<td><b>' + esc(x) + '</b><br>' + sigBox(x) + '<br><small>التاريخ: ' + chip('تاريخ ' + x, 'd') + '</small></td>'; }).join('') + '</tr></tbody></table>';
+    return '<table class="t sr"><tbody><tr>' + rs.map(function(x){ x = x.trim(); var nm = x.replace(/\*$/, '').trim(); return '<td><b>' + esc(nm) + '</b><br>' + sigOf(x) + '<br><small>التاريخ: ' + chip('تاريخ ' + nm, 'd') + '</small></td>'; }).join('') + '</tr></tbody></table>';
   });
-  h = h.replace(/\[\[sig ([^\]]+)\]\]/g, function(_, r){ return sigBox(r.trim()); });
+  h = h.replace(/\[\[sig ([^\]]+)\]\]/g, function(_, r){ return sigOf(r); });
   h = h.replace(/\[\[stamp\]\]/g, sigBox('الختم', true));
   h = h.replace(/\[\[cb ?([^\]]*)\]\]/g, function(_, t){ return '<span class="cb" contenteditable="false">☐</span>' + (t ? ' ' + t : ''); });
   h = h.replace(/\{\{([^}|]+)(?:\|([a-z]))?\}\}/g, function(_, n, t){ return chip(n.trim(), t); });
@@ -731,7 +732,7 @@ function sigMaker(host, role, cb, withMeta, stamp){
     '<div data-pn="u"' + (stamp ? '' : ' hidden') + '><label class="file-drop"><input type="file" accept="image/*" hidden>' + (stamp ? 'اضغط لاختيار صورة الختم (PNG / JPG) — صوّره على ورقة بيضاء' : 'اضغط لاختيار صورة التوقيع (PNG / JPG)') + '<br><small>تُزال الخلفية البيضاء تلقائيًا ويُقصّ الهامش</small></label><div class="dx-prev"></div></div>' +
     (withMeta ? '<div class="dx-meta"><input class="dx-mn" placeholder="' + (stamp ? 'اسم الختم (مثال: ختم الشركة، ختم فرع أبها)' : 'اسم صاحب التوقيع (اختياري)') + '">' +
       (stamp ? '' : '<select class="dx-mr">' + ROLES.map(function(r){ return '<option' + (r === role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>') +
-      '<label><input type="checkbox" class="dx-ma"> ' + (stamp ? 'وضعه تلقائيًا في مربعات الختم بالمستندات الجديدة' : 'تطبيقه تلقائيًا في المستندات الجديدة لهذا الدور') + '</label></div>' : '') +
+      '<label><input type="checkbox" class="dx-ma"' + (stamp && !DB.sigs.some(function(x){ return isStamp(x) && x.auto; }) ? ' checked' : '') + '> ' + (stamp ? 'وضعه تلقائيًا في مربعات الختم بالمستندات الجديدة' : 'تطبيقه تلقائيًا في المستندات الجديدة لهذا الدور') + '</label></div>' : '') +
     '<div class="btn-row dx-ok"><button type="button" class="btn sm" data-k="use">' + (withMeta ? (stamp ? 'حفظ الختم' : 'حفظ التوقيع') : 'استخدام') + '</button></div>';
   var cv = $('.dx-cv', host), ctx = cv.getContext('2d'), down = false, last = null, upImg = null, pane = stamp ? 'u' : 'd';
   ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0b66';
@@ -760,7 +761,7 @@ function sigPick(i){
   var dl = $('#dxSgDel', m); if(dl) dl.onclick = function(){ delete ST.sig[i]; paint(); m.close(); };
   sigMaker($('#dxSgMk', m), role, function(img){
     ST.sig[i] = img;
-    if($('#dxSgSv', m).checked){ DB.sigs.push({ id:uid(), name:'', role:stp ? STAMP : role, img:img, auto:false, kind:stp ? 'stamp' : '' }); save(); }
+    if($('#dxSgSv', m).checked){ DB.sigs.push({ id:uid(), name:'', role:stp ? STAMP : role, img:img, auto:stp && !DB.sigs.some(function(x){ return isStamp(x) && x.auto; }), kind:stp ? 'stamp' : '' }); save(); }
     paint(); m.close();
   }, false, stp);
 }
@@ -795,7 +796,7 @@ function docBody(html, vals, cbs, sig, blank, word){
   $$('.cb', d).forEach(function(el, i){ el.removeAttribute('contenteditable'); el.textContent = (!blank && cbs[i]) ? '☑' : '☐'; });
   $$('.sig', d).forEach(function(el, i){
     var s = !blank && sig[i], st = el.classList.contains('stamp');
-    var sp = document.createElement('span'); sp.className = 'sgw'; sp.setAttribute('data-si', i);
+    var sp = document.createElement('span'); sp.className = 'sgw' + (st ? ' sgst' + (s ? ' on' : '') : ''); sp.setAttribute('data-si', i);
     sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? 70 : 46) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 80 : 120) + '" height="' + (st ? 70 : 46) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
     el.parentNode.replaceChild(sp, el);
   });
