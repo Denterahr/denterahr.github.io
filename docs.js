@@ -13,7 +13,7 @@ window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff}body
 ".dx-body hr{border:0;border-top:1px solid #999;margin:10px 0}.dx-body img{max-width:100%}" +
 ".dx-body .vv.empty{display:inline-block;min-width:96px;border-bottom:1px dotted #555;vertical-align:baseline}.dx-body .vv.area{display:block;white-space:pre-wrap;min-height:62px;border-bottom:1px dotted #555}.dx-body .vv.area.empty{min-width:0}" +
 ".dx-body .vv{font-weight:600;color:#111}.dx-body .cb{font-size:16px;line-height:1}" +
-".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
+".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgw img.sg.st{height:80px;max-width:130px}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
 ".pt{width:100%;border-collapse:collapse}.pt>tbody>tr>td,.pt>thead>tr>td,.pt>tfoot>tr>td{padding:0;border:0}.sph{height:92px}.spf{height:74px}.phx{position:fixed;top:0;left:0;right:0;background:#fff}.pfx{position:fixed;bottom:0;left:0;right:0;background:#fff}.dx-body table.t tr{page-break-inside:avoid}.dx-body .keep,.dx-body table.jds,.dx-body table.sr,.dx-body .jdb li{page-break-inside:avoid;break-inside:avoid}.dx-body .bar,.dx-body h1,.dx-body h2,.dx-body h3,.dx-body h4{page-break-after:avoid;break-after:avoid}";
 window.DX_CSS = window.DOC_CSS +
 ".dx{--dxb:var(--border,#DEE5E9)}.dx-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.dx-search{flex:1;min-width:220px;max-width:380px}.dx-search input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px}" +
@@ -46,6 +46,16 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 ".dx-tabs button i{font-style:normal;background:var(--warn);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
 ".dx-rq{display:grid;gap:10px}.dx-rq label.dx-l{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}.dx-rq input[type=text],.dx-rq input[type=tel],.dx-rq select,.dx-rq textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}" +
 ".dx-rq .dx-ck{display:flex;flex-wrap:wrap;gap:6px}.dx-rq .dx-ck label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}.dx-rq .dx-ck label.done{opacity:.55}" +
+".dx-body .sig.stamp.on img{height:80px;max-width:130px}" +
+".dx-dt{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit;text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}.dx-dt em{font-style:normal;color:var(--ink-faint)}.dx-dt svg{flex:none;opacity:.7}" +
+".dx-cal{position:fixed;z-index:420;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.28);padding:10px;width:300px;font-size:13px}" +
+".dx-cal .dx-st{margin-bottom:8px}.dx-cal .ch{display:flex;gap:4px;align-items:center;margin-bottom:6px}.dx-cal .ch select{flex:1;font-family:inherit;font-size:12.5px;padding:5px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink)}" +
+".dx-cal .nv{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:16px;line-height:1}" +
+".dx-cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.dx-cal .cg b{font-size:10.5px;color:var(--ink-faint);font-weight:600;padding:3px 0}" +
+".dx-cal .cg button{border:0;background:none;border-radius:7px;padding:4px 0;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink);line-height:1.2}.dx-cal .cg button small{display:block;font-size:9px;color:var(--ink-faint)}" +
+".dx-cal .cg button:hover{background:var(--surface-alt)}.dx-cal .cg button.td{outline:1.5px solid var(--accent)}.dx-cal .cg button.sl{background:var(--primary);color:#fff}.dx-cal .cg button.sl small{color:#dfe3ff}" +
+".dx-cal .cf{display:flex;gap:6px;justify-content:space-between;margin-top:8px}.dx-cal .cf button{font-family:inherit}" +
+".dx-si.stp img{height:80px}" +
 ".dx-link{display:flex;gap:6px}.dx-link input{flex:1;direction:ltr;text-align:left;font-family:monospace;font-size:12px}.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}";
 /* Dentera — المستندات الرسمية (official documents module). Loaded after index.html; needs window.__SITE__ and window.DENTERA_DOCS (docs-data.js). */
 (function(){
@@ -64,7 +74,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function uid(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function load(){
   if(LOADED) return; LOADED = true;
-  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); }catch(e){}
+  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); if(j.cal) DB.cal = j.cal; }catch(e){}
 }
 function save(){
   try{ localStorage.setItem(LSK, JSON.stringify(DB)); return true; }
@@ -83,7 +93,27 @@ function download(name, blob){
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-function fmtDate(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s == null ? '' : s); }
+/* a date value is ISO "yyyy-mm-dd", plus "@h" when it is to be shown in the Hijri (Umm al-Qura) calendar */
+var HF = null;
+function hParts(iso){
+  if(!HF) HF = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day:'numeric', month:'numeric', year:'numeric', timeZone:'UTC' });
+  var o = {}; HF.formatToParts(new Date(iso + 'T00:00:00Z')).forEach(function(p){ if(p.type === 'day') o.d = +p.value; else if(p.type === 'month') o.m = +p.value; else if(p.type === 'year') o.y = parseInt(p.value, 10); });
+  return o;
+}
+function isoAdd(iso, n){ var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function hToIso(y, m){ /* first day of Hijri month y/m */
+  var iso = new Date(Date.UTC(2000, 0, 1) + Math.round(((y - 1420) * 12 + (m - 9)) * 29.530588 - 23) * 864e5).toISOString().slice(0, 10);
+  for(var i = 0; i < 40; i++){ var p = hParts(iso), diff = ((y - p.y) * 12 + (m - p.m)) * 30 + (1 - p.d); if(!diff) return iso; iso = isoAdd(iso, diff); }
+  return iso;
+}
+function p2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})(@h)?/.exec(String(s || ''));
+  if(!m) return String(s == null ? '' : s);
+  if(!m[4]) return m[3] + '/' + m[2] + '/' + m[1];
+  var h = hParts(m[1] + '-' + m[2] + '-' + m[3]), ltr = ST.cur && dirOf(ST.cur) === 'ltr';
+  return p2(h.d) + '/' + p2(h.m) + '/' + h.y + (ltr ? ' AH' : ' هـ');
+}
 function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function fname(s){ return String(s || 'document').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); }
 
@@ -198,7 +228,7 @@ function render(){
   }).join('');
   v.innerHTML = '<div class="dx">' +
     '<div class="dx-top"><div class="dx-search"><input id="dxQ" type="search" placeholder="ابحث عن مستند…" value="' + esc(ST.q) + '"></div><div class="btn-row">' +
-      '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">مكتبة التواقيع</button>' +
+      '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">التواقيع والأختام</button>' +
       '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
     '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button><button class="' + (ST.tab === 'req' ? 'on' : '') + '" data-tab="req">طلبات التوقيع' + (REQ.signedNew ? '<i>' + REQ.signedNew + '</i>' : '') + '</button></div>' +
     (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
@@ -285,31 +315,39 @@ function wireFill(){
   var ops = emps.map(function(e, i){ return '<option value="' + esc(e.name + ' — ' + (e.employee_id || '')) + '"></option>'; }).join('');
   var fields = vs.map(function(x, i){
     var val = ST.vals[x.n] || '';
-    var inp = x.t === 'a' ? '<textarea rows="3" data-n="' + esc(x.n) + '">' + esc(val) + '</textarea>' : '<input ' + (x.t === 'd' ? 'type="date"' : 'type="text"') + ' data-n="' + esc(x.n) + '" value="' + esc(val) + '">';
+    var inp = x.t === 'a' ? '<textarea rows="3" data-n="' + esc(x.n) + '">' + esc(val) + '</textarea>' : x.t === 'd' ? '<button type="button" class="dx-dt" data-n="' + esc(x.n) + '">' + (val ? esc(fmtDate(val)) : '<em>اختر التاريخ</em>') + ICAL + '</button>' : '<input type="text" data-n="' + esc(x.n) + '" value="' + esc(val) + '">';
     return '<div class="dx-f"><label>' + esc(x.n) + '</label>' + inp + '</div>';
   }).join('');
-  var sg = $$('#dxBody .sig').map(function(el, i){ return '<button class="dx-sg" data-i="' + i + '"><span>' + esc(el.getAttribute('data-role')) + '</span><i>توقيع</i></button>'; }).join('');
+  var sg = $$('#dxBody .sig').map(function(el, i){ return '<button class="dx-sg" data-i="' + i + '"><span>' + esc(el.getAttribute('data-role')) + '</span><i>' + (el.classList.contains('stamp') ? 'ختم' : 'توقيع') + '</i></button>'; }).join('');
   side.innerHTML = '<div class="dx-sp"><h5>تعبئة تلقائية من بيانات الموظفين</h5>' + (emps.length ? '<input id="dxEmp" list="dxEmpL" placeholder="ابحث باسم الموظف أو رقمه…" value="' + esc(ST.emp) + '" autocomplete="off"><datalist id="dxEmpL">' + ops + '</datalist><div class="dx-h">يُعبّأ ما يطابق أسماء المتغيرات (الاسم، رقم الهوية، المسمى…). وتبقى جميع الحقول قابلة للتعديل.</div>' : '<div class="dx-h">بيانات الموظفين غير محمّلة؛ عبّئ الحقول يدويًا.</div>') + '</div>' +
     '<div class="dx-sp"><div class="dx-row"><h5>بيانات المستند (' + vs.length + ')</h5><button class="btn ghost sm" id="dxToday">تواريخ اليوم</button></div>' + (fields || '<div class="dx-h">لا توجد متغيرات في هذا القالب. يمكنك إضافتها من «تعديل القالب».</div>') + '</div>' +
-    (sg ? '<div class="dx-sp"><h5>التواقيع (' + $$('#dxBody .sig').length + ')</h5><div class="dx-sgs">' + sg + '</div><div class="dx-h">اضغط على مربع التوقيع داخل الصفحة أو على الزر لاختيار توقيع محفوظ أو رسمه أو رفع صورته.</div></div>' : '') +
+    (sg ? '<div class="dx-sp"><h5>التواقيع والأختام (' + $$('#dxBody .sig').length + ')</h5><div class="dx-sgs">' + sg + '</div><div class="dx-h">اضغط على مربع التوقيع داخل الصفحة أو على الزر لاختيار توقيع محفوظ أو رسمه أو رفع صورته.</div></div>' : '') +
+    '<div class="dx-sp"><button class="btn ghost sm" id="dxAddSt">+ إضافة مربع ختم لهذا المستند</button><div class="dx-h">يُضاف في آخر المستند لهذه النسخة فقط، ثم اضغط عليه لاختيار الختم.</div></div>' +
     '<div class="dx-sp"><button class="btn ghost sm" id="dxClr">مسح البيانات المعبأة</button></div>';
   paint();
-  $$('[data-n]', side).forEach(function(i){ i.addEventListener('input', function(){ ST.vals[i.getAttribute('data-n')] = i.value; paint(); }); });
+  $$('[data-n]', side).forEach(function(i){ if(i.classList.contains('dx-dt')) i.onclick = function(){ datePick(i); }; else i.addEventListener('input', function(){ ST.vals[i.getAttribute('data-n')] = i.value; paint(); }); });
   var emp = $('#dxEmp'); if(emp) emp.addEventListener('change', function(){
     var q = emp.value.trim(), m = emps.filter(function(e){ return (e.name + ' — ' + (e.employee_id || '')) === q; })[0];
     if(!m && q){ var c = emps.filter(function(e){ return e.name.indexOf(q) > -1 || String(e.employee_id || '') === q || String(e.national_id || '') === q; }); if(c.length === 1) m = c[0]; else if(c.length > 1){ toast('يوجد أكثر من موظف مطابق — اختر من القائمة'); return; } }
     if(!m) return; emp.value = m.name + ' — ' + (m.employee_id || '');
     ST.emp = emp.value; fillFromEmp(m); wireFill(); toast('تمت التعبئة من بيانات: ' + m.name);
   });
-  $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(x.t === 'd' && !ST.vals[x.n]) ST.vals[x.n] = today(); }); wireFill(); };
+  $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(x.t === 'd' && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); }); wireFill(); };
   $('#dxClr').onclick = function(){ if(confirm('مسح كل البيانات والتواقيع المعبأة في هذه الصفحة؟')){ ST.vals = {}; ST.cbs = {}; ST.sig = {}; ST.emp = ''; wireFill(); } };
   $$('.dx-sg', side).forEach(function(b){ b.onclick = function(){ sigPick(+b.getAttribute('data-i')); }; });
+  $('#dxAddSt').onclick = function(){
+    ST.html += '<div class="dx-stw" style="text-align:' + (dirOf(ST.cur) === 'ltr' ? 'right' : 'left') + ';margin-top:12px">' + sigBox(STAMP, true) + '</div>';
+    var n = $$('#dxBody .sig').length, au = DB.sigs.filter(function(x){ return x.auto && isStamp(x); })[0];
+    if(au) ST.sig[n] = au.img;
+    renderWS(); var b = $$('#dxBody .sig')[n]; if(b) b.scrollIntoView({ block:'center', behavior:'smooth' });
+    if(!au) sigPick(n);
+  };
   $('#dxPage').onclick = function(e){
     var el = e.target.closest ? e.target.closest('.v,.cb,.sig') : null; if(!el) return;
     var body = $('#dxBody');
     if(el.classList.contains('cb')){ var i = $$('.cb', body).indexOf(el); ST.cbs[i] = !ST.cbs[i]; paint(); }
     else if(el.classList.contains('sig')) sigPick($$('.sig', body).indexOf(el));
-    else { var n = el.getAttribute('data-v'), f = $$('[data-n]', side).filter(function(x){ return x.getAttribute('data-n') === n; })[0]; if(f){ f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); } }
+    else { var n = el.getAttribute('data-v'), f = $$('[data-n]', side).filter(function(x){ return x.getAttribute('data-n') === n; })[0]; if(f){ f.scrollIntoView({ block:'center', behavior:'smooth' }); if(f.classList.contains('dx-dt')) datePick(f); else f.focus(); } }
   };
   $('#dxPdf').onclick = exportPdf; $('#dxDoc').onclick = function(){ exportWord(ST.cur, false); }; $('#dxPrint').onclick = printDoc; $('#dxSaveI').onclick = saveInstance; $('#dxSend').onclick = sendDlg;
 }
@@ -597,6 +635,63 @@ function modal(title, html, wide){
   m.close = close; return m;
 }
 
+/* ---------- calendar (Gregorian / Hijri Umm al-Qura) ---------- */
+var ICAL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round"/></svg>';
+var GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var HM = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+var WD = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+function datePick(btn){
+  var old = $('.dx-cal'); if(old){ var same = old.dataFor === btn; old.close(); if(same) return; }
+  var n = btn.getAttribute('data-n'), v = ST.vals[n] || '', m0 = /^(\d{4}-\d{2}-\d{2})(@h)?/.exec(v);
+  var cal = m0 ? (m0[2] ? 'h' : 'g') : (DB.cal || 'g'), sel = m0 ? m0[1] : '', cur = sel || today();
+  var box = document.createElement('div'); box.className = 'dx-cal'; box.dataFor = btn; box.setAttribute('dir', 'rtl'); document.body.appendChild(box);
+  function first(){ if(cal === 'g') return cur.slice(0, 8) + '01'; var h = hParts(cur); return hToIso(h.y, h.m); }
+  function set(val){
+    if(val){ ST.vals[n] = val + (cal === 'h' ? '@h' : ''); DB.cal = cal; save(); } else delete ST.vals[n];
+    btn.innerHTML = (ST.vals[n] ? esc(fmtDate(ST.vals[n])) : '<em>اختر التاريخ</em>') + ICAL; paint();
+  }
+  function draw(){
+    var f = first(), td = today(), days = [], d = f, mo, yr;
+    if(cal === 'g'){ mo = +f.slice(5, 7); yr = +f.slice(0, 4); while(+d.slice(5, 7) === mo){ days.push(d); d = isoAdd(d, 1); } }
+    else { var h = hParts(f); mo = h.m; yr = h.y; while(hParts(d).m === mo){ days.push(d); d = isoAdd(d, 1); } }
+    var yrs = '', y0 = cal === 'g' ? 1930 : 1350, y1 = cal === 'g' ? 2070 : 1490;
+    for(var y = y1; y >= y0; y--) yrs += '<option value="' + y + '"' + (y === yr ? ' selected' : '') + '>' + y + (cal === 'h' ? ' هـ' : '') + '</option>';
+    var pad = new Date(f + 'T00:00:00Z').getUTCDay(), cells = '';
+    for(var i = 0; i < pad; i++) cells += '<span></span>';
+    days.forEach(function(x){
+      var main = cal === 'g' ? +x.slice(8) : hParts(x).d, sub = cal === 'g' ? hParts(x).d : +x.slice(8);
+      cells += '<button type="button" data-d="' + x + '" class="' + (x === td ? 'td ' : '') + (x === sel ? 'sl' : '') + '">' + main + '<small>' + sub + '</small></button>';
+    });
+    box.innerHTML = '<div class="dx-st"><button type="button" data-c="g" class="' + (cal === 'g' ? 'on' : '') + '">ميلادي</button><button type="button" data-c="h" class="' + (cal === 'h' ? 'on' : '') + '">هجري</button></div>' +
+      '<div class="ch"><button type="button" class="nv" data-s="-1" title="الشهر السابق">›</button><select data-k="m">' + (cal === 'g' ? GM : HM).map(function(x, i){ return '<option value="' + (i + 1) + '"' + (i + 1 === mo ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select><select data-k="y">' + yrs + '</select><button type="button" class="nv" data-s="1" title="الشهر التالي">‹</button></div>' +
+      '<div class="cg">' + WD.map(function(w){ return '<b>' + w + '</b>'; }).join('') + cells + '</div>' +
+      '<div class="cf"><button type="button" class="btn sm" data-a="t">اليوم</button>' + (ST.vals[n] ? '<button type="button" class="btn ghost sm danger-txt" data-a="x">مسح</button>' : '') + '<button type="button" class="btn ghost sm" data-a="c">إغلاق</button></div>';
+    $$('.dx-st button', box).forEach(function(b){ b.onclick = function(){ cal = b.getAttribute('data-c'); DB.cal = cal; save(); if(sel) set(sel); draw(); }; });
+    $$('.nv', box).forEach(function(b){ b.onclick = function(){ cur = +b.getAttribute('data-s') > 0 ? days[days.length - 1] : days[0]; cur = isoAdd(cur, +b.getAttribute('data-s')); draw(); }; });
+    $$('select', box).forEach(function(s){ s.onchange = function(){
+      var mm = +$('[data-k=m]', box).value, yy = +$('[data-k=y]', box).value;
+      cur = cal === 'g' ? yy + '-' + p2(mm) + '-01' : hToIso(yy, mm); draw();
+    }; });
+    $$('.cg button', box).forEach(function(b){ b.onclick = function(){ sel = b.getAttribute('data-d'); set(sel); close(); }; });
+    $('[data-a=t]', box).onclick = function(){ sel = today(); set(sel); close(); };
+    var cx = $('[data-a=x]', box); if(cx) cx.onclick = function(){ sel = ''; set(''); close(); };
+    $('[data-a=c]', box).onclick = close;
+    place();
+  }
+  function place(){
+    var r = btn.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = Math.min(Math.max(8, r.right - w), vw - w - 8), top = r.bottom + 6; if(top + h > vh - 8) top = Math.max(8, r.top - h - 6);
+    box.style.left = left + 'px'; box.style.top = top + 'px';
+  }
+  function out(e){ if(!box.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); }
+  function key(e){ if(e.key === 'Escape') close(); }
+  function close(){ box.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', key); window.removeEventListener('resize', close); }
+  box.close = close;
+  setTimeout(function(){ document.addEventListener('mousedown', out, true); }, 0);
+  document.addEventListener('keydown', key); window.addEventListener('resize', close);
+  draw();
+}
+
 /* ---------- signatures ---------- */
 function trimCanvas(c, maxW){
   var ctx = c.getContext('2d'), w = c.width, h = c.height, d = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
@@ -629,13 +724,16 @@ function imgToSig(file){
     fr.readAsDataURL(file);
   });
 }
-function sigMaker(host, role, cb, withMeta){
-  host.innerHTML = '<div class="dx-st"><button type="button" class="on" data-p="d">رسم التوقيع</button><button type="button" data-p="u">رفع صورة التوقيع</button></div>' +
-    '<div data-pn="d"><canvas class="dx-cv" width="640" height="220"></canvas><div class="btn-row"><button type="button" class="btn ghost sm" data-k="clr">مسح</button></div><div class="dx-h">ارسم توقيعك بالماوس أو بإصبعك على الشاشة.</div></div>' +
-    '<div data-pn="u" hidden><label class="file-drop"><input type="file" accept="image/*" hidden>اضغط لاختيار صورة التوقيع (PNG / JPG)<br><small>تُزال الخلفية البيضاء تلقائيًا ويُقصّ الهامش</small></label><div class="dx-prev"></div></div>' +
-    (withMeta ? '<div class="dx-meta"><input class="dx-mn" placeholder="اسم صاحب التوقيع (اختياري)"><select class="dx-mr">' + ROLES.map(function(r){ return '<option' + (r === role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select><label><input type="checkbox" class="dx-ma"> تطبيقه تلقائيًا في المستندات الجديدة لهذا الدور</label></div>' : '') +
-    '<div class="btn-row dx-ok"><button type="button" class="btn sm" data-k="use">' + (withMeta ? 'حفظ التوقيع' : 'استخدام') + '</button></div>';
-  var cv = $('.dx-cv', host), ctx = cv.getContext('2d'), down = false, last = null, upImg = null, pane = 'd';
+function sigMaker(host, role, cb, withMeta, stamp){
+  host.innerHTML = (stamp ? '<div class="dx-st"><button type="button" data-p="u" class="on">رفع صورة الختم</button><button type="button" data-p="d">رسم</button></div>'
+      : '<div class="dx-st"><button type="button" class="on" data-p="d">رسم التوقيع</button><button type="button" data-p="u">رفع صورة التوقيع</button></div>') +
+    '<div data-pn="d"' + (stamp ? ' hidden' : '') + '><canvas class="dx-cv" width="640" height="220"></canvas><div class="btn-row"><button type="button" class="btn ghost sm" data-k="clr">مسح</button></div><div class="dx-h">ارسم توقيعك بالماوس أو بإصبعك على الشاشة.</div></div>' +
+    '<div data-pn="u"' + (stamp ? '' : ' hidden') + '><label class="file-drop"><input type="file" accept="image/*" hidden>' + (stamp ? 'اضغط لاختيار صورة الختم (PNG / JPG) — صوّره على ورقة بيضاء' : 'اضغط لاختيار صورة التوقيع (PNG / JPG)') + '<br><small>تُزال الخلفية البيضاء تلقائيًا ويُقصّ الهامش</small></label><div class="dx-prev"></div></div>' +
+    (withMeta ? '<div class="dx-meta"><input class="dx-mn" placeholder="' + (stamp ? 'اسم الختم (مثال: ختم الشركة، ختم فرع أبها)' : 'اسم صاحب التوقيع (اختياري)') + '">' +
+      (stamp ? '' : '<select class="dx-mr">' + ROLES.map(function(r){ return '<option' + (r === role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>') +
+      '<label><input type="checkbox" class="dx-ma"> ' + (stamp ? 'وضعه تلقائيًا في مربعات الختم بالمستندات الجديدة' : 'تطبيقه تلقائيًا في المستندات الجديدة لهذا الدور') + '</label></div>' : '') +
+    '<div class="btn-row dx-ok"><button type="button" class="btn sm" data-k="use">' + (withMeta ? (stamp ? 'حفظ الختم' : 'حفظ التوقيع') : 'استخدام') + '</button></div>';
+  var cv = $('.dx-cv', host), ctx = cv.getContext('2d'), down = false, last = null, upImg = null, pane = stamp ? 'u' : 'd';
   ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0b66';
   function pt(e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * cv.width / r.width, y:(e.clientY - r.top) * cv.height / r.height }; }
   cv.addEventListener('pointerdown', function(e){ down = true; last = pt(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 2, 0, 7); ctx.fillStyle = '#0b0b66'; ctx.fill(); });
@@ -646,35 +744,42 @@ function sigMaker(host, role, cb, withMeta){
   var fi = $('input[type=file]', host); fi.onchange = function(){ if(!fi.files[0]) return; imgToSig(fi.files[0]).then(function(u){ upImg = u; $('.dx-prev', host).innerHTML = '<img src="' + u + '" alt="">'; }, function(e){ upImg = null; $('.dx-prev', host).innerHTML = '<div class="dx-h err">' + esc(e.message) + '</div>'; }); };
   $('[data-k=use]', host).onclick = function(){
     var img = pane === 'd' ? trimCanvas(cv, 420) : upImg;
-    if(!img) return toast(pane === 'd' ? 'ارسم التوقيع أولًا' : 'اختر صورة التوقيع أولًا', 'err');
-    cb(img, withMeta ? { name:$('.dx-mn', host).value.trim(), role:$('.dx-mr', host).value, auto:$('.dx-ma', host).checked } : null);
+    if(!img) return toast(pane === 'd' ? 'ارسم ' + (stamp ? 'الختم' : 'التوقيع') + ' أولًا' : 'اختر صورة ' + (stamp ? 'الختم' : 'التوقيع') + ' أولًا', 'err');
+    cb(img, withMeta ? { name:$('.dx-mn', host).value.trim(), role:stamp ? STAMP : $('.dx-mr', host).value, auto:$('.dx-ma', host).checked, kind:stamp ? 'stamp' : '' } : null);
   };
 }
 function sigPick(i){
   var el = $$('#dxBody .sig')[i]; if(!el) return;
-  var role = el.getAttribute('data-role'), lib = DB.sigs.slice().sort(function(a, b){ return (b.role === role) - (a.role === role); });
-  var m = modal('التوقيع — ' + role, '<div class="dx-st"><button type="button" class="on" data-t="s">التواقيع المحفوظة (' + lib.length + ')</button><button type="button" data-t="n">توقيع جديد</button></div>' +
-    '<div data-tp="s">' + (lib.length ? '<div class="dx-sl">' + lib.map(function(s){ return '<button type="button" class="dx-si" data-id="' + s.id + '"><img src="' + s.img + '" alt=""><b>' + esc(s.name || s.role) + '</b><small>' + esc(s.role) + (s.auto ? ' · تلقائي' : '') + '</small></button>'; }).join('') + '</div>' : '<div class="dx-empty">لا توجد تواقيع محفوظة. أنشئ توقيعًا من التبويب «توقيع جديد».</div>') + (ST.sig[i] ? '<div class="btn-row"><button type="button" class="btn ghost sm danger-txt" id="dxSgDel">إزالة التوقيع من هذا المربع</button></div>' : '') + '</div>' +
-    '<div data-tp="n" hidden><div id="dxSgMk"></div><label class="dx-sv"><input type="checkbox" id="dxSgSv"> حفظ في مكتبة التواقيع لاستخدامه لاحقًا</label></div>');
+  var role = el.getAttribute('data-role'), stp = el.classList.contains('stamp'), W = stp ? 'الختم' : 'التوقيع';
+  var lib = DB.sigs.filter(function(x){ return isStamp(x) === stp; }).sort(function(a, b){ return (b.role === role) - (a.role === role); });
+  var m = modal((stp ? 'الختم' : 'التوقيع') + ' — ' + role, '<div class="dx-st"><button type="button" class="on" data-t="s">' + (stp ? 'الأختام المحفوظة' : 'التواقيع المحفوظة') + ' (' + lib.length + ')</button><button type="button" data-t="n">' + (stp ? 'ختم جديد' : 'توقيع جديد') + '</button></div>' +
+    '<div data-tp="s">' + (lib.length ? '<div class="dx-sl">' + lib.map(function(s){ return '<button type="button" class="dx-si' + (stp ? ' stp' : '') + '" data-id="' + s.id + '"><img src="' + s.img + '" alt=""><b>' + esc(s.name || s.role) + '</b><small>' + esc(stp ? 'ختم' : s.role) + (s.auto ? ' · تلقائي' : '') + '</small></button>'; }).join('') + '</div>' : '<div class="dx-empty">' + (stp ? 'لا توجد أختام محفوظة. ارفع صورة الختم من التبويب «ختم جديد».' : 'لا توجد تواقيع محفوظة. أنشئ توقيعًا من التبويب «توقيع جديد».') + '</div>') + (ST.sig[i] ? '<div class="btn-row"><button type="button" class="btn ghost sm danger-txt" id="dxSgDel">إزالة ' + W + ' من هذا المربع</button></div>' : '') + '</div>' +
+    '<div data-tp="n" hidden><div id="dxSgMk"></div><label class="dx-sv"><input type="checkbox" id="dxSgSv"' + (stp ? ' checked' : '') + '> حفظ في ' + (stp ? 'مكتبة الأختام' : 'مكتبة التواقيع') + ' لاستخدامه لاحقًا</label></div>');
   $$('.dx-st button', m).forEach(function(b){ b.onclick = function(){ var t = b.getAttribute('data-t'); $$('.dx-st button', m).forEach(function(x){ x.classList.toggle('on', x === b); }); $$('[data-tp]', m).forEach(function(p){ p.hidden = p.getAttribute('data-tp') !== t; }); }; });
   $$('.dx-si', m).forEach(function(b){ b.onclick = function(){ var s = DB.sigs.filter(function(x){ return x.id === b.getAttribute('data-id'); })[0]; if(s){ ST.sig[i] = s.img; paint(); m.close(); } }; });
   var dl = $('#dxSgDel', m); if(dl) dl.onclick = function(){ delete ST.sig[i]; paint(); m.close(); };
   sigMaker($('#dxSgMk', m), role, function(img){
     ST.sig[i] = img;
-    if($('#dxSgSv', m).checked){ DB.sigs.push({ id:uid(), name:'', role:role, img:img, auto:false }); save(); }
+    if($('#dxSgSv', m).checked){ DB.sigs.push({ id:uid(), name:'', role:stp ? STAMP : role, img:img, auto:false, kind:stp ? 'stamp' : '' }); save(); }
     paint(); m.close();
-  }, false);
+  }, false, stp);
 }
-function sigLib(){
-  var m = modal('مكتبة التواقيع الإلكترونية', '<div id="dxSL"></div><h5 class="dx-h5">إضافة توقيع / ختم جديد</h5><div id="dxSM"></div>', true);
+var STAMP = 'الختم';
+function isStamp(x){ return x.kind === 'stamp' || x.role === STAMP; }
+function sigLib(tab){
+  var kind = tab === 'stamp' ? 'stamp' : 'sig';
+  var m = modal('مكتبة التواقيع والأختام', '<div class="dx-st" id="dxLT"><button type="button" data-k="sig">التواقيع</button><button type="button" data-k="stamp">الأختام</button></div><div id="dxSL"></div><h5 class="dx-h5" id="dxSH"></h5><div id="dxSM"></div>', true);
   function list(){
-    $('#dxSL', m).innerHTML = DB.sigs.length ? '<div class="dx-sl">' + DB.sigs.map(function(s){ return '<div class="dx-si"><img src="' + s.img + '" alt=""><b>' + esc(s.name || s.role) + '</b><small>' + esc(s.role) + '</small><label class="dx-au"><input type="checkbox" data-id="' + s.id + '"' + (s.auto ? ' checked' : '') + '> تلقائي</label><button type="button" class="btn ghost sm danger-txt" data-del="' + s.id + '">حذف</button></div>'; }).join('') + '</div>' : '<div class="dx-empty">المكتبة فارغة.</div>';
-    $$('[data-del]', m).forEach(function(b){ b.onclick = function(){ if(confirm('حذف هذا التوقيع؟')){ DB.sigs = DB.sigs.filter(function(s){ return s.id !== b.getAttribute('data-del'); }); save(); list(); } }; });
+    var st = kind === 'stamp', items = DB.sigs.filter(function(x){ return isStamp(x) === st; });
+    $$('#dxLT button', m).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-k') === kind); b.textContent = (b.getAttribute('data-k') === 'stamp' ? 'الأختام' : 'التواقيع') + ' (' + DB.sigs.filter(function(x){ return isStamp(x) === (b.getAttribute('data-k') === 'stamp'); }).length + ')'; });
+    $('#dxSL', m).innerHTML = items.length ? '<div class="dx-sl">' + items.map(function(s){ return '<div class="dx-si' + (st ? ' stp' : '') + '"><img src="' + s.img + '" alt=""><b>' + esc(s.name || (st ? 'ختم' : s.role)) + '</b><small>' + esc(st ? 'ختم' : s.role) + '</small><label class="dx-au"><input type="checkbox" data-id="' + s.id + '"' + (s.auto ? ' checked' : '') + '> تلقائي</label><button type="button" class="btn ghost sm danger-txt" data-del="' + s.id + '">حذف</button></div>'; }).join('') + '</div>' : '<div class="dx-empty">' + (st ? 'لا توجد أختام بعد. ارفع صورة ختم المنشأة أدناه.' : 'المكتبة فارغة.') + '</div>';
+    $$('[data-del]', m).forEach(function(b){ b.onclick = function(){ if(confirm(st ? 'حذف هذا الختم؟' : 'حذف هذا التوقيع؟')){ DB.sigs = DB.sigs.filter(function(s){ return s.id !== b.getAttribute('data-del'); }); save(); list(); } }; });
     $$('.dx-au input', m).forEach(function(c){ c.onchange = function(){ DB.sigs.forEach(function(s){ if(s.id === c.getAttribute('data-id')) s.auto = c.checked; }); save(); }; });
+    $('#dxSH', m).textContent = st ? 'إضافة ختم جديد' : 'إضافة توقيع جديد';
   }
-  list();
-  function mk(role){ sigMaker($('#dxSM', m), role, function(img, meta){ DB.sigs.push({ id:uid(), name:meta.name, role:meta.role, img:img, auto:meta.auto }); if(save()){ toast('تمت إضافة التوقيع'); list(); mk(meta.role); } }, true); }
-  mk('الموظف');
+  function mk(role){ var st = kind === 'stamp'; sigMaker($('#dxSM', m), st ? STAMP : role, function(img, meta){ DB.sigs.push({ id:uid(), name:meta.name, role:meta.role, img:img, auto:meta.auto, kind:meta.kind }); if(save()){ toast(st ? 'تمت إضافة الختم' : 'تمت إضافة التوقيع'); list(); mk(meta.role); } }, true, st); }
+  $$('#dxLT button', m).forEach(function(b){ b.onclick = function(){ kind = b.getAttribute('data-k'); list(); mk('الموظف'); }; });
+  list(); mk('الموظف');
 }
 
 /* ---------- export ---------- */
@@ -691,7 +796,7 @@ function docBody(html, vals, cbs, sig, blank, word){
   $$('.sig', d).forEach(function(el, i){
     var s = !blank && sig[i], st = el.classList.contains('stamp');
     var sp = document.createElement('span'); sp.className = 'sgw'; sp.setAttribute('data-si', i);
-    sp.innerHTML = s ? '<img class="sg" src="' + s + '" height="' + (st ? 70 : 46) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 80 : 120) + '" height="' + (st ? 70 : 46) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
+    sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? 70 : 46) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 80 : 120) + '" height="' + (st ? 70 : 46) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
     el.parentNode.replaceChild(sp, el);
   });
   return d.innerHTML;
@@ -962,7 +1067,7 @@ function helpDlg(){
   modal('دليل الاستخدام', '<div class="dx-guide"><div><b>1</b><h5>تعبئة مستند وتحميله</h5><p>اختر المستند ← «تعبئة وتصدير». اختر موظفًا لتعبئة بياناته تلقائيًا أو اكتب الحقول يدويًا، اضغط على مربعات التوقيع لاختيار توقيع محفوظ أو رسمه أو رفعه، ثم حمّل PDF أو Word أو اطبع.</p></div>' +
     '<div><b>2</b><h5>تعديل قالب</h5><p>«تعديل القالب» يفتح المحرر: شريط الأدوات للتنسيق والجداول، «إدراج متغيّر» لإضافة خانات قابلة للتعبئة (تظهر كشرائح زرقاء)، و«مربع توقيع / سطر توقيعات / مربع ختم» بعد اختيار الدور. لا تنس «حفظ القالب».</p></div>' +
     '<div><b>3</b><h5>رفع قالب جديد</h5><p>«رفع قالب (Word / HTML)» يحوّل ملف Word إلى قالب قابل للتعديل، ويحوّل الخانات النقطية إلى متغيّرات. بعد الرفع أدرج بقية المتغيّرات والتواقيع ثم احفظ.</p></div>' +
-    '<div><b>4</b><h5>التواقيع الإلكترونية</h5><p>«مكتبة التواقيع»: ارسم التوقيع أو ارفع صورته (تُزال الخلفية البيضاء تلقائيًا)، واختر الدور (مثل المدير العام). فعّل «تلقائي» ليُوضع في كل مستند جديد يحتوي هذا الدور.</p></div>' +
+    '<div><b>4</b><h5>التواقيع والأختام</h5><p>«التواقيع والأختام»: في تبويب التواقيع ارسم التوقيع أو ارفع صورته واختر الدور (مثل المدير العام). وفي تبويب الأختام ارفع صورة الختم (تُزال الخلفية البيضاء تلقائيًا). فعّل «تلقائي» ليُوضع في كل مستند جديد. ولإضافة ختم لمستند لا يحتوي مربع ختم اضغط «إضافة مربع ختم لهذا المستند». التواريخ تُختار من التقويم (ميلادي أو هجري) بالضغط على خانة التاريخ.</p></div>' +
     '<div><b>5</b><h5>إرسال مستند للتوقيع عن بُعد</h5><p>من «تعبئة وتصدير» اضغط «إرسال للتوقيع»، واختر خانة المستلم (يوقّع عن نفسه فقط)، واكتب رقم واتساب إن أردت. ينشأ رابط آمن مؤقت: انسخه أو أرسله عبر واتساب مباشرة. عند توقيعه يظهر في تبويب «طلبات التوقيع»؛ افتح «النسخة الموقّعة» وأكمل توقيعات الاعتماد والختم.</p></div>' +
     '<div><b>6</b><h5>أين تُحفظ بياناتي؟</h5><p>في هذا المتصفح فقط. استخدم «نسخة احتياطية» للنقل بين الأجهزة أو للاحتفاظ بنسخة آمنة.</p></div></div>', true);
 }
