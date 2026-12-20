@@ -42,12 +42,17 @@ window.DX_CSS = window.DOC_CSS +
 ".dx-toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink,#171A33);color:var(--bg,#fff);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:400;max-width:90vw}.dx-toast.show{opacity:1;transform:translate(-50%,0)}.dx-toast.err{background:var(--danger,#B23A34);color:#fff}" +
 "@media (max-width:1000px){.dx-main{grid-template-columns:minmax(0,1fr)}.dx-side{position:static;max-height:none}.dx-acts{margin-inline-start:0}.dx-grid{grid-template-columns:1fr}}" +
 "@media print{body>*:not(.dx-printroot){display:none!important}}";
+window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--warn)}.dx-tags span.st-s{background:var(--ok-soft);color:var(--ok)}.dx-tags span.st-x{background:var(--surface-alt);color:var(--ink-faint)}" +
+".dx-tabs button i{font-style:normal;background:var(--warn);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
+".dx-rq{display:grid;gap:10px}.dx-rq label.dx-l{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}.dx-rq input[type=text],.dx-rq input[type=tel],.dx-rq select,.dx-rq textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}" +
+".dx-rq .dx-ck{display:flex;flex-wrap:wrap;gap:6px}.dx-rq .dx-ck label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}.dx-rq .dx-ck label.done{opacity:.55}" +
+".dx-link{display:flex;gap:6px}.dx-link input{flex:1;direction:ltr;text-align:left;font-family:monospace;font-size:12px}.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}";
 /* Dentera — المستندات الرسمية (official documents module). Loaded after index.html; needs window.__SITE__ and window.DENTERA_DOCS (docs-data.js). */
 (function(){
 'use strict';
 var LSK = 'dnt_docs_v1';
-var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', jd:'الأوصاف الوظيفية', mine:'قوالبي' };
-var ROLES = ['الموظف','المتقدم للوظيفة','مدير الموارد البشرية','المدير العام','المدير المالي','الطبيب المعالج','المسؤول المباشر','مدير القسم','المقابِل','المدير الطبي','الشاهد','المُستلم'];
+var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', priv:'الامتيازات السريرية', jd:'الأوصاف الوظيفية', mine:'قوالبي' };
+var ROLES = ['الموظف','المتقدم للوظيفة','مدير الموارد البشرية','المدير العام','المدير المالي','الطبيب المعالج','المسؤول المباشر','مدير القسم','المقابِل','المدير الطبي','الطبيب المتقدم','لجنة الاعتماد والامتيازات','الشاهد','المُستلم'];
 var STD = ['الاسم','رقم الهوية','رقم الموظف','الجنسية','المسمى الوظيفي','القسم','الفرع','رقم الجوال','البريد الإلكتروني','الجنس','تاريخ المباشرة','الراتب الأساسي','بدل السكن','بدل النقل','بدل الإعاشة','الراتب الإجمالي','اسم البنك','رقم الحساب','التاريخ|d'];
 var DB = { over:{}, custom:{}, sigs:[], saved:[] };
 var ST = { q:'', cat:'all', tab:'lib', cur:null, mode:'fill', html:'', dirty:false, emp:'', vals:{}, cbs:{}, sig:{}, lh:true, tplMeta:null, savedId:null };
@@ -117,7 +122,7 @@ function varsOf(html){
 
 /* ---------- employees ---------- */
 var MAP = [
-  [/^(الاسم|اسم الموظف|اسم المتدرب|الاسم الرباعي|اسم المتقدم|اسم المرشح|Name)$/, 'name'], [/^(رقم الهوية|رقم الهوية \/ الإقامة|الهوية|رقم الإقامة|ID No)$/, 'national_id'], [/^(رقم الموظف|الرقم الوظيفي)$/, 'employee_id'],
+  [/^(الاسم|اسم الموظف|اسم المتدرب|الاسم الرباعي|اسم المتقدم|اسم المرشح|Name)$/, 'name'], [/^(رقم الهوية|رقم الهوية \/ الإقامة|الهوية|رقم الإقامة|ID No|ID Number)$/, 'national_id'], [/^(رقم الموظف|الرقم الوظيفي|Employee No\.?)$/, 'employee_id'], [/^(SCFHS Reg\. No\.|رقم التصنيف المهني|رقم التسجيل المهني)$/, 'scfhs'],
   [/^(الجنسية|Nationality)$/, 'nationality'], [/^(المسمى الوظيفي|المهنة|الوظيفة|Job Title)$/, 'job_title'], [/^(الفرع|اسم الفرع)$/, 'branch'], [/^(القسم|الإدارة|الإدارة \/ القسم|Department)$/, 'department'],
   [/^(رقم الجوال|رقم الهاتف|الجوال|رقم الموبايل)$/, 'mobile'], [/^(البريد الإلكتروني|الإيميل)$/, 'email'], [/^الجنس$/, 'gender'], [/^تاريخ الميلاد$/, 'dob'], [/^(تاريخ المباشرة|تاريخ بداية العمل|تاريخ التعيين)$/, 'start'],
   [/^(الراتب الأساسي|الحالي - أساسي)$/, 'basic'], [/^(بدل السكن|الحالي - سكن)$/, 'housing'], [/^(بدل النقل|الحالي - مواصلات)$/, 'transport'], [/^بدل الإعاشة$/, 'food'], [/^(الراتب الإجمالي|الحالي - إجمالي)$/, 'total'],
@@ -129,7 +134,22 @@ function empList(){
   var out = []; ['employees','other_contracts'].forEach(function(k){ (D[k] || []).forEach(function(r){ if(r && r.name) out.push(r); }); });
   return out;
 }
+function nmKey(s){ return String(s || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function scfhsOf(e){
+  var D = null; try{ D = SITE && SITE.getDATA && SITE.getDATA(); }catch(x){}
+  if(!D) return '';
+  var id = String(e.national_id || '').trim(), nm = nmKey(e.name), hit = '';
+  ['clinical_staff', 'doctors_docs', 'doctors_master'].some(function(k){
+    return (D[k] || []).some(function(r){
+      var no = r && (r.classification_no || r.scfhs_no); if(!no || no === 'N/A') return false;
+      if((id && String(r.national_id || '').trim() === id) || (nm && nmKey(r.name) === nm)){ hit = String(no); return true; }
+      return false;
+    });
+  });
+  return hit;
+}
 function empVal(e, f){
+  if(f === 'scfhs') return scfhsOf(e);
   var v = e[f]; if(v == null && f === 'basic' && e.salary != null) v = e.salary;
   if(v == null || v === '') return '';
   if(f === 'start' || f === 'dob') return /^\d{4}-/.test(v) ? v : '';
@@ -180,14 +200,16 @@ function render(){
     '<div class="dx-top"><div class="dx-search"><input id="dxQ" type="search" placeholder="ابحث عن مستند…" value="' + esc(ST.q) + '"></div><div class="btn-row">' +
       '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">مكتبة التواقيع</button>' +
       '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
-    '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button></div>' +
-    (ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
+    '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button><button class="' + (ST.tab === 'req' ? 'on' : '') + '" data-tab="req">طلبات التوقيع' + (REQ.signedNew ? '<i>' + REQ.signedNew + '</i>' : '') + '</button></div>' +
+    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
       : (saved ? '<div class="dx-grid">' + saved + '</div>' : '<div class="dx-empty">لا توجد نسخ محفوظة بعد. افتح أي مستند، عبّئ بياناته ثم اضغط «حفظ نسخة».</div>')) +
     '<div class="dx-note">القوالب والتواقيع المرفوعة تُحفظ في هذا المتصفح فقط. لنقلها إلى جهاز آخر استخدم «نسخة احتياطية».</div></div>';
   $('#dxQ').addEventListener('input', function(e){ ST.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('#dxQ'); n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} });
   $$('.dx-chip').forEach(function(b){ b.onclick = function(){ ST.cat = b.getAttribute('data-cat'); render(); }; });
   $$('.dx-tabs button').forEach(function(b){ b.onclick = function(){ ST.tab = b.getAttribute('data-tab'); render(); }; });
   $$('[data-a]', v).forEach(function(b){ b.onclick = function(){ libAct(b.getAttribute('data-a'), b.getAttribute('data-id')); }; });
+  if(ST.tab === 'req'){ REQ.signedNew = 0; wireReqList(v); }
+  reqWatch();
   $('#dxUp').onclick = uploadDlg; $('#dxNew').onclick = newTpl; $('#dxSigs').onclick = function(){ sigLib(); }; $('#dxBk').onclick = backupDlg; $('#dxHelp').onclick = helpDlg;
 }
 function libAct(a, id){
@@ -229,7 +251,7 @@ function renderWS(){
     '<div class="dx-seg"><button class="' + (!edit ? 'on' : '') + '" data-m="fill">تعبئة وتصدير</button><button class="' + (edit ? 'on' : '') + '" data-m="edit">تعديل القالب</button></div>' +
     '<div class="btn-row dx-acts">' + (edit
       ? '<button class="btn sm" id="dxSaveT">حفظ القالب</button>' + (isMine(ST.cur) ? '' : '<button class="btn ghost sm" id="dxRst">استعادة الأصل</button>') + '<label class="dx-lhc"><select id="dxDir"><option value="rtl">اتجاه: عربي (يمين ← يسار)</option><option value="ltr">اتجاه: English (LTR)</option></select></label>'
-      : '<button class="btn sm" id="dxPdf">تحميل PDF</button><button class="btn sm" id="dxDoc">تحميل Word</button><button class="btn ghost sm" id="dxPrint">طباعة</button><button class="btn ghost sm" id="dxSaveI">حفظ نسخة</button>') +
+      : '<button class="btn sm" id="dxPdf">تحميل PDF</button><button class="btn sm" id="dxDoc">تحميل Word</button><button class="btn ghost sm" id="dxPrint">طباعة</button><button class="btn ghost sm" id="dxSaveI">حفظ نسخة</button><button class="btn sm wa" id="dxSend">إرسال للتوقيع</button>') +
     '<label class="dx-lhc"><input type="checkbox" id="dxLh"' + (ST.lh ? ' checked' : '') + '> ترويسة دنتيرا</label></div></div>' +
     '<div class="dx-main"><aside class="dx-side" id="dxSide"></aside><section class="dx-stage">' + (edit ? toolbarHTML() : '') + '<div class="dx-scroll" id="dxScroll"><div class="dx-page" id="dxPage" dir="' + dirOf(ST.cur) + '">' + pageHTML(ST.html, edit) + '</div></div></section></div></div>';
   $('#dxBack').onclick = function(){ if(edit && ST.dirty && !confirm('لديك تعديلات غير محفوظة على القالب. هل تريد تجاهلها؟')) return; ST.cur = null; ST.dirty = false; render(); window.scrollTo(0, 0); };
@@ -289,7 +311,7 @@ function wireFill(){
     else if(el.classList.contains('sig')) sigPick($$('.sig', body).indexOf(el));
     else { var n = el.getAttribute('data-v'), f = $$('[data-n]', side).filter(function(x){ return x.getAttribute('data-n') === n; })[0]; if(f){ f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); } }
   };
-  $('#dxPdf').onclick = exportPdf; $('#dxDoc').onclick = function(){ exportWord(ST.cur, false); }; $('#dxPrint').onclick = printDoc; $('#dxSaveI').onclick = saveInstance;
+  $('#dxPdf').onclick = exportPdf; $('#dxDoc').onclick = function(){ exportWord(ST.cur, false); }; $('#dxPrint').onclick = printDoc; $('#dxSaveI').onclick = saveInstance; $('#dxSend').onclick = sendDlg;
 }
 function saveInstance(){
   var t = getTpl(ST.cur), who = ST.vals['الاسم'] || ST.vals['اسم الموظف'] || ST.emp.split(' — ')[0] || '';
@@ -668,7 +690,7 @@ function docBody(html, vals, cbs, sig, blank, word){
   $$('.cb', d).forEach(function(el, i){ el.removeAttribute('contenteditable'); el.textContent = (!blank && cbs[i]) ? '☑' : '☐'; });
   $$('.sig', d).forEach(function(el, i){
     var s = !blank && sig[i], st = el.classList.contains('stamp');
-    var sp = document.createElement('span'); sp.className = 'sgw';
+    var sp = document.createElement('span'); sp.className = 'sgw'; sp.setAttribute('data-si', i);
     sp.innerHTML = s ? '<img class="sg" src="' + s + '" height="' + (st ? 70 : 46) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 80 : 120) + '" height="' + (st ? 70 : 46) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
     el.parentNode.replaceChild(sp, el);
   });
@@ -739,6 +761,128 @@ function printDoc(){
     f.onload = null; setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('تعذّرت الطباعة', 'err'); } setTimeout(function(){ f.remove(); }, 4000); }, 500);
   });
 }
+/* ---------- remote signing: share link + WhatsApp ----------
+   A request is one Firestore document  sign/{token}  (token = 32 random characters, the only key to it).
+   The admin creates it; the recipient opens  sign.html#{token}  without an account, draws the signature for
+   the boxes assigned to them and sends it back. The security rules (see the rules block given with this
+   feature) let a visitor read one request by its token until it expires, and only add the signatures. */
+var REQ = { list:null, err:'', unsub:null, seen:{}, signedNew:0 };
+function fdb(){ try{ return window.firebase && firebase.apps && firebase.apps.length ? firebase.firestore() : null; }catch(e){ return null; } }
+function fuser(){ try{ return firebase.auth().currentUser; }catch(e){ return null; } }
+function token(){ var a = new Uint8Array(24), c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789', o = ''; crypto.getRandomValues(a); for(var i = 0; i < a.length; i++) o += c[a[i] % c.length]; return o + Date.now().toString(36).slice(-4); }
+function signUrl(t){ return location.origin + location.pathname.replace(/[^\/]*$/, '') + 'sign.html#' + t; }
+function waNum(s){
+  var d = String(s || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '');
+  if(/^05\d{8}$/.test(d)) d = '966' + d.slice(1); else if(/^5\d{8}$/.test(d)) d = '966' + d;
+  return /^\d{8,15}$/.test(d) ? d : '';
+}
+function waLink(num, text){ return 'https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(text); }
+function dAr(ms){ var d = new Date(ms); return isNaN(d) ? '' : d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { day:'numeric', month:'long', year:'numeric' }); }
+function tsMs(t){ return t && t.toMillis ? t.toMillis() : (t && t.seconds ? t.seconds * 1000 : (typeof t === 'number' ? t : 0)); }
+function reqMsg(name, title, url, exp){ return 'السلام عليكم' + (name ? ' ' + name : '') + '،\nنرجو مراجعة وتوقيع المستند «' + title + '» من دنتيرا عبر الرابط التالي:\n' + url + '\nالرابط صالح حتى ' + dAr(exp) + '.'; }
+function reqStatus(r){ return r.status === 'signed' ? 's' : (tsMs(r.expiresAt) < Date.now() ? 'x' : 'p'); }
+var SELF = /^(الموظف|الطبيب المتقدم|المتقدم للوظيفة|المتدرب|المُستلم|المستلم|Employee|Applicant)$/;
+var REQ_ST = { p:'بانتظار التوقيع', s:'تم التوقيع', x:'منتهي الصلاحية' };
+
+function sendDlg(){
+  var db = fdb(), u = fuser();
+  if(!db || !u) return toast('إرسال المستند للتوقيع يحتاج الاتصال بقاعدة البيانات وتسجيل الدخول.', 'err');
+  var t = getTpl(ST.cur), boxes = $$('#dxBody .sig');
+  if(!boxes.length) return toast('لا يحتوي هذا المستند على مربعات توقيع. أضفها من «تعديل القالب».', 'err');
+  var name0 = ST.vals['الاسم'] || ST.vals['Name'] || ST.vals['اسم الموظف'] || ST.vals['اسم المتقدم'] || '';
+  var phone0 = ST.vals['رقم الجوال'] || ST.vals['الجوال'] || '';
+  if(!phone0 && ST.emp){ var e0 = empList().filter(function(e){ return (e.name + ' — ' + (e.employee_id || '')) === ST.emp; })[0]; if(e0 && e0.mobile) phone0 = e0.mobile; }
+  /* the recipient signs only for themself (employee / applicant); approvals and the stamp stay with the admin */
+  var mine = boxes.map(function(b, i){ return i; }).filter(function(i){ return !boxes[i].classList.contains('stamp'); });
+  if(!mine.length) return toast('لا يحتوي هذا المستند على مربع توقيع للمستلم.', 'err');
+  var pick = mine.filter(function(i){ return SELF.test(boxes[i].getAttribute('data-role')); });
+  if(!pick.length) pick = [mine[0]];
+  var m = modal('إرسال للتوقيع — ' + t.t, '<div class="dx-rq" id="dxRq">' +
+    '<div><label class="dx-l">خانة المستلم (يوقّع عن نفسه فقط)</label><div class="dx-ck">' + mine.map(function(i){ var b = boxes[i]; return '<label' + (ST.sig[i] ? ' class="done" title="موقّع مسبقًا — سيُستبدل بتوقيع المستلم"' : '') + '><input type="checkbox" value="' + i + '"' + (pick.indexOf(i) > -1 ? ' checked' : '') + '> ' + esc(b.getAttribute('data-role')) + (ST.sig[i] ? ' ✓' : '') + '</label>'; }).join('') + '</div><div class="dx-h">تبقى خانات الاعتماد والختم للإدارة: بعد عودة توقيع المستلم افتح «النسخة الموقّعة» وأكملها.</div></div>' +
+    '<div><label class="dx-l" for="dxRqN">اسم المستلم</label><input type="text" id="dxRqN" value="' + esc(name0) + '" placeholder="مثال: د. سارة العتيبي"></div>' +
+    '<div><label class="dx-l" for="dxRqP">رقم واتساب (اختياري)</label><input type="tel" id="dxRqP" dir="ltr" value="' + esc(phone0) + '" placeholder="05xxxxxxxx أو +9665xxxxxxxx"><div class="dx-h">إذا كتبت الرقم يفتح واتساب على محادثته مباشرة والرسالة جاهزة؛ اضغط «إرسال» في واتساب.</div></div>' +
+    '<div><label class="dx-l" for="dxRqD">صلاحية الرابط</label><select id="dxRqD"><option value="1">يوم واحد</option><option value="3">3 أيام</option><option value="7" selected>7 أيام</option><option value="14">14 يومًا</option><option value="30">30 يومًا</option></select></div>' +
+    '<div class="dx-h">يستطيع أي شخص لديه الرابط فتح المستند وبياناته حتى انتهاء الصلاحية، فأرسله للمستلم فقط. بعد التوقيع يصلك في «طلبات التوقيع».</div>' +
+    '<div class="btn-row"><button type="button" class="btn sm" id="dxRqGo">إنشاء رابط التوقيع</button></div><div id="dxRqOut"></div></div>');
+  $('#dxRqGo', m).onclick = function(){
+    var slots = $$('.dx-ck input:checked', m).map(function(x){ return +x.value; });
+    if(!slots.length) return toast('اختر مربع توقيع واحدًا على الأقل', 'err');
+    var to = $('#dxRqN', m).value.trim(), ph = $('#dxRqP', m).value.trim(), num = waNum(ph), days = +$('#dxRqD', m).value;
+    if(ph && !num) return toast('رقم الجوال غير صحيح. اكتبه مثل 0551234567 أو ‎+966551234567', 'err');
+    var go = $('#dxRqGo', m); go.disabled = true; go.textContent = 'جاري الإنشاء…';
+    if(!ST.savedId) saveInstance();
+    var tk = token(), exp = Date.now() + days * 864e5, sigKeep = {};
+    Object.keys(ST.sig).forEach(function(k){ if(ST.sig[k] && slots.indexOf(+k) < 0) sigKeep[k] = ST.sig[k]; });
+    var rec = { v:1, tpl:ST.cur, title:t.t, dir:dirOf(ST.cur), lh:!!ST.lh, foot:FOOT,
+      body:docBody(ST.html, ST.vals, ST.cbs, sigKeep, false, false), html:ST.html, vals:ST.vals, cbs:ST.cbs, sig:sigKeep,
+      slotKeys:slots.map(String), roles:slots.map(function(i){ return boxes[i].getAttribute('data-role'); }), to:{ name:to, phone:num },
+      status:'pending', createdAt:firebase.firestore.FieldValue.serverTimestamp(), expiresAt:firebase.firestore.Timestamp.fromMillis(exp), createdBy:u.uid, savedId:ST.savedId || '' };
+    db.collection('sign').doc(tk).set(rec).then(function(){
+      var url = signUrl(tk), msg = reqMsg(to, t.t, url, exp);
+      $('#dxRqOut', m).innerHTML = '<div class="status success">تم إنشاء رابط التوقيع.</div><div class="dx-link" style="margin-top:8px"><input type="text" readonly value="' + esc(url) + '"><button type="button" class="btn ghost sm" id="dxRqC">نسخ الرابط</button></div>' +
+        '<div class="btn-row" style="margin-top:8px"><a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(num, msg)) + '">' + (num ? 'إرسال عبر واتساب إلى ' + esc(ph) : 'مشاركة عبر واتساب') + '</a>' + (navigator.share ? '<button type="button" class="btn ghost sm" id="dxRqS">مشاركة…</button>' : '') + '</div>';
+      $('#dxRqC', m).onclick = function(){ copyTxt(url); };
+      var sh = $('#dxRqS', m); if(sh) sh.onclick = function(){ navigator.share({ title:t.t, text:msg }).catch(function(){}); };
+      go.hidden = true;
+    }).catch(function(e){
+      go.disabled = false; go.textContent = 'إنشاء رابط التوقيع';
+      $('#dxRqOut', m).innerHTML = '<div class="status error">' + esc(reqErr(e)) + '</div>';
+    });
+  };
+}
+function reqErr(e){
+  var c = e && e.code || '';
+  if(c === 'permission-denied') return 'قاعدة البيانات رفضت الطلب. أضف قواعد «sign» إلى Firestore Rules (من إعدادات Firebase) ثم أعد المحاولة.';
+  if(/too large|exceeds the maximum/i.test(e && e.message || '')) return 'المستند كبير جدًا للإرسال (أكثر من 1 ميغابايت). قلّل التواقيع أو الصور المضافة.';
+  return 'تعذّر إنشاء الرابط: ' + (e && e.message ? e.message : e);
+}
+function copyTxt(s){
+  (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function(){ toast('تم نسخ الرابط'); }, function(){ window.prompt('انسخ الرابط:', s); });
+}
+function reqWatch(){
+  if(REQ.unsub) return; var db = fdb(), u = fuser(); if(!db || !u) return;
+  REQ.unsub = db.collection('sign').orderBy('createdAt', 'desc').limit(200).onSnapshot(function(snap){
+    var first = REQ.list === null; REQ.err = '';
+    REQ.list = snap.docs.map(function(d){ var x = d.data(); x.id = d.id; return x; });
+    REQ.list.forEach(function(r){
+      if(r.status === 'signed' && REQ.seen[r.id] === 'pending' && !first){ REQ.signedNew++; toast('وقّع ' + (r.signerName || (r.to && r.to.name) || 'المستلم') + ' على «' + r.title + '»'); }
+      REQ.seen[r.id] = r.status;
+    });
+    if(!ST.cur && SITE && SITE.state && SITE.state.tab === 'docs') render();
+  }, function(e){ REQ.err = reqErr(e); REQ.list = REQ.list || []; REQ.unsub = null; if(!ST.cur && ST.tab === 'req') render(); });
+}
+function reqListHTML(){
+  if(!fdb() || !fuser()) return '<div class="dx-empty">طلبات التوقيع تحتاج الاتصال بقاعدة البيانات وتسجيل الدخول.</div>';
+  if(REQ.err) return '<div class="status error">' + esc(REQ.err) + '</div>';
+  if(REQ.list === null) return '<div class="dx-empty">جاري التحميل…</div>';
+  if(!REQ.list.length) return '<div class="dx-empty">لا توجد طلبات توقيع بعد. افتح أي مستند ← «تعبئة وتصدير» ← «إرسال للتوقيع».</div>';
+  return '<div class="dx-grid">' + REQ.list.map(function(r){
+    var st = reqStatus(r), to = r.to || {};
+    return '<div class="dx-card"><div class="dx-ci">' + icoDoc() + '</div><div class="dx-cb"><h4>' + esc(r.title) + '</h4><div class="dx-en">' + esc((r.signerName || to.name || '—') + ' · ' + (r.roles || []).join('، ')) + '</div>' +
+      '<div class="dx-tags"><span class="st-' + st + '">' + REQ_ST[st] + '</span><span>' + (st === 's' ? 'وُقّع ' + esc(dAr(tsMs(r.signedAt))) : 'أُرسل ' + esc(dAr(tsMs(r.createdAt)))) + '</span>' + (st === 'p' ? '<span>ينتهي ' + esc(dAr(tsMs(r.expiresAt))) + '</span>' : '') + '</div></div>' +
+      '<div class="dx-ca">' + (st === 's' ? '<button class="btn sm" data-r="open" data-id="' + r.id + '">فتح النسخة الموقّعة</button>' : '') +
+      (st === 'p' ? '<button class="btn sm wa" data-r="wa" data-id="' + r.id + '">واتساب</button><button class="btn ghost sm" data-r="copy" data-id="' + r.id + '">نسخ الرابط</button>' : '') +
+      '<button class="btn ghost sm danger-txt" data-r="del" data-id="' + r.id + '">حذف</button></div></div>';
+  }).join('') + '</div>';
+}
+function wireReqList(v){
+  $$('[data-r]', v).forEach(function(b){ b.onclick = function(){
+    var r = (REQ.list || []).filter(function(x){ return x.id === b.getAttribute('data-id'); })[0], a = b.getAttribute('data-r'); if(!r) return;
+    if(a === 'copy') return copyTxt(signUrl(r.id));
+    if(a === 'wa'){ var to = r.to || {}; return window.open(waLink(to.phone, reqMsg(to.name, r.title, signUrl(r.id), tsMs(r.expiresAt))), '_blank', 'noopener'); }
+    if(a === 'del'){ if(confirm('حذف طلب التوقيع؟ سيتوقف الرابط عن العمل.' + (r.status === 'signed' ? ' افتح النسخة الموقّعة أولًا إن لم تحفظها.' : ''))) fdb().collection('sign').doc(r.id).delete().then(function(){ toast('تم حذف الطلب'); }, function(e){ toast(reqErr(e), 'err'); }); return; }
+    if(a === 'open') openSigned(r);
+  }; });
+}
+function openSigned(r){
+  if(!getTpl(r.tpl)) return toast('القالب الأصلي لهذا المستند غير موجود في هذا المتصفح', 'err');
+  var sig = Object.assign({}, r.sig || {}, r.signed || {});
+  var rec = { id:r.savedId || uid(), tpl:r.tpl, title:r.title, who:r.signerName || (r.to && r.to.name) || '', at:Date.now(), html:r.html, vals:r.vals || {}, cbs:r.cbs || {}, sig:sig, lh:r.lh !== false };
+  var i = DB.saved.map(function(s){ return s.id; }).indexOf(rec.id);
+  if(i >= 0){ var old = DB.saved[i]; Object.keys(old.sig || {}).forEach(function(k){ if(!rec.sig[k]) rec.sig[k] = old.sig[k]; }); DB.saved[i] = rec; } else DB.saved.push(rec);
+  save(); openTpl(r.tpl, 'fill', rec); toast('تم وضع التوقيع وحفظ النسخة في «النسخ المحفوظة»');
+}
+
 /* ---------- upload / backup / help ---------- */
 var OK_TAG = /^(P|H[1-6]|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH|UL|OL|LI|B|STRONG|I|EM|U|BR|HR|IMG|SPAN|DIV|SUP|SUB|COL|COLGROUP|CAPTION)$/;
 function clean(node){
@@ -819,7 +963,8 @@ function helpDlg(){
     '<div><b>2</b><h5>تعديل قالب</h5><p>«تعديل القالب» يفتح المحرر: شريط الأدوات للتنسيق والجداول، «إدراج متغيّر» لإضافة خانات قابلة للتعبئة (تظهر كشرائح زرقاء)، و«مربع توقيع / سطر توقيعات / مربع ختم» بعد اختيار الدور. لا تنس «حفظ القالب».</p></div>' +
     '<div><b>3</b><h5>رفع قالب جديد</h5><p>«رفع قالب (Word / HTML)» يحوّل ملف Word إلى قالب قابل للتعديل، ويحوّل الخانات النقطية إلى متغيّرات. بعد الرفع أدرج بقية المتغيّرات والتواقيع ثم احفظ.</p></div>' +
     '<div><b>4</b><h5>التواقيع الإلكترونية</h5><p>«مكتبة التواقيع»: ارسم التوقيع أو ارفع صورته (تُزال الخلفية البيضاء تلقائيًا)، واختر الدور (مثل المدير العام). فعّل «تلقائي» ليُوضع في كل مستند جديد يحتوي هذا الدور.</p></div>' +
-    '<div><b>5</b><h5>أين تُحفظ بياناتي؟</h5><p>في هذا المتصفح فقط. استخدم «نسخة احتياطية» للنقل بين الأجهزة أو للاحتفاظ بنسخة آمنة.</p></div></div>', true);
+    '<div><b>5</b><h5>إرسال مستند للتوقيع عن بُعد</h5><p>من «تعبئة وتصدير» اضغط «إرسال للتوقيع»، واختر خانة المستلم (يوقّع عن نفسه فقط)، واكتب رقم واتساب إن أردت. ينشأ رابط آمن مؤقت: انسخه أو أرسله عبر واتساب مباشرة. عند توقيعه يظهر في تبويب «طلبات التوقيع»؛ افتح «النسخة الموقّعة» وأكمل توقيعات الاعتماد والختم.</p></div>' +
+    '<div><b>6</b><h5>أين تُحفظ بياناتي؟</h5><p>في هذا المتصفح فقط. استخدم «نسخة احتياطية» للنقل بين الأجهزة أو للاحتفاظ بنسخة آمنة.</p></div></div>', true);
 }
 
 /* ---------- boot ---------- */
