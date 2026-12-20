@@ -8,7 +8,7 @@
 <title>توقيع مستند — دنتيرا</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
-:root{--ink:#171A33;--soft:#5b6078;--line:#dfe2ec;--navy:#141480;--teal:#0CB8CD;--ok:#0c8a3e;--bad:#B23A34;--bg:#f4f6fa}
+:root{--ink:#17183F;--soft:#4B4D63;--line:#E5E1D9;--navy:#141480;--teal:#0CB8CD;--ok:#25735E;--bad:#B4423C;--bg:#F5F3EE;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8}
 .top{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px;justify-content:center}
@@ -55,7 +55,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function ms(t){ return t && t.toMillis ? t.toMillis() : 0; }
 function dAr(m){ var d = new Date(m); return isNaN(d) ? '' : d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { day:'numeric', month:'long', year:'numeric' }); }
 function stop(title, text){ app.innerHTML = '<div class="card center"><h2>' + esc(title) + '</h2><p>' + esc(text || '') + '</p></div>'; }
-function css(){ var s = document.createElement('style'); s.textContent = (window.DOC_CSS || '').replace(/@page\{[^}]*\}|html,body\{[^}]*\}|body\{[^}]*\}/g, ''); document.head.appendChild(s); }
+function css(){ var s = document.createElement('style'); s.textContent = (window.DOC_CSS || '').replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:(?:html,)?body\{[^}]*\})+/g, '$1'); document.head.appendChild(s); }
 
 function page(signedMap){
   var d = document.createElement('div'); d.innerHTML = R.body;
