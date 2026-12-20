@@ -23,6 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans A
 @keyframes pl{50%{background:#ffeaa8}}
 label.f{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 input[type=text]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px}
+.mt{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}.mt button{font:inherit;font-weight:700;font-size:13.5px;border-radius:999px;padding:8px 14px;border:1px solid #c9cfe0;background:#fff;color:var(--navy);cursor:pointer}.mt button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#fi{display:block;margin:6px 0;font:inherit;max-width:100%}.upv{min-height:110px;border:1.5px dashed #9aa3bd;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;padding:10px;background:repeating-conic-gradient(#f3f4f6 0 25%,#fff 0 50%) 0 0/16px 16px}.upv img{max-height:160px;max-width:100%}
 canvas{width:100%;height:auto;aspect-ratio:640/220;border:1.5px dashed #9aa3bd;border-radius:10px;background:#fff;touch-action:none;display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:10px 18px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
@@ -76,12 +78,16 @@ function done(signedMap, who, at){
 
 function show(){
   var to = R.to || {}, roles = R.roles || [];
-  app.innerHTML = '<div class="card"><h2>' + esc(R.title) + '</h2><p>مرحبًا' + (to.name ? ' ' + esc(to.name) : '') + '، أرسلت لك دنتيرا هذا المستند للتوقيع. راجعه أولًا، ثم ارسم توقيعك في الأسفل واضغط «اعتماد التوقيع وإرساله».</p>' +
+  app.innerHTML = '<div class="card"><h2>' + esc(R.title) + '</h2><p>مرحبًا' + (to.name ? ' ' + esc(to.name) : '') + '، أرسلت لك دنتيرا هذا المستند للتوقيع. راجعه أولًا، ثم ارسم توقيعك أو ارفع صورة توقيعك أو ختمك في الأسفل واضغط «اعتماد التوقيع وإرساله».</p>' +
     '<div class="roles">' + roles.map(function(r){ return '<span>' + esc(r) + '</span>'; }).join('') + '</div><p style="font-size:13px">الرابط صالح حتى ' + esc(dAr(ms(R.expiresAt))) + '.</p></div>' +
     page(null) +
     '<div class="card" id="sg"><h2>توقيعك</h2><label class="f" for="nm">الاسم</label><input type="text" id="nm" value="' + esc(to.name || '') + '" autocomplete="name">' +
-    '<label class="f">ارسم توقيعك داخل المربع</label><canvas id="cv" width="640" height="220"></canvas>' +
-    '<div class="row"><button class="btn ghost" id="clr" type="button">مسح</button><button class="btn ghost" id="put" type="button">وضع التوقيع في المستند</button></div>' +
+    '<div class="mt" role="tablist"><button type="button" class="on" data-m="draw">رسم التوقيع</button><button type="button" data-m="up">رفع صورة التوقيع أو الختم</button></div>' +
+    '<div id="mDraw"><label class="f">ارسم توقيعك داخل المربع</label><canvas id="cv" width="640" height="220"></canvas>' +
+    '<div class="row"><button class="btn ghost" id="clr" type="button">مسح</button><button class="btn ghost" id="put" type="button">وضع التوقيع في المستند</button></div></div>' +
+    '<div id="mUp" hidden><label class="f" for="fi">اختر صورة واضحة لتوقيعك أو ختمك (PNG أو JPG)، ويُفضّل أن تكون على خلفية بيضاء</label>' +
+    '<input type="file" id="fi" accept="image/png,image/jpeg,image/webp"><div class="upv" id="upv">لم تُختر صورة بعد</div>' +
+    '<label class="ck" style="margin-top:6px"><input type="checkbox" id="wb" checked> <span>إزالة الخلفية البيضاء تلقائيًا</span></label></div>' +
     '<label class="ck"><input type="checkbox" id="ok"> <span>أقرّ بأنني اطّلعت على المستند وأن هذا توقيعي، وأوافق على اعتماده توقيعًا إلكترونيًا عليه.</span></label>' +
     '<div class="row"><button class="btn" id="send" type="button">اعتماد التوقيع وإرساله</button></div><div id="out"></div></div>' +
     '<div class="sbar no-print"><button class="btn" id="jump" type="button">الانتقال إلى التوقيع</button></div>';
@@ -90,7 +96,7 @@ function show(){
   $$('.slot').forEach(function(s){ s.onclick = function(){ $('#sg').scrollIntoView({ behavior:'smooth' }); }; });
   $('#send').onclick = send;
 }
-var cv, cx, drawn = false;
+var cv, cx, drawn = false, MODE = 'draw', UP = null, UPSRC = null;
 function pad(){
   cv = $('#cv'); cx = cv.getContext('2d'); var down = false, last = null;
   cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = cx.fillStyle = '#0b0b66';
@@ -100,22 +106,48 @@ function pad(){
   ['pointerup', 'pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ if(down){ down = false; preview(); } }); });
   $('#clr').onclick = function(){ cx.clearRect(0, 0, cv.width, cv.height); drawn = false; IMG = null; repaint(); };
   $('#put').onclick = function(){ preview(); if(IMG) $('#pg').scrollIntoView({ behavior:'smooth' }); };
+  $$('.mt button').forEach(function(b){ b.onclick = function(){
+    MODE = b.getAttribute('data-m'); $$('.mt button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    $('#mDraw').hidden = MODE !== 'draw'; $('#mUp').hidden = MODE !== 'up'; $('#out').innerHTML = ''; preview();
+  }; });
+  $('#fi').onchange = function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    if(!/^image\//.test(f.type)) return out('err', 'الملف المختار ليس صورة.');
+    if(f.size > 8 * 1024 * 1024) return out('err', 'الصورة كبيرة جدًا، اختر صورة أصغر من 8 ميغابايت.');
+    var rd = new FileReader();
+    rd.onload = function(){ var im = new Image(); im.onload = function(){ UPSRC = im; upMake(); }; im.onerror = function(){ out('err', 'تعذّر قراءة الصورة.'); }; im.src = rd.result; };
+    rd.readAsDataURL(f);
+  };
+  $('#wb').onchange = function(){ if(UPSRC) upMake(); };
 }
-function trim(c){
+function upMake(){
+  var im = UPSRC, k = Math.min(1, 600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+  if($('#wb').checked){
+    var d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for(var i = 0; i < a.length; i += 4){ var m = Math.min(a[i], a[i + 1], a[i + 2]); if(m > 235) a[i + 3] = 0; else if(m > 200) a[i + 3] = Math.round(a[i + 3] * (235 - m) / 35); }
+    g.putImageData(d, 0, 0);
+  }
+  UP = trim(c, 520); $('#out').innerHTML = '';
+  $('#upv').innerHTML = UP ? '<img src="' + UP + '" alt="">' : 'لم يُعثر على توقيع أو ختم واضح في الصورة.';
+  preview();
+}
+function trim(c, mx){
   var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
   for(var y = 0; y < h; y++) for(var x = 0; x < w; x++) if(d[(y * w + x) * 4 + 3] > 12){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
   if(x1 - x0 < 6 || y1 - y0 < 3) return null;
   x0 = Math.max(0, x0 - 4); y0 = Math.max(0, y0 - 4); x1 = Math.min(w - 1, x1 + 4); y1 = Math.min(h - 1, y1 + 4);
-  var o = document.createElement('canvas'), cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, 420 / cw); o.width = Math.round(cw * k); o.height = Math.round(ch * k);
+  var o = document.createElement('canvas'), cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, (mx || 420) / Math.max(cw, mx ? ch : 0)); o.width = Math.round(cw * k); o.height = Math.round(ch * k);
   o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, o.width, o.height); return o.toDataURL('image/png');
 }
-function preview(){ IMG = drawn ? trim(cv) : null; repaint(); }
+function preview(){ IMG = MODE === 'up' ? UP : (drawn ? trim(cv) : null); repaint(); }
 function repaint(){ $$('.slot').forEach(function(s){ s.className = 'slot' + (IMG ? ' on' : ''); s.innerHTML = IMG ? '<img src="' + IMG + '" alt="">' : 'وقّع هنا'; }); }
 function out(cls, t){ $('#out').innerHTML = '<div class="msg ' + cls + '">' + esc(t) + '</div>'; }
 function send(){
   preview();
   var nm = $('#nm').value.trim();
-  if(!IMG) return out('err', 'ارسم توقيعك داخل المربع أولًا.');
+  if(!IMG) return out('err', MODE === 'up' ? 'اختر صورة التوقيع أو الختم أولًا.' : 'ارسم توقيعك داخل المربع أولًا.');
   if(!nm) return out('err', 'اكتب اسمك.');
   if(!$('#ok').checked) return out('err', 'ضع علامة على الإقرار للمتابعة.');
   var b = $('#send'); b.disabled = true; b.textContent = 'جاري الإرسال…';
