@@ -1,5 +1,6 @@
 /* SHAMIND — مساعد موقع دنتيرا: يشرح كل صفحة وميزة، ويوجّه المستخدم بجولات إرشادية تفاعلية تنقله بين الصفحات وتُبرز كل زر وخانة.
-   Answers come from a local knowledge base (no external AI service, no keys, nothing leaves the browser).
+   Answers come from a local knowledge base (no external AI service, no keys, nothing leaves the browser),
+   and questions about people and numbers are answered from the data this user's page already holds.
    Loaded after index.html; uses window.__SITE__ for navigation, the user's role and a few live counts. */
 (function(){
 'use strict';
@@ -17,19 +18,19 @@ var LABEL = { medlic:'الكوادر المرخّصة', medall:'كل الكوا�
 var KB = [
   { id:'hello', q:'مرحبا', k:['مرحبا','هلا','السلام عليكم','اهلا','هاي','صباح الخير','مساء الخير','hi','hello'], a:'أهلًا وسهلًا 👋 أنا SHAMIND. أشرح لك أي جزء في موقع دنتيرا، وأقدر <b>آخذك بجولة</b> أوريك فيها كل زر وخانة بنفسك. وش تحب تعرف؟', rel:['tour_site','here','who'] },
   { id:'thanks', q:'شكرًا', k:['شكرا','مشكور','يعطيك العافيه','تسلم','thanks','ممتاز','تمام'], a:'العفو 🌞 إذا احتجت أي شيء ثاني أنا هنا، واضغط على الشمس في أي وقت.' },
-  { id:'who', q:'وش تقدر تسوي؟', k:['من انت','وش انت','ايش تقدر','ماذا تستطيع','وش تسوي','شامايند','shamind','قدراتك','تساعدني','مساعد'], a:'أنا <b>SHAMIND</b>، مساعد الموقع. أقدر:<ul><li><b>أشرح</b> أي صفحة أو زر أو خانة، وأي ميزة في المستندات والبيانات.</li><li><b>أوجّهك بجولة إرشادية</b>: أنقلك للصفحة وأبرز لك كل جزء خطوة بخطوة.</li><li><b>أفتح لك الصفحة</b> المطلوبة مباشرة حسب صلاحيتك.</li><li>أعطيك <b>أرقامًا حيّة</b> مثل عدد الموظفين والتنبيهات (إذا عندك صلاحية).</li></ul>جرّب: «اشرح هذه الصفحة» أو «خذني جولة».', rel:['tour_site','here','tours'] },
+  { id:'who', q:'وش تقدر تسوي؟', k:['من انت','وش انت','ايش تقدر','ماذا تستطيع','وش تسوي','شامايند','shamind','قدراتك','تساعدني','مساعد'], a:'أنا <b>SHAMIND</b>، مساعد الموقع. أقدر:<ul><li><b>أشرح</b> أي صفحة أو زر أو خانة، وأي ميزة في المستندات والبيانات.</li><li><b>أوجّهك بجولة إرشادية</b>: أنقلك للصفحة وأبرز لك كل جزء خطوة بخطوة.</li><li><b>أفتح لك الصفحة</b> المطلوبة مباشرة حسب صلاحيتك.</li><li>أجاوب عن <b>أي موظف أو رقم</b> من البيانات: «بيانات فلان»، «راتب فلان»، «متى ينتهي عقد فلان»، «كم ممرض في أبها»، «مين تنتهي رخصته هذا الشهر» — حسب صلاحيتك.</li></ul>جرّب: «اشرح هذه الصفحة» أو «خذني جولة».', rel:['tour_site','here','tours'] },
   { id:'tours', q:'وش الجولات المتاحة؟', k:['جولات','الجولات','جوله','جولة','ارشدني','وجهني','علمني','دلني','خذني','تعليمي','شرح عملي','خطوه بخطوه'], a:'الجولات الإرشادية تنقلك بين الصفحات وتبرز كل جزء مع شرحه، وتقدر ترجع أو توقف في أي وقت:', tours:['site','licenses','docs','batch','send','sigs','data','users'] },
   { id:'here', q:'اشرح هذه الصفحة', k:['هذه الصفحه','هذي الصفحه','الصفحه الحاليه','وين انا','اشرح الصفحه','وش هذي الصفحه','ايش هذي','ايش الصفحه','الصفحه هذي'], here:true },
   { id:'site', q:'وش أقسام الموقع؟', k:['الموقع','وش هذا الموقع','فكره الموقع','منصه','منصة دنتيرا','بيانات دنتيرا','اقسام الموقع','الصفحات','محتوى الموقع'], a:'منصّة بيانات دنتيرا تجمع بيانات الموارد البشرية في مكان واحد، وكل مستخدم يرى حسب صلاحيته. القائمة الجانبية مقسّمة إلى:<ul><li><b>التقارير</b>: التقارير الشهرية.</li><li><b>الكوادر الطبية</b> (لأي زائر): الكوادر المرخّصة، وكل الكوادر الطبية.</li><li><b>الموارد البشرية</b>: نظرة عامة، الأطباء والتراخيص، الحضور والإجازات، ثم للأدمن: الرواتب، العقود، الزيادات والدورات، التقرير المالي، المستندات الرسمية.</li><li><b>الإدارة</b> (أدمن): إدارة البيانات، المستخدمون.</li><li><b>الحساب</b>: حسابي، أو دخول الموارد البشرية للزائر.</li></ul>', tour:'site', rel:['roles','alerts','search'] },
   { id:'roles', q:'من يرى ماذا؟', k:['صلاحيه','صلاحيات','من يرى','مين يشوف','الخصوصيه','سريه','الوصول','زائر','دور','ليش ما اشوف','ما تظهر الصفحه','مقفله','قفل'], a:'الصلاحيات ثلاث، وتظهر صلاحيتك أسفل القائمة الجانبية:<ul><li><b>زائر</b> (بدون دخول): صفحتا الكوادر الطبية فقط — الأسماء والفئات والفروع وتواريخ التراخيص.</li><li><b>موارد بشرية</b>: التقارير الشهرية، نظرة عامة، الأطباء والتراخيص وخبراتهم، الحضور والإجازات — بدون الرواتب وأرقام الهوية والجوالات والحسابات البنكية.</li><li><b>أدمن</b>: كل البيانات الكاملة + الرواتب والعقود والمالية والمستندات وإدارة البيانات والمستخدمين.</li></ul>الصفحات التي بجانبها 🔒 تحتاج دخولًا بصلاحية أعلى.', go:'users', rel:['login','users'] },
   { id:'login', q:'كيف أسجّل الدخول؟', k:['دخول','تسجيل الدخول','الدخول','اسم المستخدم','كلمه المرور','باسورد','login','ما اقدر ادخل','نسيت'], a:'للدخول: اضغط <b>«دخول الموارد البشرية»</b> أسفل القائمة، واكتب اسم المستخدم وكلمة المرور التي أعطاك إياها الأدمن، وفعّل «تذكرني» إذا كان الجهاز شخصيًا.<br><b>نسيت كلمة المرور؟</b> يحذف الأدمن حسابك من لوحة Firebase (Authentication ← Users) ثم يضيفه من جديد في صفحة «المستخدمون».', go:'login', rel:['password','roles'] },
-  { id:'password', q:'كيف أغيّر كلمة المرور؟', k:['تغيير كلمه المرور','غير الباسورد','حسابي','كلمه سر جديده','change password','اغير الرقم السري'], a:'افتح <b>«حسابي»</b> من القائمة ← اكتب كلمة المرور الحالية ثم الجديدة (8 خانات على الأقل) ← «حفظ كلمة المرور». ومن نفس الصفحة تسجّل الخروج.', go:'account', rel:['login','logout'] },
-  { id:'logout', q:'كيف أسجّل الخروج؟', k:['تسجيل الخروج','خروج','اطلع من الحساب','logout'], a:'زر <b>«تسجيل الخروج»</b> أسفل القائمة الجانبية بجانب اسمك، أو من صفحة «حسابي».' },
+  { id:'password', q:'كيف أغيّر كلمة المرور؟', k:['تغيير كلمه المرور','اغير كلمه المرور','غير كلمه المرور','اغير الباسورد','اغير كلمه السر','غير الباسورد','حسابي','كلمه سر جديده','change password','اغير الرقم السري'], a:'افتح <b>«حسابي»</b> من القائمة ← اكتب كلمة المرور الحالية ثم الجديدة (8 خانات على الأقل) ← «حفظ كلمة المرور». ومن نفس الصفحة تسجّل الخروج.', go:'account', rel:['login','logout'] },
+  { id:'logout', q:'كيف أسجّل الخروج؟', k:['تسجيل الخروج','خروج','اطلع من حسابي','اطلع','اخرج','اسجل خروج','اطلع من الحساب','logout'], a:'زر <b>«تسجيل الخروج»</b> أسفل القائمة الجانبية بجانب اسمك، أو من صفحة «حسابي».' },
   { id:'medlic', q:'صفحة الكوادر المرخّصة', k:['الكوادر المرخصه','المرخصين','الكوادر الطبيه','تمريض','صحه عامه','اشعه','تعقيم'], a:'<b>الكوادر المرخّصة</b> تعرض المرخّصين حاليًا فقط:<ul><li><b>تبويبات الفئات</b> بالأعلى: الكل، أطباء، تمريض، صحة عامة، أشعة، تعقيم — بجانب كل فئة عددها.</li><li><b>بطاقات الفئات</b>: اضغط أي بطاقة لتفتح تفاصيلها (التوزيع حسب فرع العمل وفرع الترخيص، وجدول الأسماء).</li><li><b>رسم «تراخيص تنتهي خلال 12 شهرًا»</b> لتعرف متى تحتاج تجديدات.</li><li><b>البحث</b> بالاسم من الخانة أعلى الصفحة.</li><li>عمود <b>المرفقات</b> يفتح صور الترخيص والتصنيف والتأمين.</li></ul>', go:'medlic', rel:['medall','search','experience'] },
   { id:'medall', q:'صفحة كل الكوادر الطبية', k:['كل الكوادر','غير المرخصين','غير مرخص','حاله الترخيص'], a:'<b>كل الكوادر الطبية</b> مثل «الكوادر المرخّصة» لكنها تشمل غير المرخّصين أيضًا: في كل بطاقة عدد المرخّصين وغير المرخّصين، ورسم «مرخّصون مقابل غير مرخّصين» لكل فئة، وشارة حالة الترخيص لكل شخص (ساري حتى… / منتهٍ / لا يوجد ترخيص).', go:'medall', rel:['medlic','licenses'] },
   { id:'search', q:'كيف أبحث عن شخص؟', k:['بحث','ابحث','ادور','الاقي شخص','البحث بالاسم','الاقي موظف'], a:'خانة <b>ابحث…</b> أعلى الصفحة تظهر في صفحات الكوادر الطبية والدليل والتراخيص: اكتب جزءًا من الاسم وتظهر النتائج فورًا. وفي <b>دليل الموظفين</b> (نظرة عامة ← دليل الموظفين) تقدر تصفّي حسب الفرع والقسم ونوع العقد. وفي المستندات خانة بحث خاصة بالقوالب.', rel:['overview','docs'] },
   { id:'monthly', q:'التقارير الشهرية', k:['التقارير الشهريه','تقرير شهري','تقرير الشهر','التعيينات','صافي الحركه','انتهاء الخدمه'], a:'<b>التقارير الشهرية</b>:<ol><li>اختر <b>السنة</b> من التبويبات، ثم <b>الشهر</b> من شريط الأشهر.</li><li>البطاقات تعرض: عدد الموظفين نهاية الشهر، التعيينات الجديدة، انتهاء الخدمة، صافي الحركة، نسبة التوطين (نطاقات)، عقود وتراخيص تنتهي في الشهر، الدورات التدريبية.</li><li>الرسوم: عدد الموظفين، التعيينات مقابل انتهاء الخدمة، نسبة التوطين، التعيينات حسب القسم، أسباب انتهاء الخدمة، ساعات التدريب، والتراخيص والعقود القادمة.</li></ol>مرّر الماوس على أي عمود في الرسم ليظهر رقمه.', go:'monthly', live:'heads', rel:['overview','alerts'] },
-  { id:'overview', q:'صفحة نظرة عامة', k:['نظره عامه','عدد الموظفين','اعداد الموظفين','التوطين','نطاقات','دليل الموظفين','الدليل','التصنيفات','كم موظف'], a:'<b>نظرة عامة</b> فيها تبويبان (للأدمن):<ul><li><b>الملخص والتصنيفات</b>: أعداد الموظفين والتوطين، توزيع الموظفين حسب الفرع والجنسية، لوحة <b>التصنيفات</b>، و<b>تنبيهات تحتاج متابعة</b>.</li><li><b>دليل الموظفين</b>: ابحث عن أي موظف، وصفِّ النتائج بالقوائم: كل الفروع، كل الأقسام، كل أنواع العقود.</li></ul>', go:'overview', live:'heads', rel:['search','monthly'] },
+  { id:'overview', q:'صفحة نظرة عامة', k:['نظره عامه','النظره العامه','عدد الموظفين','اعداد الموظفين','التوطين','نطاقات','دليل الموظفين','الدليل','التصنيفات','كم موظف'], a:'<b>نظرة عامة</b> فيها تبويبان (للأدمن):<ul><li><b>الملخص والتصنيفات</b>: أعداد الموظفين والتوطين، توزيع الموظفين حسب الفرع والجنسية، لوحة <b>التصنيفات</b>، و<b>تنبيهات تحتاج متابعة</b>.</li><li><b>دليل الموظفين</b>: ابحث عن أي موظف، وصفِّ النتائج بالقوائم: كل الفروع، كل الأقسام، كل أنواع العقود.</li></ul>', go:'overview', live:'heads', rel:['search','monthly'] },
   { id:'licenses', q:'الأطباء والتراخيص', k:['الاطباء والتراخيص','ترخيص طبيب','تراخيص الاطباء','تامين الاخطاء','تأمين','طريقه الصرف','نسبه شهريه','راتب ثابت','سجل الاطباء'], a:'<b>الأطباء والتراخيص</b> فيها تبويبان:<ul><li><b>الأطباء</b>: بطاقات (إجمالي الأطباء، المرخّصون، غير المرخّصين، تنبيهات الترخيص والتأمين)، جدول حسب الفرع، رسم حسب التخصص، ثم <b>سجل الأطباء</b> مع فلاتر الحالة (غير مرخّصين، ترخيص أو تأمين يحتاج متابعة) وطريقة الصرف (راتب ثابت / نسبة شهرية). تحت اسم كل طبيب زر <b>الخبرات ▾</b>.</li><li><b>التمريض وباقي الكوادر</b>: الترخيص والتصنيف المهني وحالته لكل شخص.</li></ul>«يحتاج متابعة» = منتهٍ أو ينتهي خلال 60 يومًا.', go:'licenses', tour:'licenses', live:'lic', rel:['experience','alerts'] },
   { id:'experience', q:'وين خبرات الأطباء؟', k:['خبرات الاطباء','خبره الطبيب','الخبرات','مؤهلات','شهادات الطبيب','البورد','الزماله','سيره'], a:'<b>خبرات الأطباء</b> تحت اسم كل طبيب في «الأطباء والتراخيص» (وفي صفحات الكوادر للمسجّلين): اضغط زر <b>الخبرات ▾</b> تحت الاسم فتنفتح لوحة فيها الخبرات والمؤهلات والقسم، وبجانبها <b>الترخيص</b> و<b>التصنيف المهني</b> والمرفقات. اضغط الزر مرة ثانية لإغلاقها.<br><b>تحديثها (أدمن):</b> «إدارة البيانات» ← بطاقة «خبرات الأطباء» ← الصق رابط ملف Google Sheets أو ارفع الملف ← راجع ← «حفظ الخبرات». الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.', go:'licenses', tour:'licenses', rel:['licenses','data'] },
   { id:'alerts', q:'وش التنبيهات؟', k:['تنبيه','تنبيهات','ينتهي قريب','انتهاء','متابعه','الشاره الحمراء'], a:'الشارة الحمراء <b>«تنبيه يحتاج متابعة»</b> أعلى الصفحة تجمع كل ما ينتهي خلال 60 يومًا: تراخيص الأطباء والكوادر، تأمين الأخطاء الطبية، التصنيف المهني، نهاية العقود، ونهاية فترات التمهير. اضغطها لتظهر القائمة، واضغط أي عنصر لتنتقل لصفحته. والرقم الأحمر بجانب «الأطباء والتراخيص» في القائمة = تنبيهاتها.', live:'alerts', rel:['licenses','contracts'] },
@@ -50,11 +51,13 @@ var KB = [
   { id:'edit', q:'كيف أعدّل قالب؟', k:['تعديل القالب','عدل النموذج','متغير','متغيرات','رفع قالب','قالب جديد','اضافه قالب','قوالبي','اتجاه'], a:'<b>تعديل قالب</b>: اضغط «تعديل القالب» وعدّل النص مثل Word. شريط الأدوات فيه: تنسيق النص، الجداول، <b>إضافة متغير</b> (خانة تُعبأ لاحقًا مثل الاسم والتاريخ)، <b>مربع توقيع</b> لدور معيّن، ومربع اختيار ☐. واختر اتجاه المستند (عربي/English) ثم «حفظ القالب»، و«استعادة الأصل» يرجع النسخة الأصلية.<br>لإضافة نموذجك: <b>«رفع قالب (Word / HTML)»</b> أو <b>«قالب جديد فارغ»</b>، ويظهر في فئة «قوالبي».', go:'docs', rel:['fill','docs'] },
   { id:'uni', q:'خطابات الجامعات', k:['خطاب جامعه','خطابات الجامعات','جامعه الملك خالد','جامعه نجران','استشاري','مستشار غير متفرغ','الماده 66','عضو هيئه التدريس'], a:'فئة <b>خطابات الجامعات</b> فيها <b>خطاب جامعة الملك خالد</b> و<b>خطاب جامعة نجران</b> لطلب الموافقة على عمل عضو هيئة التدريس كمستشار غير متفرغ (المادة 66). بيانات الطبيب فارغة: اختره من التعبئة التلقائية أو اكتب الاسم والهوية، ثم تاريخ الخطاب ومدة الاستشارة (ولنجران: القسم الأكاديمي والتخصص وأيام العمل). التوقيع لمدير الموارد البشرية مع الختم. ولعدة أطباء: <b>التعبئة الجماعية</b>.', go:'docs', rel:['batch','calendar'] },
   { id:'soon', q:'البطاقة الوظيفية والتقييمات', k:['البطاقه الوظيفيه','التقييمات','التقييم السنوي','التقييم التجريبي','فتره التجربه','قريبا'], a:'قسما <b>البطاقة الوظيفية</b> و<b>التقييمات السنوية والتجريبية</b> مضافان في المستندات بعلامة «قريبًا»، وستُضاف نماذجهما فور اعتماد تفاصيلها.', go:'docs' },
-  { id:'data', q:'كيف أحدّث البيانات؟', k:['اداره البيانات','رفع ملف','اكسل','excel','تحديث البيانات','تعديل البيانات','المزامنه','google sheets','شيت','اضافه صف','حذف صف'], a:'<b>إدارة البيانات</b> (أدمن):<ul><li><b>تحديث كامل من ملف إكسل</b>: اسحب الملف الرئيسي أو اضغط لاختياره، راجع جدول الأعداد ثم «اعتماد الملف وحفظه».</li><li><b>المزامنة التلقائية</b>: أي تعديل في ملف Google «بيانات جميع الموظفين» أو شيت الحضور يصل خلال دقيقة أو دقيقتين، وتظهر نتيجة آخر مزامنة هنا.</li><li><b>بيانات الحضور</b> و<b>خبرات الأطباء</b>: لكل منها بطاقة رفع مستقلة.</li><li><b>تعديل البيانات الرئيسية</b>: اختر جدولًا ← عدّل الخلايا مباشرة، «إضافة صف»، «حذف» ← «حفظ التعديلات». الصفوف الصفراء معدّلة والخضراء جديدة.</li></ul>بعد الحفظ تتحدّث الصفحات المفتوحة عند الجميع خلال ثوانٍ.', go:'data', tour:'data', rel:['experience','users'] },
+  { id:'data', q:'كيف أحدّث البيانات؟', k:['اداره البيانات','احدث البيانات','حدث البيانات','رفع ملف','اكسل','excel','تحديث البيانات','تعديل البيانات','المزامنه','google sheets','شيت','اضافه صف','حذف صف'], a:'<b>إدارة البيانات</b> (أدمن):<ul><li><b>تحديث كامل من ملف إكسل</b>: اسحب الملف الرئيسي أو اضغط لاختياره، راجع جدول الأعداد ثم «اعتماد الملف وحفظه».</li><li><b>المزامنة التلقائية</b>: أي تعديل في ملف Google «بيانات جميع الموظفين» أو شيت الحضور يصل خلال دقيقة أو دقيقتين، وتظهر نتيجة آخر مزامنة هنا.</li><li><b>بيانات الحضور</b> و<b>خبرات الأطباء</b>: لكل منها بطاقة رفع مستقلة.</li><li><b>تعديل البيانات الرئيسية</b>: اختر جدولًا ← عدّل الخلايا مباشرة، «إضافة صف»، «حذف» ← «حفظ التعديلات». الصفوف الصفراء معدّلة والخضراء جديدة.</li></ul>بعد الحفظ تتحدّث الصفحات المفتوحة عند الجميع خلال ثوانٍ.', go:'data', tour:'data', rel:['experience','users'] },
   { id:'users', q:'إضافة مستخدم جديد', k:['المستخدمين','اضافه مستخدم','مستخدم جديد','حذف مستخدم','حساب لموظف','ايقاف مستخدم','صلاحيه مستخدم'], a:'<b>المستخدمون</b> (أدمن):<ol><li>في «إضافة مستخدم» اكتب: اسم المستخدم (إنجليزي بدون مسافات)، الاسم الظاهر، كلمة المرور (8 خانات على الأقل)، والصلاحية: موارد بشرية أو أدمن ← «إضافة».</li><li>سلّم الشخص اسمه وكلمة مروره، ويغيّرها من «حسابي».</li></ol>في القائمة: «جعله أدمن / موارد بشرية» لتغيير الصلاحية، «إيقاف» يمنع الدخول فورًا دون حذف، و«إزالة» تسحب الصلاحية نهائيًا.', go:'users', tour:'users', rel:['roles','login'] },
   { id:'theme', q:'الوضع الداكن', k:['الوضع الداكن','الوضع الليلي','دارك','dark','فاتح','الالوان','الهويه'], a:'ألوان الموقع من هوية دنتيرا، والوضع الفاتح أو الداكن يتبع إعداد جهازك تلقائيًا: غيّر مظهر الجهاز أو المتصفح إلى الداكن وسيتحوّل الموقع معه.' },
   { id:'mobile', q:'استخدام الجوال', k:['الجوال','جوال','موبايل','القائمه','ايفون','اندرويد','الشاشه الصغيره'], a:'الموقع يعمل على الجوال: افتح القائمة من زر <b>☰</b> أعلى الشاشة، واسحب الجداول العريضة يمينًا ويسارًا. والمستلم يوقّع من جواله مباشرة عبر رابط التوقيع.' },
-  { id:'problem', q:'عندي مشكلة', k:['مشكله','خطا','لا يعمل','ما يشتغل','ما يفتح','error','عطل','ما تحمل','بطيء'], a:'إذا واجهت مشكلة:<ol><li>حدّث الصفحة.</li><li>تأكد أنك مسجّل الدخول بالحساب الصحيح — بعض الصفحات للأدمن فقط (🔒).</li><li>رسالة «لا تسمح القواعد» أو «صلاحية» تعني نشر قواعد Firestore المحدّثة من لوحة Firebase.</li><li>إذا لم تظهر بيانات: من «إدارة البيانات» تأكد من آخر تحديث.</li></ol>وإذا استمرت، صوّر الرسالة وأرسلها للمسؤول التقني.', rel:['roles','data'] }
+  { id:'askdata', q:'وش أقدر أسألك عن الموظفين؟', k:['اسالك عن الموظفين','بيانات موظف','بيانات شخص','راتب موظف','معلومات موظف','تسال عن البيانات'], a:'اسألني عن أي شخص أو رقم في البيانات، وأجاوبك من البيانات المتاحة لصلاحيتك:<ul><li>«بيانات محمد أحمد» — كل بياناته.</li><li>«راتب …»، «متى ينتهي عقد …»، «ترخيص …»، «جوال …»، «خبرات د. …».</li><li>«كم ممرض في أبها»، «مين الأطباء في خميس مشيط».</li><li>«مين تنتهي رخصته خلال 30 يوم»، «العقود اللي تنتهي هذا الشهر».</li><li>«كم موظف سعودي»، «إجمالي الرواتب».</li></ul>الأسماء مكتوبة بالإنجليزي، وأفهمها لو كتبتها بالعربي. الرواتب والهوية والبنك والجوال <b>للأدمن فقط</b>.', rel:['search','roles'] },
+  { id:'branches', q:'وش الفروع؟', k:['الفروع','الفرع','فرع','ابها','خميس مشيط','خميس','المعمل','مشترك'], a:'الفروع في البيانات: <b>أبها</b>، <b>خميس مشيط</b>، <b>مشترك (أبها وخميس مشيط)</b> لمن يعمل في الفرعين، و<b>المعمل</b> (معمل الأسنان).<ul><li>«الكوادر المرخّصة» و«كل الكوادر الطبية»: لوحة <b>«الإجمالي حسب الفرع»</b>، وعند فتح أي بطاقة فئة يظهر التوزيع حسب فرع العمل وفرع الترخيص.</li><li>«الأطباء والتراخيص» (موارد بشرية): «الأطباء حسب الفرع» و«الكوادر حسب الفرع».</li><li>«الرواتب» (أدمن): «إجمالي الرواتب حسب الفرع».</li></ul>', go:'medlic', rel:['medlic','licenses','payroll'] },
+  { id:'problem', q:'عندي مشكلة', k:['مشكله','خطا','لا يعمل','ما يشتغل','ما يفتح','ما تفتح','ما تظهر','ما يظهر','ما يطلع','ما تطلع','ما تشتغل','مو شغال','ما فيه بيانات','فاضي','معلق','رساله خطا','error','عطل','ما تحمل','بطيء'], a:'إذا واجهت مشكلة:<ol><li>حدّث الصفحة.</li><li>تأكد أنك مسجّل الدخول بالحساب الصحيح — بعض الصفحات للأدمن فقط (🔒).</li><li>رسالة «لا تسمح القواعد» أو «صلاحية» تعني نشر قواعد Firestore المحدّثة من لوحة Firebase.</li><li>إذا لم تظهر بيانات: من «إدارة البيانات» تأكد من آخر تحديث.</li></ol>وإذا استمرت، صوّر الرسالة واسأل <b>شمس الحقيقية</b> 🌞', rel:['roles','data'] }
 ];
 var KBI = {}; KB.forEach(function(e){ KBI[e.id] = e; });
 var PAGEKB = { medlic:'medlic', medall:'medall', monthly:'monthly', overview:'overview', licenses:'licenses', attendance:'attendance', payroll:'payroll', contracts:'contracts', growth:'growth', hrfin:'hrfin', docs:'docs', data:'data', users:'users', account:'password', login:'login' };
@@ -136,7 +139,8 @@ function norm(s){
     .replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 var STOP = { 'في':1,'من':1,'على':1,'علي':1,'الى':1,'الي':1,'عن':1,'كيف':1,'وين':1,'ابغا':1,'ابغى':1,'ابي':1,'ودي':1,'هل':1,'ما':1,'ماهو':1,'ايش':1,'وش':1,'اذا':1,'لو':1,'يا':1,'او':1,'و':1,'لي':1,'انا':1,'هذا':1,'هذه':1,'هذي':1,'فيه':1,'مع':1,'ممكن':1,'اقدر':1,'طريقه':1,'ابغاك':1,'تشرح':1,'اشرح':1,'لو سمحت':1 };
-function stem(w){ return w.replace(/^(وال|بال|فال|كال|لل|ال|و)(?=..)/, '').replace(/(ات|ين|ون|ها|هم|ه|ي)$/, function(m){ return w.length > 4 ? '' : m; }); }
+/* strip the prefix first, then judge the suffix on what is left, so «النظرة» and «نظرة» reduce to the same stem */
+function stem(w){ var b = w.replace(/^(وال|بال|فال|كال|لل|ال|و)(?=..)/, ''); return b.length > 4 ? b.replace(/(ات|ين|ون|ها|هم|ه|ي)$/, '') : b; }
 function toks(s){ return norm(s).split(' ').filter(function(w){ return w && !STOP[w]; }).map(stem).filter(function(w){ return w.length > 1; }); }
 var IDX = null;
 function index(){ IDX = KB.map(function(e){ return { e:e, ph:e.k.map(norm), tk:e.k.reduce(function(a, p){ return a.concat(toks(p)); }, []) }; }); }
@@ -184,13 +188,259 @@ function curTab(){ return SITE && SITE.state && SITE.state.tab; }
 function tierWord(t){ return t === 'admin' ? '<b>الأدمن</b>' : t === 'hr' ? '<b>الموارد البشرية</b>' : 'تسجيل الدخول'; }
 function tourOk(id){ var T = TOURS[id]; return T && T.steps.some(function(s){ return canOpen(TIER[s.tab]); }) && (!T.tab || canOpen(TIER[T.tab])); }
 
+/* ---------- data questions: a person's details, counts and lists ----------
+   Reads only what this user's page already holds: the admin tier (everything), the HR tier (salaries, IDs, bank and
+   contact details already removed by the site) or, for visitors, the public medical-staff list. Nothing is fetched or sent.
+   Names in the sheets are written in English, so names are compared by a consonant skeleton that Arabic and English
+   spellings share: «محمد» and MOHAMMED both become "mhmd". */
+var AR2 = { 'ب':'b','ت':'t','ث':'t','ج':'j','ح':'h','خ':'k','د':'d','ذ':'d','ر':'r','ز':'z','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'z','غ':'j','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h' };
+function skel(w){
+  w = String(w || '').toLowerCase(); var s;
+  if(/[\u0600-\u06FF]/.test(w)){
+    w = w.replace(/[\u064B-\u065F\u0640]/g, '').replace(/^ال(?=...)/, '');
+    s = w.split('').map(function(c){ return AR2[c] || ''; }).join('');
+  } else {
+    s = w.replace(/sh/g, 's').replace(/kh/g, 'k').replace(/th/g, 't').replace(/dh/g, 'd').replace(/gh/g, 'j').replace(/ph/g, 'f').replace(/ch/g, 's')
+      .replace(/q/g, 'k').replace(/c/g, 'k').replace(/x/g, 'ks').replace(/v/g, 'f').replace(/p/g, 'b').replace(/g/g, 'j').replace(/[^a-z]/g, '').replace(/[aeiouyw]/g, '');
+  }
+  return s.replace(/(.)\1+/g, '$1').replace(/h$/, '');
+}
+function lev(a, b){
+  var p = [], i, j; for(j = 0; j <= b.length; j++) p[j] = j;
+  for(i = 1; i <= a.length; i++){ var c = [i]; for(j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
+}
+/* «القحطاني» drops its «ال» while ALQAHTANI keeps the L, so a leading l is allowed on either side */
+function tokEq(a, b){
+  if(a === b) return true;
+  if(a.length > 2 && b.length > 2 && ('l' + a === b || 'l' + b === a)) return true;
+  return a.length > 3 && b.length > 3 && Math.abs(a.length - b.length) < 2 && lev(a, b) < 2;
+}
+
+var INTENT = {
+  pay:/راتب|رواتب|معاش|مرتب|بدل|سكن|نقل|اساسي|اعاشه|تامينات|gosi|نسبته|salary|ياخذ|يقبض|كم يستلم/,
+  contact:/جوال|جواله|رقمه|رقم جوال|تلفون|هاتف|موبايل|ايميل|بريد|email|mobile|phone|تواصل/,
+  id:/هويه|هويته|اقامه|اقامته|سجل مدني|ميلاد|مواليد/,
+  bank:/بنك|ايبان|iban|حساب بنكي|حسابه البنكي/,
+  contract:/عقد|عقده|مباشره|تعيين|تعين|بدايه|نهايه|ينتهي|انتهاء|خدمه|توظيف|متى بدا/,
+  license:/ترخيص|رخصه|رخصته|تصنيف|هيئه|تامين الاخطاء|تامين اخطاء|ممارسه/,
+  xp:/خبر|مؤهل|شهاد|بورد|زمال|سيره/,
+  inc:/زياده|زيادات|زيادته|علاوه/,
+  trn:/دوره|دورات|تدريب|كورس/,
+  job:/وظيف|مسمى|تخصص|قسم|يشتغل|تشتغل|فرع|يداوم|جنسي/,
+  all:/بيانات|معلومات|تفاصيل|ملف|كل شي/
+};
+/* words that are never part of a name */
+var NOTNAME = {};
+('ابغا ابغى ابي ودي اعرف عطني اعطني ورني وريني طلع طلعلي جيب هات ابحث دور شخص موظف موظفه الموظف الموظفه اسم اسمه اسمها فلان فلانه كامل كامله كل الخاص حق حقه حقها تبع عن له لها هو هي كم عدد مين من اللي الي شو وش ايش ماهي هل عنده عندها متى وين ليش كيف الحين الان اليوم هذا هذي الشهر السنه يوم ايام خلال قريب قريبا د دكتور الدكتور دكتوره الدكتوره dr mr mrs ms استاذ الاستاذ الاخ الاخت ابو ام بنت بن ' +
+  'يقدر تقدر نقدر يشوف تشوف نشوف يعرف تعرف نعرف ارفع يرفع نرفع اضيف يضيف نضيف احذف يحذف اعدل يعدل اسوي يسوي نسوي احتاج يحتاج لازم وضح وضحلي ' +
+  'سعودي سعوديين سعوديه غير اجمالي مجموع المرخصين مرخص مرخصين قائمه اسماء اعرض الكل جميع ممرض ممرضه ممرضين ممرضات طبيب اطباء الاطباء دكاتره الموظفين موظفين منتهي منتهيه انتهت تنتهي ينتهي').split(' ').forEach(function(w){ NOTNAME[w] = 1; });
+var VOCAB = null;
+function vocab(){
+  if(VOCAB) return VOCAB; VOCAB = {};
+  KB.forEach(function(e){ e.k.forEach(function(p){ norm(p).split(' ').forEach(function(w){ if(w.length > 1) VOCAB[w] = 1; }); }); });
+  Object.keys(LABEL).forEach(function(t){ norm(LABEL[t]).split(' ').forEach(function(w){ VOCAB[w] = 1; }); });
+  ['خالد', 'هلا'].forEach(function(w){ delete VOCAB[w]; }); /* first names that also appear in the help topics */
+  return VOCAB;
+}
+function nameToks(q){
+  var V = vocab();
+  return norm(q).split(' ').filter(function(w){
+    if(!w || STOP[w] || NOTNAME[w] || V[w] || V[w.replace(/^(وال|بال|لل|ال|و)(?=...)/, '')] || V['ال' + w]) return false;
+    for(var k in INTENT) if(INTENT[k].test(w)) return false;
+    return true;
+  }).map(function(w){ return { w:w, s:skel(w) }; }).filter(function(x){ return x.s.length > 1; });
+}
+
+function getD(){ try{ return SITE.getDATA && SITE.getDATA(); }catch(e){ return null; } }
+function getP(){ try{ return SITE.getPUB && SITE.getPUB(); }catch(e){ return null; } }
+function getX(){ try{ return SITE.getXP && SITE.getXP(); }catch(e){ return null; } }
+var PIDX = null, PSRC = [];
+function people(){
+  var D = getD(), P = getP(), X = getX();
+  if(PIDX && PSRC[0] === D && PSRC[1] === P && PSRC[2] === X) return PIDX;
+  var map = {}, list = [];
+  function put(name, src, rec){
+    var k = String(name || '').toLowerCase().replace(/[^a-z\u0600-\u06FF]+/g, ' ').trim(); if(!k) return;
+    var p = map[k];
+    if(!p){ p = map[k] = { name:String(name).trim(), r:{}, t:k.split(' ').map(skel).filter(function(s){ return s.length > 1; }) }; list.push(p); }
+    (p.r[src] = p.r[src] || []).push(rec);
+  }
+  if(D){
+    [['employees','emp'], ['other_contracts','oc'], ['trainees','tr'], ['doctors_master','dm'], ['doctors_docs','dd'], ['medical_docs','md'],
+     ['end_contracts','end'], ['salary_increases','inc'], ['contract_end_notes','note']].forEach(function(x){ (D[x[0]] || []).forEach(function(r){ put(r.name, x[1], r); }); });
+    (D.training_courses || []).forEach(function(r){ put(r.employee_name, 'trn', r); });
+  }
+  if(P) (P.clinical_staff || []).forEach(function(r){ put(r.name, 'pub', r); });
+  var xp = (X || []).map(function(r){ return { r:r, t:String(r.name || '').replace(/^\s*(د\.?|دكتور|الدكتور|دكتوره|الدكتوره|dr\.?)\s+/i, '').split(/\s+/).map(skel).filter(function(s){ return s.length > 1; }) }; });
+  PIDX = { list:list, xp:xp }; PSRC = [D, P, X];
+  return PIDX;
+}
+function score(t, qs){
+  var used = {}, n = 0;
+  qs.forEach(function(q){ for(var i = 0; i < t.length; i++){ if(!used[i] && tokEq(q.s, t[i])){ used[i] = 1; n++; return; } } });
+  return n;
+}
+/* the experience sheet may spell the name in Arabic: two shared name parts are enough */
+function xpFor(p){
+  var best = null, bs = 1, pt = p.t.map(function(s){ return { s:s }; });
+  people().xp.forEach(function(x){ var s = score(x.t, pt); if(s > bs){ bs = s; best = x.r; } });
+  return best;
+}
+
+function daysTo(iso){ if(!iso) return null; var d = new Date(String(iso).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? null : Math.round((d - new Date(new Date().toDateString())) / 864e5); }
+function day(iso){ return iso ? '<span dir="ltr">' + esc(String(iso).slice(0, 10)) + '</span>' : null; }
+function dt(iso){ if(!iso) return null; var x = daysTo(iso); return '<span dir="ltr">' + esc(String(iso).slice(0, 10)) + '</span>' + (x === null ? '' : x < 0 ? ' <small>(منتهٍ منذ ' + (-x) + ' يوم)</small>' : ' <small>(باقي ' + x + ' يوم)</small>'); }
+function money(v){ return v == null || v === '' || isNaN(v) ? null : '<span dir="ltr">' + Number(v).toLocaleString('en-US', { maximumFractionDigits:2 }) + '</span> ر.س'; }
+function li(label, v){ return v == null || v === '' ? '' : '<li><b>' + label + ':</b> ' + v + '</li>'; }
+function tx(v){ return v == null || v === '' ? null : esc(v); }
+function link(u, label){ return u && /^https?:\/\//i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + label + ' ↗</a>' : ''; }
+function first(p, srcs, f){ for(var i = 0; i < srcs.length; i++){ var rs = p.r[srcs[i]] || []; for(var j = 0; j < rs.length; j++) if(rs[j][f] != null && rs[j][f] !== '') return rs[j][f]; } return null; }
+function isLicensed(c){
+  var x = daysTo(c.license_expiry);
+  if(c.category === 'أطباء') return x !== null && x >= 0;
+  return c.license_status === 'VALID' && (x === null || x >= 0);
+}
+
+function personCard(p, I){
+  var R = role(), admin = R === 'admin', hr = R === 'hr' || admin, r = p.r, all = !Object.keys(I).length || I.all, out = [], locked = false;
+  function want(k){ return all || I[k]; }
+  var kind = r.emp ? 'موظف — عقد أساسي' : r.oc ? (first(p, ['oc'], 'contract_type') || 'عقد آخر') : r.tr ? 'متدرب (تمهير)' : r.dm || r.dd ? 'طبيب' : r.pub || r.md ? 'كادر طبي' : r.end ? 'انتهت خدمته' : '';
+  if(r.end && (r.emp || r.oc)) kind += ' · له سجل نهاية خدمة سابق';
+  var job = '<ul>' + li('الصفة', tx(kind)) + li('رقم الموظف', tx(first(p, ['emp','oc','tr'], 'employee_id'))) +
+    li('المسمى', tx(first(p, ['emp','oc','tr','pub','end','inc'], 'job_title') || first(p, ['dm','dd'], 'specialty'))) + li('القسم', tx(first(p, ['emp','oc','dm','dd'], 'department') || first(p, ['dm','dd'], 'specialty_dept') || first(p, ['pub','md'], 'category'))) +
+    li('الفرع', tx(first(p, ['emp','oc','tr','dm','dd','pub','md'], 'branch'))) + li('الموقع', tx(first(p, ['emp'], 'location'))) + li('الجنسية', tx(first(p, ['emp','oc','tr','end'], 'nationality'))) + li('الجنس', tx(first(p, ['emp','oc','tr'], 'gender'))) + '</ul>';
+  if(want('job') || all) out.push(job);
+  if(want('contract')){
+    var c = li('بداية العقد', day(first(p, ['emp','oc','tr','end'], 'start'))) + li('نهاية العقد', dt(first(p, ['emp','oc','tr'], 'end') || first(p, ['dm'], 'contract_end'))) + li('حالة العقد', tx(first(p, ['emp'], 'contract_status'))) +
+      li('تاريخ انتهاء الخدمة', dt(first(p, ['end'], 'end_date'))) + li('سبب الانتهاء', tx(first(p, ['end'], 'reason'))) + li('ملاحظات نهاية العقد', tx(first(p, ['note'], 'notes')));
+    if(c) out.push('<b>العقد</b><ul>' + c + '</ul>');
+  }
+  if(want('pay')){
+    var e = (r.emp || [])[0], o = (r.oc || [])[0], d = (r.dm || [])[0], pay = '';
+    if(e) pay += li('الأساسي', money(e.basic)) + li('السكن', money(e.housing)) + li('النقل', money(e.transport)) + li('الإعاشة', money(e.food)) + li('بدلات إضافية', money(e.additional)) + li('الإجمالي', money(e.total)) + li('التأمينات (GOSI)', money(e.gosi));
+    if(o && !(o.department === 'أطباء' && d)) pay += li('الراتب', o.department === 'أطباء' ? tx(o.salary != null ? o.salary + '%' : null) : money(o.salary)) + li('طريقة الصرف', tx(o.pay_status));
+    if(d) pay += li('طريقة الدفع', tx(d.pay_type)) + li('النسبة', tx(d.percent_display)) + li('الراتب الثابت', money(d.fixed_salary));
+    if(/<b>(الأساسي|السكن|الإجمالي|الراتب|النسبة|الراتب الثابت|التأمينات)/.test(pay)) out.push('<b>الراتب</b><ul>' + pay + '</ul>');
+    else if(!admin) locked = true;
+    else if(I.pay) out.push('<b>الراتب</b><ul><li>لا يوجد راتب مسجّل له في البيانات.</li></ul>');
+  }
+  if(want('contact')){ var ct = li('الجوال', tx(first(p, ['emp','oc','tr','dm'], 'mobile'))) + li('الإيميل', tx(first(p, ['emp','oc','tr','dm'], 'email'))); if(ct) out.push('<b>التواصل</b><ul>' + ct + '</ul>'); else if(!admin) locked = true; }
+  if(want('id')){ var idh = li('رقم الهوية/الإقامة', tx(first(p, ['emp','oc','tr','dm','dd','end'], 'national_id'))) + li('تاريخ الميلاد', day(first(p, ['emp','tr','dd'], 'dob'))); if(idh) out.push('<b>الهوية</b><ul>' + idh + '</ul>'); else if(!admin) locked = true; }
+  if(want('bank')){ var bk = li('البنك', tx(first(p, ['emp'], 'bank'))) + li('رقم الحساب/الآيبان', tx(first(p, ['emp'], 'account'))); if(bk) out.push('<b>البنك</b><ul>' + bk + '</ul>'); else if(!admin) locked = true; }
+  if(want('license') && (r.dd || r.md || r.pub || r.dm)){
+    var lic = li('التخصص', tx(first(p, ['dd','dm'], 'specialty'))) + li('رقم الترخيص', tx(first(p, ['dd','md'], 'license_no'))) + li('انتهاء الترخيص', dt(first(p, ['dd','md','pub','dm'], 'license_expiry'))) +
+      li('حالة الترخيص', tx(first(p, ['md','pub'], 'license_status'))) + li('فرع الترخيص', tx(first(p, ['pub'], 'license_branch'))) + li('انتهاء التصنيف', dt(first(p, ['md'], 'classification_expiry'))) +
+      li('تأمين الأخطاء الطبية', tx(first(p, ['dd','dm'], 'insurance_status'))) + li('انتهاء التأمين', dt(first(p, ['dd','dm'], 'insurance_expiry'))) + li('جهة العمل في الترخيص', tx(first(p, ['dd','dm','pub'], 'employer')));
+    var att = [link(first(p, ['dd','md','pub','dm'], 'license_attachment'), 'الترخيص'), link(first(p, ['dd','md','pub','dm'], 'classification_attachment'), 'التصنيف'), link(first(p, ['dd','md','pub','dm'], 'insurance_attachment'), 'التأمين')].filter(Boolean).join(' · ');
+    if(lic || att) out.push('<b>الترخيص</b><ul>' + lic + (att ? '<li><b>المرفقات:</b> ' + att + '</li>' : '') + '</ul>');
+  }
+  if(want('xp')){ var x = hr ? xpFor(p) : null; if(x && (x.experience || x.notes)) out.push('<b>الخبرات</b>' + (x.department ? ' <small>(' + esc(x.department) + ')</small>' : '') + '<ul>' + String(x.experience || '').split(/\n+/).filter(Boolean).map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + (x.notes ? '<li><b>ملاحظات:</b> ' + esc(x.notes) + '</li>' : '') + '</ul>'); else if(I.xp) out.push(hr ? 'لا توجد خبرات مسجّلة له.' : '<span>🔒 الخبرات تظهر للموارد البشرية والأدمن.</span>'); }
+  if(want('inc') && r.inc){ out.push('<b>الزيادات</b><ul>' + r.inc.map(function(z){ return '<li>' + [z.end_contract ? 'عند نهاية العقد ' + dt(z.end_contract) : '', z.increase_pct ? '<span dir="ltr">' + esc(z.increase_pct <= 1 ? Math.round(z.increase_pct * 100) : z.increase_pct) + '%</span>' : '', z.new_total ? 'الإجمالي الجديد ' + money(z.new_total) : '', z.notes ? esc(z.notes) : ''].filter(Boolean).join(' · ') + '</li>'; }).join('') + '</ul>'); }
+  if(want('trn') && r.trn){ out.push('<b>الدورات (' + r.trn.length + ')</b><ul>' + r.trn.slice(0, 8).map(function(z){ return '<li>' + esc(z.course_name || '—') + (z.date ? ' · <span dir="ltr">' + esc(z.date) + '</span>' : '') + (z.hours ? ' · ' + esc(z.hours) + ' ساعة' : '') + '</li>'; }).join('') + '</ul>'); }
+  else if(I.trn && !all) out.push('لا توجد دورات مسجّلة له.');
+  if(locked) out.push('<div class="sm-live">🔒 ' + (R === 'public' || R === 'user' ? 'سجّل الدخول بحساب مناسب لتظهر بيانات أكثر. ' : '') + 'الرواتب والهوية والبنك وأرقام التواصل تظهر <b>للأدمن فقط</b>.</div>');
+  var go = r.dd || r.dm ? 'licenses' : (r.emp || r.oc || r.tr) ? 'overview' : r.pub ? 'medall' : null;
+  if(go && !canOpen(TIER[go])) go = r.pub ? 'medall' : null;
+  return { h:'👤 <b dir="ltr">' + esc(p.name) + '</b>' + (out.length ? out.join('') : '<div>لا توجد بيانات أخرى له تظهر لصلاحيتك.</div>'), go:go === curTab() ? null : go, rel:['askdata'] };
+}
+function pickBtn(p, pre){ return '<li><button type="button" class="shm-ln" data-q="' + esc((pre || 'بيانات') + ' ' + p.name) + '" dir="ltr">' + esc(p.name) + '</button>' + (function(){ var j = first(p, ['emp','oc','tr','pub','end'], 'job_title') || first(p, ['dm','dd'], 'specialty'); return j ? ' <small>— ' + esc(j) + '</small>' : ''; })() + '</li>'; }
+
+function personAnswer(q){
+  var qs = nameToks(q); if(!qs.length) return null;
+  var n = norm(q), I = {}, k;
+  for(k in INTENT) if(INTENT[k].test(n)) I[k] = 1;
+  var hasIntent = Object.keys(I).length > 0, nameOnly = qs.length === toks(q).length;
+  if(!hasIntent && !nameOnly && qs.length < 2) return null;
+  var L = people().list; if(!L.length) return null;
+  var best = 0, hits = [];
+  L.forEach(function(p){ var s = score(p.t, qs); if(s > best){ best = s; hits = [p]; } else if(s && s === best) hits.push(p); });
+  /* nobody by that name: say so when the question is clearly about a person's private details, otherwise let the help topics answer */
+  if(!best) return hasIntent && (I.pay || I.contact || I.id || I.bank || !find(q)) ? { h:'ما لقيت أحدًا بهذا الاسم في البيانات المتاحة لك 🤔 جرّب الاسم كما هو مكتوب بالإنجليزي، أو جزءًا منه.' + (role() === 'public' ? '<div class="sm-live">أنت غير مسجّل الدخول: أرى فقط قائمة الكوادر الطبية العامة.</div>' : ''), rel:['askdata','search'] } : null;
+  if(best < qs.length && qs.length > 1 && !hasIntent) return null;
+  var pre = I.pay ? 'راتب' : I.contract ? 'عقد' : I.license ? 'ترخيص' : I.contact ? 'جوال' : I.xp ? 'خبرات' : 'بيانات';
+  if(hits.length === 1) return personCard(hits[0], I);
+  return { h:'لقيت <b>' + hits.length + '</b> بهذا الاسم' + (best < qs.length ? ' (مطابقة جزئية)' : '') + '، اختر الشخص:<ul>' + hits.slice(0, 12).map(function(p){ return pickBtn(p, pre); }).join('') + '</ul>' + (hits.length > 12 ? '<small>وغيرهم ' + (hits.length - 12) + '… اكتب الاسم أكثر.</small>' : ''), rel:['askdata'] };
+}
+
+/* counts and lists: «كم ممرض في أبها»، «مين الأطباء في خميس مشيط»، «مين تنتهي رخصته خلال 30 يوم»، «إجمالي الرواتب» */
+var CATS = [[/تمريض|ممرض/, 'تمريض'], [/اطباء|طبيب|دكتور|دكاتره/, 'أطباء'], [/صحه عامه/, 'صحة عامة'], [/اشعه/, 'أشعة'], [/تعقيم/, 'تعقيم']];
+var BRS = [[/مشترك/, 'مشترك (أبها وخميس مشيط)'], [/خميس/, 'خميس مشيط'], [/ابها/, 'أبها'], [/معمل/, 'المعمل']];
+function aggAnswer(q){
+  var n = ' ' + norm(q) + ' ', R = role(), hr = R === 'hr' || R === 'admin', D = getD(), P = getP();
+  var isCount = /\s(كم|عدد)\s/.test(n), isList = /\s(مين|من هم|اسماء|قائمه|اعرض|طلع)\s|من هم|وش اسماء/.test(n);
+  var cat = null, br = null, i;
+  for(i = 0; i < CATS.length; i++) if(CATS[i][0].test(n)){ cat = CATS[i][1]; break; }
+  for(i = 0; i < BRS.length; i++) if(BRS[i][0].test(n)){ br = BRS[i][1]; break; }
+  var saudi = /سعودي/.test(n), exp = /ينتهي|تنتهي|منتهي|انتهت|قريب الانتهاء|تخلص/.test(n);
+  var licQ = /ترخيص|رخص|تراخيص/.test(n), conQ = /عقد|عقود/.test(n);
+  var payTotal = /راتب|رواتب/.test(n) && /اجمالي|مجموع/.test(n);
+  if(!isCount && !isList && !payTotal && !(exp && (licQ || conQ))) return null;
+  function nameLi(name, extra){ return '<li><button type="button" class="shm-ln" data-q="' + esc('بيانات ' + name) + '" dir="ltr">' + esc(name) + '</button>' + (extra ? ' <small>— ' + extra + '</small>' : '') + '</li>'; }
+  function lst(rows, f){ return '<ol>' + rows.slice(0, 40).map(f).join('') + '</ol>' + (rows.length > 40 ? '<small>وغيرهم ' + (rows.length - 40) + '…</small>' : ''); }
+
+  /* expiring licenses or contracts */
+  if(exp && (licQ || conQ)){
+    var m = /خلال (\d+)/.exec(n), win = m ? +m[1] : /هذا الشهر|الشهر هذا/.test(n) ? (function(){ var t = new Date(); return Math.round((new Date(t.getFullYear(), t.getMonth() + 1, 0) - new Date(t.toDateString())) / 864e5); })() : /الشهر الجاي|الشهر القادم/.test(n) ? 60 : 60;
+    var gone = /منتهي|انتهت/.test(n) && !m;
+    var rows = [];
+    if(licQ){
+      (P && P.clinical_staff || []).forEach(function(c){ var x = daysTo(c.license_expiry); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if((!cat || c.category === cat) && (!br || c.branch === br)) rows.push({ n:c.name, d:c.license_expiry, x:x, s:c.category }); } });
+    } else {
+      if(!hr) return { h:'العقود تظهر <b>للموارد البشرية والأدمن</b>. سجّل الدخول ثم اسألني.', rel:['login'] };
+      [['employees','عقد أساسي'], ['other_contracts','عقد آخر'], ['trainees','تمهير']].forEach(function(s){ (D && D[s[0]] || []).forEach(function(c){ var x = daysTo(c.end); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if(!br || c.branch === br) rows.push({ n:c.name, d:c.end, x:x, s:s[1] }); } }); });
+    }
+    rows.sort(function(a, b){ return a.x - b.x; });
+    var what = licQ ? 'التراخيص' : 'العقود';
+    if(!rows.length) return { h:(gone ? 'لا توجد ' + what + ' منتهية' : 'لا توجد ' + what + ' تنتهي خلال <b>' + win + '</b> يومًا') + (cat ? ' في ' + esc(cat) : '') + (br ? ' في ' + esc(br) : '') + ' 👍', go:licQ ? null : 'contracts', rel:['alerts'] };
+    return { h:(gone ? what + ' المنتهية' : what + ' التي تنتهي خلال <b>' + win + '</b> يومًا') + (cat ? ' — ' + esc(cat) : '') + (br ? ' — ' + esc(br) : '') + ': <b>' + rows.length + '</b>' + lst(rows, function(r){ return nameLi(r.n, esc(r.s) + ' · <span dir="ltr">' + esc(String(r.d).slice(0, 10)) + '</span>' + (r.x < 0 ? ' (منذ ' + (-r.x) + ' يوم)' : ' (باقي ' + r.x + ' يوم)')); }),
+      go:licQ ? (canOpen('hr') ? 'licenses' : 'medall') : (canOpen('admin') ? 'contracts' : null), rel:['alerts'] };
+  }
+
+  /* payroll total */
+  if(/راتب|رواتب/.test(n) && /اجمالي|مجموع|كم|عدد/.test(n)){
+    if(R !== 'admin') return { h:'إجمالي الرواتب يظهر <b>للأدمن فقط</b>.', rel:['payroll'] };
+    var emp = (D && D.employees || []).filter(function(e){ return !br || e.branch === br; }), oc = (D && D.other_contracts || []).filter(function(o){ return o.department !== 'أطباء' && (!br || o.branch === br); });
+    var se = emp.reduce(function(a, e){ return a + (+e.total || 0); }, 0), so = oc.reduce(function(a, o){ return a + (+o.salary || 0); }, 0);
+    return { h:'إجمالي الرواتب الشهرية' + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + money(se + so) + '</b><ul><li>العقود الأساسية (' + emp.length + '): ' + money(se) + '</li><li>العقود الأخرى (' + oc.length + '): ' + money(so) + '</li></ul><small>بدون الأطباء بالنسبة الشهرية.</small>', go:'payroll', rel:['payroll','hrfin'] };
+  }
+
+  /* medical categories: everyone can see this list */
+  if(cat){
+    var cs = (P && P.clinical_staff || []).filter(function(c){ return c.category === cat && (!br || c.branch === br); });
+    var licd = cs.filter(isLicensed);
+    var only = /مرخص/.test(n) && !/غير مرخص/.test(n) ? licd : /غير مرخص/.test(n) ? cs.filter(function(c){ return !isLicensed(c); }) : cs;
+    var head = 'عدد <b>' + esc(cat) + '</b>' + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + only.length + '</b>' + (only === cs ? ' (المرخّصون منهم ' + licd.length + ')' : only === licd ? ' مرخّصًا' : ' غير مرخّص');
+    if(isList) return { h:head + lst(only, function(c){ return nameLi(c.name, esc(c.job_title || '') + (c.branch && !br ? ' · ' + esc(c.branch) : '')); }), go:'medall', rel:['medlic','branches'] };
+    var byB = {}; if(!br) only.forEach(function(c){ var b = c.branch || 'غير محدد'; byB[b] = (byB[b] || 0) + 1; });
+    return { h:head + (br ? '' : '<ul>' + Object.keys(byB).sort(function(a, b){ return byB[b] - byB[a]; }).map(function(b){ return '<li>' + esc(b) + ': ' + byB[b] + '</li>'; }).join('') + '</ul>'), go:'medall', rel:['medlic','branches'] };
+  }
+
+  /* staff counts by branch / nationality (HR data) */
+  if(br || saudi || /موظف|موظفين|الموظفين|عدد الكل/.test(n)){
+    if(!hr || !D){
+      var pc = (P && P.clinical_staff || []).filter(function(c){ return !br || c.branch === br; });
+      return { h:'أعداد الموظفين تظهر <b>للموارد البشرية والأدمن</b>.' + (pc.length ? ' المتاح لك: الكوادر الطبية' + (br ? ' في ' + esc(br) : '') + ' = <b>' + pc.length + '</b>.' : ''), rel:['login','medlic'] };
+    }
+    var all = (D.employees || []).concat(D.other_contracts || []);
+    var f = all.filter(function(e){ return (!br || e.branch === br) && (!saudi || /^saudi/i.test(e.nationality || '')); });
+    var lbl = 'عدد الموظفين' + (saudi ? ' <b>السعوديين</b>' : '') + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + f.length + '</b>';
+    if(isList) return { h:lbl + lst(f, function(e){ return nameLi(e.name, esc(e.job_title || '') + (e.branch && !br ? ' · ' + esc(e.branch) : '')); }), go:'overview', rel:['overview','branches'] };
+    var byD = {}; f.forEach(function(e){ var k = e.department || 'أخرى'; byD[k] = (byD[k] || 0) + 1; });
+    return { h:lbl + (saudi && !br ? ' من ' + all.length + ' (' + Math.round(f.length / Math.max(1, all.length) * 100) + '%)' : '') + '<ul>' + Object.keys(byD).sort(function(a, b){ return byD[b] - byD[a]; }).slice(0, 8).map(function(k){ return '<li>' + esc(k) + ': ' + byD[k] + '</li>'; }).join('') + '</ul>', go:'overview', rel:['overview','branches'] };
+  }
+  return null;
+}
+function dataAnswer(q){ try{ return personAnswer(q) || aggAnswer(q); }catch(e){ if(window.console) console.error(e); return null; } }
+
 /* ---------- answering ---------- */
 function answer(q){
   var tid = findTour(q);
   if(tid) return tourOk(tid) ? { h:'تمام، أبدأ لك <b>' + TOURQ[tid] + '</b> 👇 استخدم «التالي» و«السابق»، أو Esc للإيقاف.', start:tid }
     : { h:'هذه الجولة تحتاج صلاحية ' + tierWord(TOURS[tid].tab ? TIER[TOURS[tid].tab] : 'hr') + '. سجّل الدخول بحساب مناسب ثم اطلبها.', rel:['login'] };
+  var dq = dataAnswer(q); if(dq) return dq;
   var e = find(q);
-  if(!e) return { h:'لم أفهم سؤالك تمامًا 🤔 جرّب كلمات أوضح، مثلًا: «التراخيص»، «الحضور»، «التعبئة الجماعية»، «الختم»، «Google Drive»، «رفع ملف الإكسل»، أو اطلب <b>«جولة»</b> وأوريك الموقع بنفسك.', rel:['tours','here','site'] };
+  if(!e) return { h:'لم أفهم سؤالك تمامًا 🤔 جرّب كلمات أوضح، مثلًا: «التراخيص»، «الحضور»، «التعبئة الجماعية»، «الختم»، «Google Drive»، «رفع ملف الإكسل»، أو اطلب <b>«جولة»</b> وأوريك الموقع بنفسك.<br>وإذا ما قدرت أساعدك، اسأل <b>شمس الحقيقية</b> 🌞', rel:['tours','here','site'] };
   if(e.here) return pageAnswer();
   if(e.tours) return { h:e.a, tours:e.tours.filter(tourOk), rel:['here'] };
   var h = e.a + (e.live ? live(e.live) : ''), go = null, tour = null;
@@ -222,6 +472,7 @@ var CSS = '#shm{position:fixed;bottom:18px;inset-inline-end:18px;z-index:250;fon
   '.shm-b{max-width:90%;padding:9px 12px;border-radius:14px;background:var(--surface-alt,#F5F3EE);border:1px solid var(--border,#e5e1d9);align-self:flex-start}.shm-b ul,.shm-b ol{margin:4px 0;padding-inline-start:20px}.shm-b li{margin:2px 0}' +
   '.shm-b.me{align-self:flex-end;background:var(--primary,#141480);color:var(--on-primary,#fff);border-color:transparent}' +
   '.shm-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}' +
+  '.shm-ln{border:0;background:none;padding:0;font:inherit;color:var(--primary,#141480);text-decoration:underline;cursor:pointer;text-align:start}.shm-b a{color:var(--primary,#141480)}.shm-b small{color:var(--ink-soft,#555)}' +
   '.shm-go,.shm-tr{border:1px solid var(--primary,#141480);color:var(--primary,#141480);background:transparent;border-radius:999px;padding:3px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}' +
   '.shm-tr{background:var(--primary,#141480);color:var(--on-primary,#fff)}' +
   '.sm-live{margin-top:8px;padding:6px 9px;border-radius:9px;background:var(--surface,#fff);border:1px dashed var(--border,#ddd);font-size:12.5px}' +
@@ -245,7 +496,7 @@ function sugg(){
   if(e && e.tour && tourOk(e.tour)) base.push({ tour:e.tour });
   else base.push({ tour:'site' });
   (e && e.rel || []).forEach(function(r){ base.push({ id:r }); });
-  ['fill', 'batch', 'experience', 'send', 'tours'].forEach(function(r){ base.push({ id:r }); });
+  ['askdata', 'fill', 'batch', 'experience', 'send', 'tours'].forEach(function(r){ base.push({ id:r }); });
   var seen = {}, out = [];
   base.forEach(function(s){ var k = s.id || 't:' + s.tour; if(seen[k]) return; seen[k] = 1; if(s.tour && !tourOk(s.tour)) return; out.push(s); });
   return out.slice(0, 7);

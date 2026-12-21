@@ -4484,7 +4484,7 @@ function boot(){
   if(t){ store('dentera_toast', ''); toast(t); }
   connect();
   window.__SITE__ = { S: S, state: state, goTab: goTab, RENDERERS: RENDERERS,
-    getPUB: function(){ return PUB; }, getDATA: function(){ return DATA; }, getREPORT: function(){ return REPORT; }, charts: CH,
+    getPUB: function(){ return PUB; }, getDATA: function(){ return DATA; }, getREPORT: function(){ return REPORT; }, getXP: function(){ return XP.rows; }, charts: CH,
     writeDatasets: writeDatasets };
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
