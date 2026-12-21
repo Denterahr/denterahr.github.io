@@ -444,7 +444,7 @@ function answer(q){
     : { h:'هذه الجولة تحتاج صلاحية ' + tierWord(TOURS[tid].tab ? TIER[TOURS[tid].tab] : 'hr') + '. سجّل الدخول بحساب مناسب ثم اطلبها.', rel:['login'] };
   var dq = dataAnswer(q); if(dq) return dq;
   var e = find(q);
-  if(!e) return { h:'لم أفهم سؤالك تمامًا 🤔 جرّب كلمات أوضح، مثلًا: «التراخيص»، «الحضور»، «التعبئة الجماعية»، «الختم»، «Google Drive»، «رفع ملف الإكسل»، أو اطلب <b>«جولة»</b> وأوريك الموقع بنفسك.<br>وإذا ما قدرت أساعدك، اسأل <b>شمس الحقيقية</b> 🌞', rel:['tours','here','site'] };
+  if(!e) return { h:'إذا ما قدرت أساعدك، اسأل <b>شمس الحقيقية</b> 🌞' };
   if(e.here) return pageAnswer();
   if(e.tours) return { h:e.a, tours:e.tours.filter(tourOk), rel:['here'] };
   var h = e.a + (e.live ? live(e.live) : ''), go = null, tour = null;
