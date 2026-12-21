@@ -87,7 +87,7 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 'use strict';
 var LSK = 'dnt_docs_v1';
 var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', priv:'الامتيازات السريرية', jd:'الأوصاف الوظيفية', cons:'خطابات الجامعات', mine:'قوالبي' };
-var SOON = { salary:'تعريف الراتب', comp:'الشكاوى والإفادات', card:'البطاقة الوظيفية', eval:'التقييمات السنوية والتجريبية' };
+var SOON = { salary:'تعريف الراتب', comp:'الشكاوى والإفادات', eval:'التقييمات السنوية والتجريبية' };
 /* how each section looks in the library: colour, icon (an SVG path) and one line on what it holds */
 var CMETA = {
   emp:{ c:'#2F6FED', i:'M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h18', d:'العروض الوظيفية، المباشرة، تغيير الحالة وتحويل الراتب' },
@@ -255,9 +255,9 @@ function render(){
   var ids = allIds(), q = ST.q.trim();
   var cnt = {}; ids.forEach(function(id){ var c = isMine(id) ? 'mine' : getTpl(id).cat; cnt[c] = (cnt[c] || 0) + 1; });
   var cats = Object.keys(CATS).filter(function(c){ return cnt[c]; });
-  if(!(CATS[ST.cat] && cnt[ST.cat]) && !SOON[ST.cat]) ST.cat = cats[0] || 'emp';
-  function navBtn(c, soon){ var m = CMETA[c] || CMETA.mine; return '<button class="dx-ni' + (ST.cat === c && !q ? ' on' : '') + (soon ? ' soon' : '') + '" data-cat="' + c + '" style="--cc:' + m.c + '"><span class="dx-nic">' + cIco(c) + '</span><span class="dx-nt">' + (soon ? SOON[c] : CATS[c]) + '</span><i>' + (soon ? 'قريبًا' : cnt[c]) + '</i></button>'; }
-  var chips = '<nav class="dx-nav"><div class="dx-nh">أقسام المستندات</div>' + cats.map(function(c){ return navBtn(c); }).join('') + '<div class="dx-nh">قريبًا</div>' + Object.keys(SOON).map(function(c){ return navBtn(c, true); }).join('') + '</nav>';
+  if(!(CATS[ST.cat] && cnt[ST.cat]) && !SOON[ST.cat] && ST.cat !== 'card') ST.cat = cats[0] || 'emp';
+  function navBtn(c, soon){ var m = CMETA[c] || CMETA.mine; return '<button class="dx-ni' + (ST.cat === c && !q ? ' on' : '') + (soon ? ' soon' : '') + '" data-cat="' + c + '" style="--cc:' + m.c + '"><span class="dx-nic">' + cIco(c) + '</span><span class="dx-nt">' + (soon ? SOON[c] : c === 'card' ? 'البطاقة الوظيفية' : CATS[c]) + '</span><i>' + (soon ? 'قريبًا' : c === 'card' ? 'جديد' : cnt[c]) + '</i></button>'; }
+  var chips = '<nav class="dx-nav"><div class="dx-nh">أقسام المستندات</div>' + cats.map(function(c){ return navBtn(c); }).join('') + (window.IDCARD ? '<div class="dx-nh">أدوات</div>' + navBtn('card') : '') + '<div class="dx-nh">قريبًا</div>' + Object.keys(SOON).map(function(c){ return navBtn(c, true); }).join('') + '</nav>';
   var list = ids.filter(function(id){
     var t = getTpl(id), c = isMine(id) ? 'mine' : t.cat;
     if(q) return (t.t + ' ' + (t.en || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0;
@@ -280,7 +280,7 @@ function render(){
       '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">التواقيع والأختام</button>' +
       '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxGd" title="نسخ تلقائي للمستندات الموقّعة إلى Google Drive">Google Drive' + gdBadge() + '</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
     '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button><button class="' + (ST.tab === 'req' ? 'on' : '') + '" data-tab="req">طلبات التوقيع' + (REQ.signedNew ? '<i>' + REQ.signedNew + '</i>' : '') + '</button></div>' +
-    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-lib">' + chips + '<div class="dx-pane">' + paneHead(q, list.length) + (!q && SOON[ST.cat] ? '<div class="dx-soon" style="--cc:' + CMETA[ST.cat].c + '"><span class="dx-sic">' + cIco(ST.cat) + '</span><b>' + SOON[ST.cat] + '</b><span class="dx-sb">قريبًا</span><p>هذا القسم قيد الإعداد، وستُضاف نماذجه فور اعتمادها.</p></div>' : cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>') + '</div></div>'
+    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-lib">' + chips + '<div class="dx-pane">' + paneHead(q, list.length) + (!q && ST.cat === 'card' ? '<div id="dxCard"></div>' : !q && SOON[ST.cat] ? '<div class="dx-soon" style="--cc:' + CMETA[ST.cat].c + '"><span class="dx-sic">' + cIco(ST.cat) + '</span><b>' + SOON[ST.cat] + '</b><span class="dx-sb">قريبًا</span><p>هذا القسم قيد الإعداد، وستُضاف نماذجه فور اعتمادها.</p></div>' : cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>') + '</div></div>'
       : (saved ? '<div class="dx-grid">' + saved + '</div>' : '<div class="dx-empty">لا توجد نسخ محفوظة بعد. افتح أي مستند، عبّئ بياناته ثم اضغط «حفظ نسخة».</div>')) +
     '<div class="dx-note">القوالب والتواقيع المرفوعة تُحفظ في هذا المتصفح فقط. لنقلها إلى جهاز آخر استخدم «نسخة احتياطية».</div></div>';
   $('#dxQ').addEventListener('input', function(e){ ST.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('#dxQ'); n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} });
@@ -288,13 +288,14 @@ function render(){
   $$('.dx-tabs button').forEach(function(b){ b.onclick = function(){ ST.tab = b.getAttribute('data-tab'); render(); }; });
   $$('[data-a]', v).forEach(function(b){ b.onclick = function(){ libAct(b.getAttribute('data-a'), b.getAttribute('data-id')); }; });
   if(ST.tab === 'req'){ REQ.signedNew = 0; wireReqList(v); }
+  if($('#dxCard') && window.IDCARD){ window.IDCARD.mount($('#dxCard'), { emps:empList(), emp:ST.cardEmp || null }); ST.cardEmp = null; }
   reqWatch();
   $('#dxUp').onclick = uploadDlg; $('#dxNew').onclick = newTpl; $('#dxSigs').onclick = function(){ sigLib(); }; $('#dxBk').onclick = backupDlg; $('#dxGd').onclick = gdDlg; $('#dxHelp').onclick = helpDlg;
 }
 function paneHead(q, n){
   if(q) return '<div class="dx-ph"><span class="dx-pic">' + cIco('mine') + '</span><div><h3>نتائج البحث</h3><p>' + n + ' مستند يطابق «' + esc(q) + '» في كل الأقسام</p></div></div>';
   var c = ST.cat, m = CMETA[c] || CMETA.mine, soon = !!SOON[c];
-  return '<div class="dx-ph" style="--cc:' + m.c + '"><span class="dx-pic">' + cIco(c) + '</span><div><h3>' + (soon ? SOON[c] : CATS[c]) + '</h3><p>' + m.d + (soon ? '' : ' · ' + n + ' مستند') + '</p></div></div>';
+  return '<div class="dx-ph" style="--cc:' + m.c + '"><span class="dx-pic">' + cIco(c) + '</span><div><h3>' + (soon ? SOON[c] : c === 'card' ? 'البطاقة الوظيفية' : CATS[c]) + '</h3><p>' + m.d + (soon || c === 'card' ? (c === 'card' ? ' · بتصميم دنتيرا المعتمد، مقاس 5.4 × 8.56 سم' : '') : ' · ' + n + ' مستند') + '</p></div></div>';
 }
 function libAct(a, id){
   if(a === 'fill' || a === 'edit') return openTpl(id, a === 'edit' ? 'edit' : 'fill');
@@ -1473,6 +1474,14 @@ window.DOCS_API = {
     renderWS();
     return { t:getTpl(id).t, emp:m ? m.name : '', vars:vs.length, filled:vs.filter(function(x){ return ST.vals[x.n]; }).length, missing:vs.filter(function(x){ return !ST.vals[x.n]; }).map(function(x){ return x.n; }) };
   },
+  /* the ID card builder, filled from an employee record when one is given */
+  card: function(emp){
+    if(SITE && SITE.goTab){ try{ SITE.goTab('docs'); }catch(e){} }
+    if(emp && typeof emp === 'string'){ var k = nmKey(emp); emp = empList().filter(function(e){ return nmKey(e.name) === k; })[0] || null; }
+    ST.cur = null; ST.tab = 'lib'; ST.q = ''; ST.cat = 'card'; ST.cardEmp = emp || null; render();
+    return !!window.IDCARD;
+  },
+  cardOpen: function(){ return ST.cat === 'card' && ST.tab === 'lib' && !ST.cur && !!$('#dxCard'); },
   act: function(a){
     if(!ST.cur || ST.mode !== 'fill') return false;
     if(a === 'pdf') exportPdf(); else if(a === 'word') exportWord(ST.cur, false); else if(a === 'print') printDoc(); else if(a === 'save') saveInstance(); else if(a === 'send') sendDlg(); else return false;
