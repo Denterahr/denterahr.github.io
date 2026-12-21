@@ -19,7 +19,7 @@ window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff}body
 window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:(?:html,)?body\{[^}]*\})+/g, '$1') +
 ".dx{--dxb:var(--border,#DEE5E9)}.dx-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.dx-search{flex:1;min-width:220px;max-width:380px}.dx-search input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px}" +
 ".dx-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:12px}.dx-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font-weight:700;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit}.dx-tabs button.on{color:var(--brand-ink);border-bottom-color:var(--accent)}" +
-".dx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.dx-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit}.dx-chip i{font-style:normal;background:var(--surface-alt);border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:11px}.dx-chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}.dx-chip.on i{background:rgba(255,255,255,.2)}" +
+".dx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.dx-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit}.dx-chip i{font-style:normal;background:var(--surface-alt);border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:11px}.dx-chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}.dx-chip.on i{background:rgba(255,255,255,.2)}.dx-bt2{display:flex;gap:6px;margin-bottom:8px}.dx-bt2 input{flex:1;min-width:0}.dx-bl{border:1px solid var(--border);border-radius:10px;max-height:300px;overflow:auto;background:var(--surface-alt)}.dx-bi{display:flex;gap:10px;align-items:center;padding:7px 11px;border-bottom:1px solid var(--border);cursor:pointer}.dx-bi:last-child{border-bottom:0}.dx-bi span{display:flex;flex-direction:column;line-height:1.4}.dx-bi small{color:var(--ink-soft);font-size:11.5px}.dx-bman{margin-top:10px}.dx-bman summary{cursor:pointer;font-size:13px;font-weight:600}.dx-bman textarea{width:100%;margin-top:6px;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}.dx-bout{display:grid;gap:5px;margin-top:12px;font-size:13px}.dx-bout label{display:flex;gap:8px;align-items:center;cursor:pointer}.dx-gdn{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--danger-solid,#B4423C);color:#fff;font-size:11px;line-height:18px;text-align:center}.dx-gdn.ok{background:var(--ok,#25735E)}.dx-chip.soon{border-style:dashed}.dx-chip.soon i{background:var(--surface-alt);color:var(--ink-faint,var(--ink-soft))}.dx-soon{border:1px dashed var(--border);border-radius:14px;padding:36px 20px;text-align:center;background:var(--surface);color:var(--ink-soft)}.dx-soon b{display:block;font-size:17px;color:var(--ink);margin-bottom:8px}.dx-soon span{display:inline-block;background:var(--primary);color:var(--on-primary,#fff);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700}.dx-soon p{margin:12px 0 0;font-size:13.5px}" +
 ".dx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.dx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);min-width:0}" +
 ".dx-card{display:grid;grid-template-columns:40px 1fr}.dx-ci{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}.dx-cb{min-width:0;padding-inline-start:10px}.dx-cb h4{margin:0 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}.dx-en{font-size:11.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}.dx-ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}" +
 ".dx-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.dx-tags span{background:var(--surface-alt);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--ink-soft)}.dx-tags .mod{background:var(--warn-soft);color:var(--warn)}.dx-empty{padding:28px;text-align:center;color:var(--ink-soft);background:var(--surface);border:1px dashed var(--border);border-radius:10px;font-size:13px}.dx-note{margin-top:16px;font-size:12px;color:var(--ink-faint)}.danger-txt{color:var(--danger)!important}" +
@@ -62,7 +62,8 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 (function(){
 'use strict';
 var LSK = 'dnt_docs_v1';
-var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', priv:'الامتيازات السريرية', jd:'الأوصاف الوظيفية', mine:'قوالبي' };
+var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', priv:'الامتيازات السريرية', jd:'الأوصاف الوظيفية', cons:'عقود الاستشاريين', mine:'قوالبي' };
+var SOON = { card:'البطاقة الوظيفية', eval:'التقييمات السنوية والتجريبية' };
 var ROLES = ['الموظف','المتقدم للوظيفة','مدير الموارد البشرية','المدير العام','المدير المالي','الطبيب المعالج','المسؤول المباشر','مدير القسم','المقابِل','المدير الطبي','الطبيب المتقدم','لجنة الاعتماد والامتيازات','الشاهد','المُستلم'];
 var STD = ['الاسم','رقم الهوية','رقم الموظف','الجنسية','المسمى الوظيفي','القسم','الفرع','رقم الجوال','البريد الإلكتروني','الجنس','تاريخ المباشرة','الراتب الأساسي','بدل السكن','بدل النقل','بدل الإعاشة','الراتب الإجمالي','اسم البنك','رقم الحساب','التاريخ|d'];
 var DB = { over:{}, custom:{}, sigs:[], saved:[] };
@@ -75,7 +76,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function uid(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function load(){
   if(LOADED) return; LOADED = true;
-  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); if(j.cal) DB.cal = j.cal; }catch(e){}
+  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); if(j.cal) DB.cal = j.cal; if(j.drive) DB.drive = j.drive; }catch(e){}
 }
 function save(){
   try{ localStorage.setItem(LSK, JSON.stringify(DB)); return true; }
@@ -108,10 +109,12 @@ function hToIso(y, m){ /* first day of Hijri month y/m */
   return iso;
 }
 function p2(n){ return (n < 10 ? '0' : '') + n; }
-function fmtDate(s){
+function isD(t){ return t === 'd' || t === 'h' || t === 'g'; }
+function fmtDate(s, f){ /* f: 'h' force Hijri digits only, 'g' force Gregorian digits only */
   var m = /^(\d{4})-(\d{2})-(\d{2})(@h)?/.exec(String(s || ''));
   if(!m) return String(s == null ? '' : s);
-  if(!m[4]) return m[3] + '/' + m[2] + '/' + m[1];
+  if(f === 'h'){ var hh = hParts(m[1] + '-' + m[2] + '-' + m[3]); return hh.y + '/' + p2(hh.m) + '/' + p2(hh.d); }
+  if(f === 'g' || !m[4]) return m[3] + '/' + m[2] + '/' + m[1];
   var h = hParts(m[1] + '-' + m[2] + '-' + m[3]), ltr = ST.cur && dirOf(ST.cur) === 'ltr';
   return p2(h.d) + '/' + p2(h.m) + '/' + h.y + (ltr ? ' AH' : ' هـ');
 }
@@ -210,7 +213,8 @@ function render(){
   if(ST.cur) return renderWS();
   var ids = allIds(), q = ST.q.trim();
   var cnt = { all:ids.length }; ids.forEach(function(id){ var c = isMine(id) ? 'mine' : getTpl(id).cat; cnt[c] = (cnt[c] || 0) + 1; });
-  var chips = '<button class="dx-chip' + (ST.cat === 'all' ? ' on' : '') + '" data-cat="all">الكل <i>' + cnt.all + '</i></button>' + Object.keys(CATS).filter(function(c){ return cnt[c]; }).map(function(c){ return '<button class="dx-chip' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + CATS[c] + ' <i>' + cnt[c] + '</i></button>'; }).join('');
+  var chips = '<button class="dx-chip' + (ST.cat === 'all' ? ' on' : '') + '" data-cat="all">الكل <i>' + cnt.all + '</i></button>' + Object.keys(CATS).filter(function(c){ return cnt[c]; }).map(function(c){ return '<button class="dx-chip' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + CATS[c] + ' <i>' + cnt[c] + '</i></button>'; }).join('') +
+    Object.keys(SOON).map(function(c){ return '<button class="dx-chip soon' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + SOON[c] + ' <i>قريباً</i></button>'; }).join('');
   var list = ids.filter(function(id){
     var t = getTpl(id), c = isMine(id) ? 'mine' : t.cat;
     if(ST.cat !== 'all' && c !== ST.cat) return false;
@@ -231,9 +235,9 @@ function render(){
   v.innerHTML = '<div class="dx">' +
     '<div class="dx-top"><div class="dx-search"><input id="dxQ" type="search" placeholder="ابحث عن مستند…" value="' + esc(ST.q) + '"></div><div class="btn-row">' +
       '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">التواقيع والأختام</button>' +
-      '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
+      '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxGd" title="نسخ تلقائي للمستندات الموقّعة إلى Google Drive">Google Drive' + gdBadge() + '</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
     '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button><button class="' + (ST.tab === 'req' ? 'on' : '') + '" data-tab="req">طلبات التوقيع' + (REQ.signedNew ? '<i>' + REQ.signedNew + '</i>' : '') + '</button></div>' +
-    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
+    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (SOON[ST.cat] ? '<div class="dx-soon"><b>' + SOON[ST.cat] + '</b><span>قريباً</span><p>هذا القسم قيد الإعداد، وستُضاف نماذجه فور اعتماد تفاصيلها.</p></div>' : cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
       : (saved ? '<div class="dx-grid">' + saved + '</div>' : '<div class="dx-empty">لا توجد نسخ محفوظة بعد. افتح أي مستند، عبّئ بياناته ثم اضغط «حفظ نسخة».</div>')) +
     '<div class="dx-note">القوالب والتواقيع المرفوعة تُحفظ في هذا المتصفح فقط. لنقلها إلى جهاز آخر استخدم «نسخة احتياطية».</div></div>';
   $('#dxQ').addEventListener('input', function(e){ ST.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('#dxQ'); n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} });
@@ -242,7 +246,7 @@ function render(){
   $$('[data-a]', v).forEach(function(b){ b.onclick = function(){ libAct(b.getAttribute('data-a'), b.getAttribute('data-id')); }; });
   if(ST.tab === 'req'){ REQ.signedNew = 0; wireReqList(v); }
   reqWatch();
-  $('#dxUp').onclick = uploadDlg; $('#dxNew').onclick = newTpl; $('#dxSigs').onclick = function(){ sigLib(); }; $('#dxBk').onclick = backupDlg; $('#dxHelp').onclick = helpDlg;
+  $('#dxUp').onclick = uploadDlg; $('#dxNew').onclick = newTpl; $('#dxSigs').onclick = function(){ sigLib(); }; $('#dxBk').onclick = backupDlg; $('#dxGd').onclick = gdDlg; $('#dxHelp').onclick = helpDlg;
 }
 function libAct(a, id){
   if(a === 'fill' || a === 'edit') return openTpl(id, a === 'edit' ? 'edit' : 'fill');
@@ -283,7 +287,7 @@ function renderWS(){
     '<div class="dx-seg"><button class="' + (!edit ? 'on' : '') + '" data-m="fill">تعبئة وتصدير</button><button class="' + (edit ? 'on' : '') + '" data-m="edit">تعديل القالب</button></div>' +
     '<div class="btn-row dx-acts">' + (edit
       ? '<button class="btn sm" id="dxSaveT">حفظ القالب</button>' + (isMine(ST.cur) ? '' : '<button class="btn ghost sm" id="dxRst">استعادة الأصل</button>') + '<label class="dx-lhc"><select id="dxDir"><option value="rtl">اتجاه: عربي (يمين ← يسار)</option><option value="ltr">اتجاه: English (LTR)</option></select></label>'
-      : '<button class="btn sm" id="dxPdf">تحميل PDF</button><button class="btn sm" id="dxDoc">تحميل Word</button><button class="btn ghost sm" id="dxPrint">طباعة</button><button class="btn ghost sm" id="dxSaveI">حفظ نسخة</button><button class="btn sm wa" id="dxSend">إرسال للتوقيع</button>') +
+      : '<button class="btn sm" id="dxPdf">تحميل PDF</button><button class="btn sm" id="dxDoc">تحميل Word</button><button class="btn ghost sm" id="dxPrint">طباعة</button><button class="btn ghost sm" id="dxSaveI">حفظ نسخة</button><button class="btn ghost sm" id="dxBatch" title="تعبئة النموذج لعدة أشخاص دفعة واحدة">تعبئة جماعية</button><button class="btn sm wa" id="dxSend">إرسال للتوقيع</button>') +
     '<label class="dx-lhc"><input type="checkbox" id="dxLh"' + (ST.lh ? ' checked' : '') + '> ترويسة دنتيرا</label></div></div>' +
     '<div class="dx-main"><aside class="dx-side" id="dxSide"></aside><section class="dx-stage">' + (edit ? toolbarHTML() : '') + '<div class="dx-scroll" id="dxScroll"><div class="dx-page" id="dxPage" dir="' + dirOf(ST.cur) + '">' + pageHTML(ST.html, edit) + '</div></div></section></div></div>';
   $('#dxBack').onclick = function(){ if(edit && ST.dirty && !confirm('لديك تعديلات غير محفوظة على القالب. هل تريد تجاهلها؟')) return; ST.cur = null; ST.dirty = false; render(); window.scrollTo(0, 0); };
@@ -305,7 +309,7 @@ function paint(){
   $$('.v', body).forEach(function(el){
     var n = el.getAttribute('data-v'), t = el.getAttribute('data-t'), val = ST.vals[n];
     if(val == null || val === ''){ el.className = 'v vv empty' + (t === 'a' ? ' area' : ''); el.innerHTML = '&nbsp;'; }
-    else { el.className = 'v vv' + (t === 'a' ? ' area' : ''); el.textContent = t === 'd' ? fmtDate(val) : val; }
+    else { el.className = 'v vv' + (t === 'a' ? ' area' : ''); el.textContent = isD(t) ? fmtDate(val, t) : val; }
     el.title = n;
   });
   $$('.cb', body).forEach(function(el, i){ el.textContent = ST.cbs[i] ? '☑' : '☐'; });
@@ -317,7 +321,7 @@ function wireFill(){
   var ops = emps.map(function(e, i){ return '<option value="' + esc(e.name + ' — ' + (e.employee_id || '')) + '"></option>'; }).join('');
   var fields = vs.map(function(x, i){
     var val = ST.vals[x.n] || '';
-    var inp = x.t === 'a' ? '<textarea rows="3" data-n="' + esc(x.n) + '">' + esc(val) + '</textarea>' : x.t === 'd' ? '<button type="button" class="dx-dt" data-n="' + esc(x.n) + '">' + (val ? esc(fmtDate(val)) : '<em>اختر التاريخ</em>') + ICAL + '</button>' : '<input type="text" data-n="' + esc(x.n) + '" value="' + esc(val) + '">';
+    var inp = x.t === 'a' ? '<textarea rows="3" data-n="' + esc(x.n) + '">' + esc(val) + '</textarea>' : isD(x.t) ? '<button type="button" class="dx-dt" data-n="' + esc(x.n) + '">' + (val ? esc(fmtDate(val)) : '<em>اختر التاريخ</em>') + ICAL + '</button>' : '<input type="text" data-n="' + esc(x.n) + '" value="' + esc(val) + '">';
     return '<div class="dx-f"><label>' + esc(x.n) + '</label>' + inp + '</div>';
   }).join('');
   var sg = $$('#dxBody .sig').map(function(el, i){ return '<button class="dx-sg" data-i="' + i + '"><span>' + esc(el.getAttribute('data-role')) + '</span><i>' + (el.classList.contains('stamp') ? 'ختم' : 'توقيع') + '</i></button>'; }).join('');
@@ -334,7 +338,7 @@ function wireFill(){
     if(!m) return; emp.value = m.name + ' — ' + (m.employee_id || '');
     ST.emp = emp.value; fillFromEmp(m); wireFill(); toast('تمت التعبئة من بيانات: ' + m.name);
   });
-  $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(x.t === 'd' && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); }); wireFill(); };
+  $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(isD(x.t) && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); }); wireFill(); };
   $('#dxClr').onclick = function(){ if(confirm('مسح كل البيانات والتواقيع المعبأة في هذه الصفحة؟')){ ST.vals = {}; ST.cbs = {}; ST.sig = {}; ST.emp = ''; wireFill(); } };
   $$('.dx-sg', side).forEach(function(b){ b.onclick = function(){ sigPick(+b.getAttribute('data-i')); }; });
   $('#dxAddSt').onclick = function(){
@@ -351,13 +355,102 @@ function wireFill(){
     else if(el.classList.contains('sig')) sigPick($$('.sig', body).indexOf(el));
     else { var n = el.getAttribute('data-v'), f = $$('[data-n]', side).filter(function(x){ return x.getAttribute('data-n') === n; })[0]; if(f){ f.scrollIntoView({ block:'center', behavior:'smooth' }); if(f.classList.contains('dx-dt')) datePick(f); else f.focus(); } }
   };
-  $('#dxPdf').onclick = exportPdf; $('#dxDoc').onclick = function(){ exportWord(ST.cur, false); }; $('#dxPrint').onclick = printDoc; $('#dxSaveI').onclick = saveInstance; $('#dxSend').onclick = sendDlg;
+  $('#dxPdf').onclick = exportPdf; $('#dxDoc').onclick = function(){ exportWord(ST.cur, false); }; $('#dxPrint').onclick = function(){ printDoc(); }; $('#dxBatch').onclick = batchDlg; $('#dxSaveI').onclick = saveInstance; $('#dxSend').onclick = sendDlg;
 }
 function saveInstance(){
   var t = getTpl(ST.cur), who = ST.vals['الاسم'] || ST.vals['اسم الموظف'] || ST.emp.split(' — ')[0] || '';
   var rec = { id:ST.savedId || uid(), tpl:ST.cur, title:t.t, who:who, at:Date.now(), html:ST.html, vals:ST.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh };
   var i = DB.saved.map(function(s){ return s.id; }).indexOf(rec.id); if(i >= 0) DB.saved[i] = rec; else DB.saved.push(rec);
   ST.savedId = rec.id; if(save()) toast('تم حفظ النسخة في «النسخ المحفوظة»');
+  var ns = Object.keys(rec.sig || {}).filter(function(k){ return rec.sig[k]; }).length;
+  if(ns) gdQueue({ k:'s:' + rec.id + ':' + ns, kind:'saved', id:rec.id });
+}
+
+/* ----- batch fill: the same form for many people at once ----- */
+function peopleList(){
+  var D = null; try{ D = SITE && SITE.getDATA && SITE.getDATA(); }catch(e){}
+  var out = [], seen = {};
+  function add(r, kind){ if(!r || !r.name) return; var k = String(r.national_id || '').trim() || nmKey(r.name); if(seen[k]) return; seen[k] = 1; out.push({ r:r, kind:kind }); }
+  empList().forEach(function(r){ add(r, 'موظف'); });
+  if(D) (D.doctors_master || []).forEach(function(r){ add(r, 'طبيب'); });
+  return out;
+}
+function valsFor(base, e){
+  var v = JSON.parse(JSON.stringify(base || {}));
+  varsOf(ST.html).vars.forEach(function(x){
+    var n = x.n || x;
+    for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)){ var val = empVal(e, MAP[i][1]); if(val !== '') v[n] = val; else if(MAP[i][1] === 'name' || MAP[i][1] === 'national_id' || MAP[i][1] === 'employee_id') v[n] = ''; break; }
+  });
+  return v;
+}
+function parseManual(txt){
+  return String(txt || '').split(/\n+/).map(function(l){ l = l.trim(); if(!l) return null; var p = l.split(/\s*[—\-,،|\t]\s*/); var id = '', nm = [];
+    p.forEach(function(x){ if(/^\d{6,}$/.test(x.replace(/\s/g, ''))) id = x.replace(/\s/g, ''); else if(x) nm.push(x); });
+    return { name:nm.join(' '), national_id:id };
+  }).filter(function(x){ return x && x.name; });
+}
+function batchDlg(){
+  var all = peopleList(), t = getTpl(ST.cur), sel = {};
+  var m = modal('تعبئة جماعية — ' + t.t,
+    '<div class="dx-h" style="margin-bottom:10px">اختر الأشخاص، وستُعبأ بياناتهم (الاسم، الهوية، الرقم الوظيفي، المسمى…) تلقائياً في نسخة مستقلة لكل شخص. أما بقية الحقول (التواريخ، التواقيع، الختم…) فتؤخذ كما عبأتها الآن في النموذج.</div>' +
+    '<div class="dx-bt2"><input id="bxQ" type="search" placeholder="ابحث بالاسم أو الرقم أو القسم…" autocomplete="off"><button type="button" class="btn ghost sm" id="bxAll">تحديد الظاهر</button><button type="button" class="btn ghost sm" id="bxNone">إلغاء التحديد</button></div>' +
+    '<div class="dx-bl" id="bxL"></div>' +
+    '<details class="dx-bman"><summary>إضافة أسماء يدوياً (غير موجودة في البيانات)</summary><textarea id="bxM" rows="3" placeholder="اسم الشخص — رقم الهوية&#10;سطر لكل شخص"></textarea></details>' +
+    '<div class="dx-bout"><b>المخرجات</b>' +
+      '<label><input type="radio" name="bxO" value="pdf1" checked> ملف PDF واحد (صفحات مستقلة لكل شخص)</label>' +
+      '<label><input type="radio" name="bxO" value="pdfz"> ملفات PDF منفصلة (ملف مضغوط ZIP)</label>' +
+      '<label><input type="radio" name="bxO" value="docz"> ملفات Word منفصلة (ملف مضغوط ZIP)</label>' +
+      '<label><input type="radio" name="bxO" value="print"> طباعة الكل مرة واحدة</label>' +
+      '<label><input type="radio" name="bxO" value="save"> حفظ كل نسخة في «النسخ المحفوظة»</label></div>' +
+    '<div class="dx-row" style="margin-top:12px"><span class="dx-h" id="bxN"></span><button type="button" class="btn sm" id="bxGo">إنشاء النسخ</button></div>', true);
+  function key(p){ return String(p.r.national_id || '') + '|' + p.r.name; }
+  function list(){
+    var q = nmKey($('#bxQ', m).value);
+    var rows = all.filter(function(p){ return !q || nmKey([p.r.name, p.r.employee_id, p.r.national_id, p.r.job_title, p.r.department, p.r.branch].join(' ')).indexOf(q) > -1; });
+    $('#bxL', m).innerHTML = rows.length ? rows.slice(0, 400).map(function(p){ var k = key(p);
+      return '<label class="dx-bi"><input type="checkbox" data-k="' + esc(k) + '"' + (sel[k] ? ' checked' : '') + '><span><b>' + esc(p.r.name) + '</b><small>' + esc([p.kind, p.r.employee_id, p.r.job_title || p.r.specialty, p.r.department || p.r.branch].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('')
+      : '<div class="dx-h" style="padding:14px">' + (all.length ? 'لا توجد نتائج.' : 'لا توجد بيانات موظفين محمّلة. يمكنك إضافة الأسماء يدوياً بالأسفل.') + '</div>';
+    $$('#bxL input', m).forEach(function(c){ c.onchange = function(){ if(c.checked) sel[c.getAttribute('data-k')] = 1; else delete sel[c.getAttribute('data-k')]; count(); }; });
+    m.__rows = rows; count();
+  }
+  function picked(){ var out = all.filter(function(p){ return sel[key(p)]; }).map(function(p){ return p.r; }); return out.concat(parseManual($('#bxM', m).value)); }
+  function count(){ var n = picked().length; $('#bxN', m).textContent = n ? 'سيتم إنشاء ' + n + ' نسخة' : 'لم يتم اختيار أحد بعد'; }
+  $('#bxQ', m).addEventListener('input', list);
+  $('#bxM', m).addEventListener('input', count);
+  $('#bxAll', m).onclick = function(){ (m.__rows || []).slice(0, 400).forEach(function(p){ sel[key(p)] = 1; }); list(); };
+  $('#bxNone', m).onclick = function(){ sel = {}; list(); };
+  $('#bxGo', m).onclick = function(){
+    var ppl = picked(); if(!ppl.length) return toast('اختر شخصاً واحداً على الأقل', 'err');
+    var out = ($('input[name="bxO"]:checked', m) || {}).value || 'pdf1', go = $('#bxGo', m);
+    var items = ppl.map(function(e){ var v = valsFor(ST.vals, e); return { who:e.name, vals:v, body:docBody(ST.html, v, ST.cbs, ST.sig, false, false) }; });
+    var dir = dirOf(ST.cur), base = t.t;
+    function busy(on, txt){ go.disabled = on; go.textContent = on ? (txt || 'جاري التجهيز…') : 'إنشاء النسخ'; }
+    function fail(e){ busy(false); toast((e && e.message) || 'تعذّر إنشاء النسخ', 'err'); }
+    if(out === 'save'){
+      items.forEach(function(it){ DB.saved.push({ id:uid(), tpl:ST.cur, title:t.t, who:it.who, at:Date.now(), html:ST.html, vals:it.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh }); });
+      if(save()){ toast('تم حفظ ' + items.length + ' نسخة في «النسخ المحفوظة»'); m.close(); } return;
+    }
+    if(out === 'print'){ printDoc(items.map(function(it){ return it.body; })); m.close(); return; }
+    busy(true);
+    if(out === 'pdf1'){
+      pdfMake(items.map(function(it){ return it.body; }), dir, ST.lh, function(i, n){ busy(true, 'جاري التجهيز ' + (i + 1) + ' / ' + n); }).then(function(pdf){
+        pdf.save(fname(base + ' - ' + items.length + ' نسخة') + '.pdf'); toast('تم تحميل ملف PDF يحتوي ' + items.length + ' نسخة'); m.close();
+      }).catch(fail); return;
+    }
+    var names = {};
+    function nm(it, ext){ var b = fname(base + ' - ' + (it.who || 'نسخة')), n = b, i = 2; while(names[n]) n = b + ' (' + (i++) + ')'; names[n] = 1; return n + ext; }
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js').then(function(){
+      var z = new window.JSZip(), chain = Promise.resolve();
+      if(out === 'pdfz') items.forEach(function(it, i){ chain = chain.then(function(){ busy(true, 'جاري التجهيز ' + (i + 1) + ' / ' + items.length); return pdfMake([it.body], dir, ST.lh); }).then(function(pdf){ z.file(nm(it, '.pdf'), pdf.output('blob')); }); });
+      else chain = new Promise(function(res){ logoData(res); }).then(function(logo){
+        var c2 = Promise.resolve();
+        items.forEach(function(it, i){ c2 = c2.then(function(){ busy(true, 'جاري التجهيز ' + (i + 1) + ' / ' + items.length); return buildDocx(it.body, dir, t.t, ST.lh, logo); }).then(function(b){ z.file(nm(it, '.docx'), b); }); });
+        return c2;
+      });
+      return chain.then(function(){ return z.generateAsync({ type:'blob' }); }).then(function(b){ download(fname(base + ' - ' + items.length + ' نسخة') + '.zip', b); toast('تم تحميل ' + items.length + ' ملف في ملف مضغوط'); m.close(); });
+    }).catch(fail);
+  };
+  list();
 }
 
 /* ----- edit mode ----- */
@@ -792,7 +885,7 @@ function docBody(html, vals, cbs, sig, blank, word){
     var n = el.getAttribute('data-v'), t = el.getAttribute('data-t'), val = blank ? '' : (vals[n] || '');
     ['data-v', 'data-t', 'contenteditable', 'title'].forEach(function(a){ el.removeAttribute(a); });
     if(val === ''){ el.className = 'vv empty'; el.innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'; }
-    else { el.className = 'vv' + (t === 'a' ? ' area' : ''); el.textContent = t === 'd' ? fmtDate(val) : val; }
+    else { el.className = 'vv' + (t === 'a' ? ' area' : ''); el.textContent = isD(t) ? fmtDate(val, t) : val; }
   });
   $$('.cb', d).forEach(function(el, i){ el.removeAttribute('contenteditable'); el.textContent = (!blank && cbs[i]) ? '☑' : '☐'; });
   $$('.sig', d).forEach(function(el, i){
@@ -809,51 +902,66 @@ function logoData(cb){
   var im = new Image(); im.onload = function(){ var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); cb(c.toDataURL('image/png')); }; im.onerror = function(){ cb(s); }; im.src = s;
 }
 function docCss(){ return window.DOC_CSS || ''; }
+var PDFLIBS = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+/* Render one or more filled bodies into a single A4 jsPDF: each body starts on a new page, letterhead header/footer repeat on every page. */
+function pdfMake(bodies, dir, lh, prog){
+  var pdf = null, H = null, F = null;
+  return Promise.all(PDFLIBS.map(loadScript).concat([document.fonts ? document.fonts.ready : 0])).then(function(){
+    var rc = function(n){ return n ? window.html2canvas(n, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false }) : null; };
+    function mount(html){
+      var host = document.createElement('div'); host.className = 'dxOff'; host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1';
+      host.innerHTML = html; document.body.appendChild(host);
+      return Promise.all($$('img', host).map(function(i){ return i.complete ? 1 : new Promise(function(r){ i.onload = i.onerror = r; }); })).then(function(){ return host; });
+    }
+    var hf = lh ? mount('<div class="dx-page dx-exp" dir="' + dir + '" id="xH"><div class="dx-lh"><img src="' + logoSrc() + '" alt=""></div></div><div class="dx-page dx-exp" dir="' + dir + '" id="xF"><div class="dx-lf">' + FOOT + '</div></div>').then(function(host){
+      return Promise.all([rc($('#xH', host)), rc($('#xF', host))]).then(function(cs){ host.remove(); H = cs[0]; F = cs[1]; });
+    }) : Promise.resolve();
+    pdf = new window.jspdf.jsPDF({ unit:'pt', format:'a4', compress:true });
+    var first = true, chain = hf;
+    bodies.forEach(function(body, bi){
+      chain = chain.then(function(){
+        if(prog) prog(bi, bodies.length);
+        return mount('<div class="dx-page dx-exp" dir="' + dir + '" id="xB"><div class="dx-body">' + body + '</div></div>');
+      }).then(function(host){
+        var xb = $('#xB', host), b0 = xb.getBoundingClientRect().top;
+        var keeps = $$('.keep, table.sr, table.jds, .bar, h1, h2, h3, h4', xb).map(function(n){
+          var r = n.getBoundingClientRect(), bt = r.bottom, tag = n.tagName, nx = n.nextElementSibling;
+          if(/^(H[1-4])$/.test(tag) || n.classList.contains('bar')){ if(nx) bt = Math.min(nx.getBoundingClientRect().bottom, nx.getBoundingClientRect().top + 48); }
+          return [(r.top - b0) * 2, (bt - b0) * 2];
+        });
+        return rc(xb).then(function(Bd){ host.remove(); return { Bd:Bd, keeps:keeps }; }, function(e){ host.remove(); throw e; });
+      }).then(function(o){
+        var Bd = o.Bd, keeps = o.keeps, PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), k = PW / Bd.width;
+        var hh = H ? H.height * k : 0, fh = F ? F.height * k : 0, gap = 8, avail = PH - hh - fh - gap * 2, sl = Math.floor(avail / k);
+        var bx = Bd.getContext('2d'), y = 0;
+        function inKeep(r){ for(var i = 0; i < keeps.length; i++) if(r > keeps[i][0] && r < keeps[i][1]) return keeps[i]; return null; }
+        function clear(r){ var d = bx.getImageData(0, r, Bd.width, 1).data, dark = 0, n = 0; for(var x = 0; x < d.length; x += 16){ n++; if(d[x] < 235 || d[x + 1] < 235 || d[x + 2] < 235) dark++; } return dark / n < 0.012; }
+        while(y < Bd.height - 2){
+          var end = Math.min(y + sl, Bd.height);
+          if(end < Bd.height){
+            var kp = inKeep(end); if(kp && kp[0] > y + sl * .3) end = Math.floor(kp[0]);
+            var e = end, lim = Math.max(y + Math.floor(sl * .55), end - 220); while(e > lim && !clear(e)) e--; if(e > lim) end = e;
+            kp = inKeep(end); if(kp && kp[0] > y + sl * .3) end = Math.floor(kp[0]);
+          }
+          var sc = document.createElement('canvas'); sc.width = Bd.width; sc.height = end - y; var sx = sc.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(0, 0, sc.width, sc.height); sx.drawImage(Bd, 0, y, Bd.width, end - y, 0, 0, Bd.width, end - y);
+          if(!first) pdf.addPage(); first = false;
+          if(H) pdf.addImage(H.toDataURL('image/png'), 'PNG', 0, 0, PW, hh);
+          pdf.addImage(sc.toDataURL('image/jpeg', .92), 'JPEG', 0, hh + gap, PW, sc.height * k);
+          if(F) pdf.addImage(F.toDataURL('image/png'), 'PNG', 0, PH - fh, PW, fh);
+          y = end;
+        }
+      });
+    });
+    return chain.then(function(){ return pdf; });
+  }).catch(function(e){ $$('.dxOff').forEach(function(h){ h.remove(); }); throw e; });
+}
 function exportPdf(){
   var btn = $('#dxPdf'); if(btn){ btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
-  var t = getTpl(ST.cur), dir = dirOf(ST.cur), lh = ST.lh;
-  Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'), document.fonts ? document.fonts.ready : 0]).then(function(){
-    var host = document.createElement('div'); host.id = 'dxOff'; host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1';
-    host.innerHTML = (lh ? '<div class="dx-page dx-exp" dir="' + dir + '" id="xH"><div class="dx-lh"><img src="' + logoSrc() + '" alt=""></div></div>' : '') +
-      '<div class="dx-page dx-exp" dir="' + dir + '" id="xB"><div class="dx-body">' + curBody() + '</div></div>' + (lh ? '<div class="dx-page dx-exp" dir="' + dir + '" id="xF"><div class="dx-lf">' + FOOT + '</div></div>' : '');
-    document.body.appendChild(host);
-    var imgs = $$('img', host).map(function(i){ return i.complete ? 1 : new Promise(function(r){ i.onload = i.onerror = r; }); });
-    return Promise.all(imgs).then(function(){
-      var b0 = $('#xB').getBoundingClientRect().top;
-      window.__dxKeep = $$('#xB .keep, #xB table.sr, #xB table.jds, #xB .bar, #xB h1, #xB h2, #xB h3, #xB h4').map(function(n){
-        var r = n.getBoundingClientRect(), bt = r.bottom, tag = n.tagName, nx = n.nextElementSibling;
-        if(/^(H[1-4])$/.test(tag) || n.classList.contains('bar')){ if(nx) bt = Math.min(nx.getBoundingClientRect().bottom, nx.getBoundingClientRect().top + 48); }
-        return [(r.top - b0) * 2, (bt - b0) * 2];
-      });
-      var rc = function(n){ return n ? window.html2canvas(n, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false }) : null; };
-      return Promise.all([rc($('#xH')), rc($('#xB')), rc($('#xF'))]);
-    }).then(function(cs){
-      host.remove();
-      var H = cs[0], Bd = cs[1], F = cs[2], jsPDF = window.jspdf.jsPDF, pdf = new jsPDF({ unit:'pt', format:'a4', compress:true });
-      var PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), k = PW / Bd.width;
-      var hh = H ? H.height * k : 0, fh = F ? F.height * k : 0, gap = 8, avail = PH - hh - fh - gap * 2, sl = Math.floor(avail / k);
-      var bx = Bd.getContext('2d'), y = 0, first = true;
-      var keeps = window.__dxKeep || [];
-      function inKeep(r){ for(var i = 0; i < keeps.length; i++) if(r > keeps[i][0] && r < keeps[i][1]) return keeps[i]; return null; }
-      function clear(r){ var d = bx.getImageData(0, r, Bd.width, 1).data, dark = 0, n = 0; for(var x = 0; x < d.length; x += 16){ n++; if(d[x] < 235 || d[x + 1] < 235 || d[x + 2] < 235) dark++; } return dark / n < 0.012; }
-      while(y < Bd.height - 2){
-        var end = Math.min(y + sl, Bd.height);
-        if(end < Bd.height){
-          var kp = inKeep(end); if(kp && kp[0] > y + sl * .3) end = Math.floor(kp[0]);
-          var e = end, lim = Math.max(y + Math.floor(sl * .55), end - 220); while(e > lim && !clear(e)) e--; if(e > lim) end = e;
-          kp = inKeep(end); if(kp && kp[0] > y + sl * .3) end = Math.floor(kp[0]);
-        }
-        var sc = document.createElement('canvas'); sc.width = Bd.width; sc.height = end - y; var sx = sc.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(0, 0, sc.width, sc.height); sx.drawImage(Bd, 0, y, Bd.width, end - y, 0, 0, Bd.width, end - y);
-        if(!first) pdf.addPage(); first = false;
-        if(H) pdf.addImage(H.toDataURL('image/png'), 'PNG', 0, 0, PW, hh);
-        pdf.addImage(sc.toDataURL('image/png'), 'PNG', 0, hh + gap, PW, sc.height * k);
-        if(F) pdf.addImage(F.toDataURL('image/png'), 'PNG', 0, PH - fh, PW, fh);
-        y = end;
-      }
-      pdf.save(fname(t.t + (ST.vals['الاسم'] ? ' - ' + ST.vals['الاسم'] : '')) + '.pdf');
-      toast('تم تحميل ملف PDF');
-    });
-  }).catch(function(e){ var h = $('#dxOff'); if(h) h.remove(); toast(e && e.message ? e.message : 'تعذّر إنشاء PDF', 'err'); })
+  var t = getTpl(ST.cur);
+  pdfMake([curBody()], dirOf(ST.cur), ST.lh).then(function(pdf){
+    pdf.save(fname(t.t + (ST.vals['الاسم'] ? ' - ' + ST.vals['الاسم'] : '')) + '.pdf');
+    toast('تم تحميل ملف PDF');
+  }).catch(function(e){ toast(e && e.message ? e.message : 'تعذّر إنشاء PDF', 'err'); })
     .then(function(){ var b = $('#dxPdf'); if(b){ b.disabled = false; b.textContent = 'تحميل PDF'; } });
 }
 function fullHTML(body, dir, title, lh, logo, forPrint){
@@ -861,10 +969,11 @@ function fullHTML(body, dir, title, lh, logo, forPrint){
   return '<!doctype html><html dir="' + dir + '" lang="' + (dir === 'rtl' ? 'ar' : 'en') + '"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + docCss() + '</style></head><body dir="' + dir + '">' +
     (forPrint ? '<table class="pt"><thead><tr><td>' + (lh ? '<div class="sph"></div>' : '') + '</td></tr></thead><tfoot><tr><td>' + (lh ? '<div class="spf"></div>' : '') + '</td></tr></tfoot><tbody><tr><td><div class="dx-body">' + body + '</div></td></tr></tbody></table>' + (lh ? '<div class="phx">' + head + '</div><div class="pfx">' + foot + '</div>' : '') : head + '<div class="dx-body">' + body + '</div>' + foot) + '</body></html>';
 }
-function printDoc(){
+function printDoc(bodies){
+  if(!Array.isArray(bodies)) bodies = [curBody()];
   logoData(function(logo){
     var t = getTpl(ST.cur), f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-    document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(fullHTML(curBody(), dirOf(ST.cur), t.t, ST.lh, logo, true)); d.close();
+    document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(fullHTML(bodies.join('<div class="pgb"></div>'), dirOf(ST.cur), t.t, ST.lh, logo, true).replace('</style>', '.pgb{break-after:page;page-break-after:always;height:0}</style>')); d.close();
     f.onload = null; setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('تعذّرت الطباعة', 'err'); } setTimeout(function(){ f.remove(); }, 4000); }, 500);
   });
 }
@@ -953,8 +1062,10 @@ function reqWatch(){
     REQ.list = snap.docs.map(function(d){ var x = d.data(); x.id = d.id; return x; });
     REQ.list.forEach(function(r){
       if(r.status === 'signed' && REQ.seen[r.id] === 'pending' && !first){ REQ.signedNew++; toast('وقّع ' + (r.signerName || (r.to && r.to.name) || 'المستلم') + ' على «' + r.title + '»'); }
+      if(r.status === 'signed') gdQueue({ k:'r:' + r.id, kind:'req', id:r.id }, true);
       REQ.seen[r.id] = r.status;
     });
+    gdFlush();
     if(!ST.cur && SITE && SITE.state && SITE.state.tab === 'docs') render();
   }, function(e){ REQ.err = reqErr(e); REQ.list = REQ.list || []; REQ.unsub = null; if(!ST.cur && ST.tab === 'req') render(); });
 }
@@ -988,6 +1099,116 @@ function openSigned(r){
   var i = DB.saved.map(function(s){ return s.id; }).indexOf(rec.id);
   if(i >= 0){ var old = DB.saved[i]; Object.keys(old.sig || {}).forEach(function(k){ if(!rec.sig[k]) rec.sig[k] = old.sig[k]; }); DB.saved[i] = rec; } else DB.saved.push(rec);
   save(); openTpl(r.tpl, 'fill', rec); toast('تم وضع التوقيع وحفظ النسخة في «النسخ المحفوظة»');
+}
+
+/* ---------- Google Drive: an automatic PDF copy of every signed document ----------
+   Google Identity Services (token model, scope drive.file: the site sees only the folders and files it creates).
+   Folders: <root>/<category>/<person>/<title - person - date>.pdf . Items wait in a queue (localStorage) until
+   Drive is connected in this browser; the access token lives one hour and is never stored. */
+var GD = { tok:null, exp:0, busy:false, err:'' };
+var GD_ROOT = 'Dentera HR — المستندات الموقعة';
+function gdCfg(){ var c = DB.drive = DB.drive || {}; c.cid = c.cid || ''; c.root = c.root || GD_ROOT; c.fid = c.fid || {}; c.q = c.q || []; c.done = c.done || {}; if(c.on == null) c.on = false; return c; }
+function gdReady(){ return !!GD.tok && Date.now() < GD.exp - 60000; }
+function gdBadge(){ var c = DB.drive; var n = c && c.on && c.q ? c.q.length : 0; return n ? ' <i class="dx-gdn">' + n + '</i>' : (c && c.on ? ' <i class="dx-gdn ok">✓</i>' : ''); }
+function gdAuth(){
+  var c = gdCfg(); if(!c.cid) return Promise.reject(new Error('أدخل «معرّف عميل OAuth» أولًا'));
+  return loadScript('https://accounts.google.com/gsi/client').then(function(){
+    return new Promise(function(ok, no){
+      var tc = window.google.accounts.oauth2.initTokenClient({ client_id:c.cid, scope:'https://www.googleapis.com/auth/drive.file',
+        callback:function(r){ if(!r || r.error) return no(new Error((r && (r.error_description || r.error)) || 'رُفض الإذن')); GD.tok = r.access_token; GD.exp = Date.now() + (+r.expires_in || 3600) * 1000; ok(); },
+        error_callback:function(e){ no(new Error(e && e.type === 'popup_closed' ? 'أُغلقت نافذة Google قبل إكمال الربط' : (e && (e.message || e.type)) || 'تعذّر الربط')); } });
+      tc.requestAccessToken({ prompt:'' });
+    });
+  });
+}
+function gdApi(url, opt){
+  opt = opt || {}; opt.headers = Object.assign({ Authorization:'Bearer ' + GD.tok }, opt.headers || {});
+  return fetch(url, opt).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok){ if(r.status === 401) GD.tok = null; throw new Error((j.error && j.error.message) || ('Drive ' + r.status)); } return j; }); });
+}
+function gdQ(s){ return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function gdFolder(path){
+  var c = gdCfg(), parent = 'root', chain = Promise.resolve();
+  path.forEach(function(name, i){
+    chain = chain.then(function(){
+      var key = path.slice(0, i + 1).join('/'); if(c.fid[key]){ parent = c.fid[key]; return; }
+      var q = "name='" + gdQ(name) + "' and mimeType='application/vnd.google-apps.folder' and '" + parent + "' in parents and trashed=false";
+      return gdApi('https://www.googleapis.com/drive/v3/files?fields=files(id)&q=' + encodeURIComponent(q)).then(function(j){
+        if(j.files && j.files[0]) return j.files[0].id;
+        return gdApi('https://www.googleapis.com/drive/v3/files?fields=id', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ name:name, mimeType:'application/vnd.google-apps.folder', parents:[parent] }) }).then(function(f){ return f.id; });
+      }).then(function(id){ c.fid[key] = id; parent = id; });
+    });
+  });
+  return chain.then(function(){ return parent; });
+}
+function gdRec(it){
+  if(it.kind === 'saved') return DB.saved.filter(function(s){ return s.id === it.id; })[0] || null;
+  var r = (REQ.list || []).filter(function(x){ return x.id === it.id; })[0]; if(!r) return null;
+  return { tpl:r.tpl, title:r.title, who:r.signerName || (r.to && r.to.name) || '', at:tsMs(r.signedAt) || Date.now(), html:r.html, vals:r.vals || {}, cbs:r.cbs || {}, sig:Object.assign({}, r.sig || {}, r.signed || {}), lh:r.lh !== false, dir:r.dir };
+}
+function gdCatName(rec){ var t = getTpl(rec.tpl); return t ? (isMine(rec.tpl) ? CATS.mine : (CATS[t.cat] || 'مستندات أخرى')) : 'مستندات أخرى'; }
+function gdUpload(it){
+  var c = gdCfg(), rec = gdRec(it); if(!rec) return Promise.resolve(it.kind === 'req' && !REQ.list ? 'wait' : 'gone');
+  var who = rec.who || rec.vals['الاسم'] || 'بدون اسم', d = new Date(rec.at || Date.now());
+  var name = fname((rec.title || 'مستند') + ' - ' + who + ' - ' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate())) + '.pdf';
+  var body = docBody(rec.html, rec.vals || {}, rec.cbs || {}, rec.sig || {}, false, false), dir = rec.dir || (getTpl(rec.tpl) ? dirOf(rec.tpl) : 'rtl');
+  return Promise.all([pdfMake([body], dir, rec.lh !== false), gdFolder([c.root, gdCatName(rec), fname(who)])]).then(function(a){
+    var fd = new FormData();
+    fd.append('metadata', new Blob([JSON.stringify({ name:name, parents:[a[1]], mimeType:'application/pdf', description:'نسخة موقّعة — Dentera HR' })], { type:'application/json' }));
+    fd.append('file', a[0].output('blob'), name);
+    return gdApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', { method:'POST', body:fd });
+  });
+}
+function gdQueue(it, quiet){
+  var c = gdCfg(); if(!c.on || c.done[it.k] || c.q.some(function(x){ return x.k === it.k; })) return;
+  c.q.push(it); save(); if(!quiet) gdFlush();
+}
+function gdFlush(){
+  var c = gdCfg(); if(!c.on || GD.busy || !c.q.length) return Promise.resolve();
+  if(!gdReady()){ return Promise.resolve(); }
+  GD.busy = true; GD.err = ''; var n = 0;
+  function next(){
+    var it = c.q[0]; if(!it) return Promise.resolve();
+    return gdUpload(it).then(function(f){ if(f === 'wait') return; c.q.shift(); if(f !== 'gone'){ c.done[it.k] = (f && f.id) || 1; n++; } save(); return next(); });
+  }
+  return next().then(function(){ if(n) toast('تم رفع ' + n + ' نسخة موقّعة إلى Google Drive'); }, function(e){ GD.err = (e && e.message) || 'تعذّر الرفع'; toast('Google Drive: ' + GD.err, 'err'); })
+    .then(function(){ GD.busy = false; var b = $('#dxGd'); if(b) b.innerHTML = 'Google Drive' + gdBadge(); var m = $('#gdSt'); if(m) m.innerHTML = gdStatus(); });
+}
+function gdStatus(){
+  var c = gdCfg();
+  return '<div class="status ' + (gdReady() ? 'success' : 'info') + '">' + (gdReady() ? 'متصل بـ Google Drive في هذا المتصفح.' : 'غير متصل حاليًا — اضغط «ربط Google Drive» (الربط يبقى ساعة واحدة لكل جلسة).') +
+    ' بانتظار الرفع: <b>' + c.q.length + '</b> · تم رفعه: <b>' + Object.keys(c.done).length + '</b>' + (GD.err ? '<br>آخر خطأ: ' + esc(GD.err) : '') + '</div>';
+}
+function gdDlg(){
+  var c = gdCfg();
+  var m = modal('نسخ المستندات الموقّعة إلى Google Drive',
+    '<div class="dx-h" style="margin-bottom:10px">عند تفعيله تُرفع نسخة PDF من كل مستند موقّع (طلبات التوقيع المكتملة، وأي نسخة محفوظة فيها توقيع) إلى Google Drive داخل مجلدات مرتبة:<br><b dir="auto">' + esc(c.root) + ' / الفئة / اسم الشخص</b></div>' +
+    '<div id="gdSt">' + gdStatus() + '</div>' +
+    '<label class="dx-sv" style="margin:10px 0"><input type="checkbox" id="gdOn"' + (c.on ? ' checked' : '') + '> تفعيل النسخ التلقائي</label>' +
+    '<div class="dx-f"><label>معرّف عميل OAuth (Client ID)</label><input type="text" id="gdCid" dir="ltr" placeholder="xxxxxxxx.apps.googleusercontent.com" value="' + esc(c.cid) + '"></div>' +
+    '<div class="dx-f"><label>اسم المجلد الرئيسي في Drive</label><input type="text" id="gdRoot" value="' + esc(c.root) + '"></div>' +
+    '<div class="btn-row" style="margin-top:12px"><button class="btn sm" id="gdCon">ربط Google Drive ورفع المعلّق</button><button class="btn ghost sm" id="gdAll">إضافة كل النسخ الموقّعة السابقة</button></div>' +
+    '<details class="dx-bman"><summary>كيف أحصل على معرّف العميل؟ (مرة واحدة فقط)</summary><ol class="dx-h" style="line-height:1.9;padding-inline-start:18px">' +
+      '<li>افتح console.cloud.google.com واختر مشروع <b dir="ltr">dentera-hr</b> (نفس مشروع Firebase).</li>' +
+      '<li>من «APIs &amp; Services» ← «Library» فعّل <b dir="ltr">Google Drive API</b>.</li>' +
+      '<li>من «OAuth consent screen» اختر Internal إن كان الحساب Workspace، أو External وأضف بريدك ضمن Test users.</li>' +
+      '<li>من «Credentials» ← «Create credentials» ← «OAuth client ID» ← النوع <b dir="ltr">Web application</b>، وفي «Authorized JavaScript origins» أضف <b dir="ltr">' + esc(location.origin) + '</b>.</li>' +
+      '<li>انسخ الـ Client ID والصقه هنا. لا تحتاج أي كلمة مرور أو مفتاح سري.</li></ol></details>', true);
+  function keep(){ c.cid = $('#gdCid', m).value.trim(); c.root = $('#gdRoot', m).value.trim() || GD_ROOT; c.on = $('#gdOn', m).checked; save(); var b = $('#dxGd'); if(b) b.innerHTML = 'Google Drive' + gdBadge(); }
+  $('#gdOn', m).onchange = keep; $('#gdCid', m).onchange = keep; $('#gdRoot', m).onchange = function(){ var old = c.root; keep(); if(old !== c.root) c.fid = {}; save(); };
+  $('#gdAll', m).onclick = function(){
+    keep(); if(!c.on) return toast('فعّل النسخ التلقائي أولًا', 'err');
+    var before = c.q.length;
+    DB.saved.forEach(function(s){ var ns = Object.keys(s.sig || {}).filter(function(k){ return s.sig[k]; }).length; if(ns) gdQueue({ k:'s:' + s.id + ':' + ns, kind:'saved', id:s.id }, true); });
+    (REQ.list || []).forEach(function(r){ if(r.status === 'signed') gdQueue({ k:'r:' + r.id, kind:'req', id:r.id }, true); });
+    toast('أُضيفت ' + (c.q.length - before) + ' نسخة إلى قائمة الرفع'); $('#gdSt', m).innerHTML = gdStatus(); var b = $('#dxGd'); if(b) b.innerHTML = 'Google Drive' + gdBadge();
+  };
+  $('#gdCon', m).onclick = function(){
+    keep(); if(!c.on){ c.on = true; $('#gdOn', m).checked = true; save(); }
+    var b = this; b.disabled = true;
+    gdAuth().then(function(){ $('#gdSt', m).innerHTML = gdStatus(); b.textContent = 'جاري الرفع…'; return gdFlush(); })
+      .catch(function(e){ GD.err = e.message; toast(e.message, 'err'); })
+      .then(function(){ b.disabled = false; b.textContent = 'ربط Google Drive ورفع المعلّق'; $('#gdSt', m).innerHTML = gdStatus(); });
+  };
 }
 
 /* ---------- upload / backup / help ---------- */
