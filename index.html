@@ -442,6 +442,19 @@ td .sub.num{display:block}
 .cell-badge{margin-top:3px}
 .barlist.share .row{grid-template-columns:minmax(80px,150px) 1fr 84px}
 .barlist .val{white-space:nowrap}
+.xp-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--primary);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.xp-btn.none{color:var(--ink-soft)}
+.xp-btn svg{transition:transform .15s}.xp-btn[aria-expanded="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}.xp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+tr.xp-row>td{background:var(--surface-alt);padding:12px!important;white-space:normal}
+.xp-panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.xp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
+.xp-card h5{margin:0 0 6px;font-size:12.5px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.xp-list{margin:0;padding-inline-start:18px}.xp-list li{margin:2px 0}
+.xp-note{margin-top:8px;font-size:12px;color:var(--warn)}
+.muted-txt{color:var(--ink-soft);font-size:12.5px}
+.xp-imp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.xp-imp input{flex:1;min-width:220px}
+.xp-pre{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0;white-space:pre-wrap;font-size:12px}
+@media (max-width:760px){.xp-panel{grid-template-columns:1fr}}
 </style></head><body><div id="root" dir="rtl"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script id="lib-src">/* ============================================================
    Dentera HR Dashboard — client-side workbook extraction
    Mirrors /home/claude/build/extract.py exactly (same rules,
@@ -2732,7 +2745,7 @@ function drawDocRegister(){
   $('#docRows').innerHTML = rows.length ?
     '<div class="table-wrap panel-scroll" style="max-height:560px"><table><thead><tr>' +
       '<th>الطبيب</th><th>الترخيص</th><th>تأمين الأخطاء الطبية</th><th>طريقة الصرف</th><th>الجهة</th><th>المرفقات</th>' +
-    '</tr></thead><tbody>' + rows.map(function(d){
+    '</tr></thead><tbody>' + rows.map(function(d, ri){
       var f = docFlags(d);
       var lic = (f.hasNo || d.license_expiry) ?
         (f.hasNo ? '<span class="sub num">' + esc(d.license_no) + '</span>' : '') + fmtDate(d.license_expiry) + '<div class="cell-badge">' + daysBadge(d.license_expiry) + '</div>' :
@@ -2744,12 +2757,154 @@ function drawDocRegister(){
       } else if(d.insurance_status){
         ins = '<span class="badge ' + (d.insurance_status === 'ساري' ? 'ok' : 'danger') + '">' + esc(d.insurance_status) + '</span>';
       } else ins = '<span class="badge muted">—</span>';
-      return '<tr><td class="name-cell">' + esc(d.name) + '<span class="sub">' + esc(d.specialty || '—') + ' · ' + esc(d.branch || '—') + '</span></td>' +
+      return '<tr><td class="name-cell">' + esc(d.name) + '<span class="sub">' + esc(d.specialty || '—') + ' · ' + esc(d.branch || '—') + '</span>' + xpBtnHTML(d, ri) + '</td>' +
         '<td>' + lic + '</td><td>' + ins + '</td><td>' + docPayBadge(d, admin) + '</td><td>' + esc(d.employer || '—') + '</td>' +
         '<td>' + attachmentLinksHTML(d.classification_attachment, d.license_attachment, d.insurance_attachment) + '</td></tr>';
     }).join('') + '</tbody></table></div>'
   : '<div class="empty-state">لا توجد نتائج مطابقة 👍</div>';
+  wireXp($('#docRows'), rows, 6);
 }
+/* ---------------- doctors' experience: xp/doctors (read: HR + admin, write: admin) ----------------
+   Kept outside the fin/hr tiers on purpose: the Google Sheets auto-sync rewrites those tiers wholesale. */
+var XP = { rows: null, at: '', src: '', err: '', idx: null };
+var XP_LS = 'dnt_xp_v1';
+function xpNorm(s){
+  return String(s || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/^\s*(د\.?|دكتور|الدكتور|دكتوره|الدكتوره|Dr\.?)\s+/i, '').replace(/(^|\s)(ال|آل|ابو|أبو|بن|ابن|بنت)\s+/g, '$1$2').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function xpSet(rows, at, src){
+  XP.rows = Array.isArray(rows) ? rows : null; XP.at = at || ''; XP.src = src || ''; XP.idx = null;
+  if(XP.rows) XP.idx = XP.rows.map(function(r){ var k = xpNorm(r.name); return { r: r, k: k, t: k.split(' ') }; });
+}
+function xpOf(name){
+  if(!XP.idx || !name) return null;
+  var k = xpNorm(name), t = k.split(' '), part = [];
+  for(var i = 0; i < XP.idx.length; i++){
+    var x = XP.idx[i];
+    if(x.k === k) return x.r;
+    if(x.t.length > 1 && t.length > 1 && x.t[0] === t[0] && x.t[x.t.length - 1] === t[t.length - 1]) part.push(x.r);
+    else if(x.t.length > 1 && x.t.every(function(w){ return t.indexOf(w) > -1; })) part.push(x.r);
+  }
+  return part.length === 1 ? part[0] : null;
+}
+function xpLoadLocal(){ try{ var o = JSON.parse(localStorage.getItem(XP_LS) || 'null'); if(o && o.rows) xpSet(o.rows, o.at, (o.src || '') + ' (محفوظ في هذا المتصفح)'); }catch(e){} }
+function stopXp(){ if(UNSUB.xp){ try{ UNSUB.xp(); }catch(e){} UNSUB.xp = null; } }
+function startXp(){
+  stopXp(); XP.err = '';
+  if(S.role !== 'hr' && S.role !== 'admin'){ xpSet(null); return; }
+  xpLoadLocal();
+  try{
+    UNSUB.xp = FB.db.doc('xp/doctors').onSnapshot(function(d){
+      if(d.exists){ var v = d.data() || {}, rows = null; try{ rows = JSON.parse(v.s || '[]'); }catch(e){} xpSet(rows, v.updated_at, v.source); XP.err = ''; }
+      if(state.tab === 'licenses' || state.tab === 'medlic' || state.tab === 'medall' || state.tab === 'data') refreshView();
+    }, function(e){ XP.err = (e && e.code === 'permission-denied') ? 'rules' : ((e && e.message) || 'error'); if(state.tab === 'data') refreshView(); });
+  }catch(e){ XP.err = e.message || 'error'; }
+}
+/* sheet rows -> [{name, department, experience, notes}]; a row with only a first cell that starts with «قسم» opens a department */
+function xpParse(rows){
+  var out = [], dept = '', hi = -1;
+  for(var i = 0; i < Math.min(rows.length, 15); i++){ var r = (rows[i] || []).map(function(c){ return String(c == null ? '' : c).trim(); }); if(r.some(function(c){ return /^الاسم/.test(c); }) && r.some(function(c){ return /خبر/.test(c); })){ hi = i; break; } }
+  var h = hi < 0 ? ['الاسم', 'الخبرات', 'ملاحظات'] : rows[hi].map(function(c){ return String(c == null ? '' : c).trim(); });
+  var cn = h.findIndex(function(c){ return /^الاسم/.test(c); }), ce = h.findIndex(function(c){ return /خبر/.test(c); }), co = h.findIndex(function(c){ return /ملاحظ/.test(c); });
+  if(cn < 0) cn = 0; if(ce < 0) ce = 1;
+  rows.slice(hi + 1).forEach(function(r){
+    r = r || []; var nm = String(r[cn] == null ? '' : r[cn]).trim(), ex = String(r[ce] == null ? '' : r[ce]).trim(), no = co > -1 ? String(r[co] == null ? '' : r[co]).trim() : '';
+    if(!nm) return;
+    if(!ex && !no && /^قسم\s/.test(nm)){ dept = nm; return; }
+    out.push({ name: nm, department: dept, experience: ex, notes: no });
+  });
+  return out;
+}
+function xpLinesHTML(txt){
+  var ls = String(txt || '').split(/\n+/).map(function(l){ return l.replace(/^[\s•\-_–—*·]+/, '').trim(); }).filter(Boolean);
+  return ls.length ? '<ul class="xp-list">' + ls.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<div class="muted-txt">لا توجد خبرات مسجّلة.</div>';
+}
+/* the panel that opens under a doctor's name: experience beside license and classification */
+function xpPanelHTML(d){
+  if(DATA && !d.license_no && !d.classification_no){ var k = xpNorm(d.name), m = (DATA.doctors_docs || []).filter(function(r){ return xpNorm(r.name) === k; })[0]; if(m) d = Object.assign({}, m, d, { license_no: m.license_no, classification_no: m.classification_no, classification_expiry: m.classification_expiry }); }
+  var x = xpOf(d.name), lic = d.license_expiry ? fmtDate(d.license_expiry) + ' ' + daysBadge(d.license_expiry) : '<span class="badge muted">لا يوجد ترخيص مسجّل</span>';
+  var cls = d.classification_expiry ? fmtDate(d.classification_expiry) + ' ' + daysBadge(d.classification_expiry) : '';
+  return '<div class="xp-panel">' +
+    '<div class="xp-card xp-main"><h5>الخبرات والمؤهلات' + (x && x.department ? '<span class="badge muted">' + esc(x.department) + '</span>' : '') + '</h5>' + (x ? xpLinesHTML(x.experience) + (x.notes ? '<div class="xp-note">' + esc(x.notes) + '</div>' : '') : '<div class="muted-txt">لا توجد خبرات مسجّلة لهذا الطبيب في «خبرات الأطباء».</div>') + '</div>' +
+    '<div class="xp-card"><h5>الترخيص</h5>' + (d.license_no && d.license_no !== 'N/A' ? '<div class="num">' + esc(d.license_no) + '</div>' : '') + '<div>' + lic + '</div>' + (d.license_branch ? '<div class="sub">فرع الترخيص: ' + esc(d.license_branch) + '</div>' : '') + '</div>' +
+    '<div class="xp-card"><h5>التصنيف المهني</h5>' + (d.classification_no && d.classification_no !== 'N/A' ? '<div class="num">' + esc(d.classification_no) + '</div>' : '') + (cls ? '<div>' + cls + '</div>' : (d.classification_no ? '' : '<span class="badge muted">غير مسجّل</span>')) +
+      '<div style="margin-top:6px">' + attachmentLinksHTML(d.classification_attachment, d.license_attachment, d.insurance_attachment) + '</div></div>' +
+  '</div>';
+}
+function xpBtnHTML(d, i){ return XP.rows ? '<button type="button" class="xp-btn' + (xpOf(d.name) ? '' : ' none') + '" data-xp="' + i + '" aria-expanded="false">' + (xpOf(d.name) ? 'الخبرات' : 'بيانات الطبيب') + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>' : ''; }
+/* wire the buttons of one table: list[i] is the row object of button i, cols is the table's column count */
+function wireXp(root, list, cols){
+  $all('.xp-btn', root).forEach(function(b){
+    b.addEventListener('click', function(){
+      var tr = b.closest('tr'), nx = tr.nextElementSibling, open = nx && nx.classList.contains('xp-row');
+      if(open){ nx.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+      var r = document.createElement('tr'); r.className = 'xp-row'; r.innerHTML = '<td colspan="' + cols + '">' + xpPanelHTML(list[+b.getAttribute('data-xp')]) + '</td>';
+      tr.parentNode.insertBefore(r, tr.nextSibling); b.setAttribute('aria-expanded', 'true');
+    });
+  });
+}
+async function xpSave(rows, source){
+  var at = new Date().toISOString();
+  try{ localStorage.setItem(XP_LS, JSON.stringify({ rows: rows, at: at, src: source })); }catch(e){}
+  xpSet(rows, at, source);
+  if(!FB.ok || S.role !== 'admin') throw new Error('الحفظ للأدمن فقط.');
+  await FB.db.doc('xp/doctors').set({ s: JSON.stringify(rows), updated_at: at, source: source || '', n: rows.length });
+}
+function xpSheetId(u){ var m = /\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/.exec(u || '') || /^([a-zA-Z0-9_-]{30,})$/.exec((u || '').trim()); return m ? m[1] : ''; }
+function xpGid(u){ var m = /[#&?]gid=(\d+)/.exec(u || ''); return m ? m[1] : '0'; }
+async function xpFetchSheet(u){
+  var id = xpSheetId(u); if(!id) throw new Error('الرابط غير صحيح. انسخ رابط ملف Google Sheets كما هو.');
+  await loadXLSX();
+  var urls = ['https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv&gid=' + xpGid(u), 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=0&gid=' + xpGid(u)];
+  for(var i = 0; i < urls.length; i++){
+    try{
+      var r = await fetch(urls[i], { credentials: 'omit' }); if(!r.ok) continue;
+      var txt = await r.text(); if(/^\s*</.test(txt)) continue;
+      var wb = XLSX.read(txt, { type: 'string', raw: true });
+      return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: null });
+    }catch(e){}
+  }
+  throw new Error('تعذّر جلب الملف. اجعل مشاركة الملف «أي شخص لديه الرابط — عارض»، أو نزّله من Google Drive بصيغة Excel ثم ارفعه هنا.');
+}
+function xpPanelData(){
+  var n = XP.rows ? XP.rows.length : 0, m = 0;
+  if(XP.rows && DATA){ var seen = {}; (DATA.doctors_master || []).concat(DATA.doctors_docs || []).forEach(function(d){ var x = xpOf(d.name); if(x && !seen[x.name]){ seen[x.name] = 1; m++; } }); }
+  var st = n ? 'المحفوظ الآن: ' + fmtNum(n) + ' طبيبًا · مطابق مع سجل الأطباء: ' + fmtNum(m) + (XP.at ? ' · آخر تحديث ' + fmtStamp(XP.at) : '') : 'لا توجد خبرات محفوظة بعد.';
+  var rules = XP.err === 'rules' ? '<div class="status warn" style="margin-top:10px">قواعد Firestore لا تسمح بعد بحفظ الخبرات. أضف هذا السطر في القواعد (قبل السطر الأخير <code>match /{other=**}</code>) ثم انشرها:<pre dir="ltr" class="xp-pre">match /xp/{d} { allow read: if isHr(); allow write: if isAdmin(); }</pre>حتى ذلك الحين تُحفظ الخبرات في هذا المتصفح فقط.</div>' : '';
+  return '<div class="panel" id="xpPanel"><h3>خبرات الأطباء</h3><div class="panel-sub">تظهر تحت اسم كل طبيب في «الأطباء والتراخيص» وصفحات الكوادر الطبية، بجانب الترخيص والتصنيف. الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.</div>' +
+    '<div class="status info">' + st + '</div>' + rules +
+    '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || '') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
+    '<label class="btn ghost sm" style="cursor:pointer">رفع ملف Excel / CSV<input type="file" id="xpFile" accept=".xlsx,.xls,.csv" hidden></label></div><div id="xpPrev"></div></div>';
+}
+function wireXpPanel(){
+  var prev = $('#xpPrev'); if(!prev) return;
+  function show(rows, src){
+    if(!rows.length){ prev.innerHTML = '<div class="status error">لم يُعثر على أطباء في الملف. تأكد أن العمود الأول «الاسم» والثاني «الخبرات».</div>'; return; }
+    var depts = {}; rows.forEach(function(r){ depts[r.department || '—'] = (depts[r.department || '—'] || 0) + 1; });
+    var unmatched = DATA ? rows.filter(function(r){ return !(DATA.doctors_master || []).concat(DATA.doctors_docs || []).some(function(d){ return xpNorm(d.name) === xpNorm(r.name) || (function(){ var a = xpNorm(r.name).split(' '), b = xpNorm(d.name).split(' '); return a.length > 1 && a[0] === b[0] && a[a.length - 1] === b[b.length - 1]; })(); }); }) : [];
+    prev.innerHTML = '<div class="status success" style="margin-top:10px">تمت قراءة ' + fmtNum(rows.length) + ' طبيبًا في ' + fmtNum(Object.keys(depts).length) + ' أقسام.</div>' +
+      (unmatched.length ? '<div class="panel-sub">لم تُطابق هذه الأسماء بسجل الأطباء (تظهر بعد تصحيح الاسم في أحد الملفين): ' + unmatched.map(function(r){ return esc(r.name); }).join('، ') + '</div>' : '') +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn" id="xpOk">حفظ الخبرات</button><button class="btn ghost" id="xpNo">إلغاء</button></div>';
+    $('#xpNo').onclick = function(){ prev.innerHTML = ''; };
+    $('#xpOk').onclick = async function(){
+      this.disabled = true; this.textContent = 'جاري الحفظ…';
+      try{ await xpSave(rows, src); toast('تم حفظ خبرات الأطباء'); refreshView(); }
+      catch(e){ XP.err = (e && e.code === 'permission-denied') ? 'rules' : XP.err; toast(XP.err === 'rules' ? 'حُفظت في هذا المتصفح فقط — أضف سطر القواعد' : 'تعذّر الحفظ: ' + (e.message || e)); refreshView(); }
+    };
+  }
+  $('#xpGet').onclick = async function(){
+    var u = $('#xpUrl').value.trim(), b = this; b.disabled = true; b.textContent = 'جاري الجلب…';
+    try{ localStorage.setItem('dnt_xp_url', u); show(xpParse(await xpFetchSheet(u)), 'Google Sheets'); }
+    catch(e){ prev.innerHTML = '<div class="status error" style="margin-top:10px">' + esc(e.message || e) + '</div>'; }
+    b.disabled = false; b.textContent = 'جلب من الرابط';
+  };
+  $('#xpFile').onchange = async function(){
+    var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+    try{ await loadXLSX(); var wb = /\.csv$/i.test(f.name) ? XLSX.read((await f.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true }) : XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); show(xpParse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: null })), 'ملف — ' + f.name); }
+    catch(e){ prev.innerHTML = '<div class="status error" style="margin-top:10px">تعذّرت قراءة الملف: ' + esc(e.message || e) + '</div>'; }
+  };
+}
+
 function renderDoctorsPart(){
   DOC_ROWS = doctorsUnified();
   var flags = DOC_ROWS.map(docFlags);
@@ -3062,11 +3217,12 @@ function renderMedical(mode){
     html = '<div class="dir-count">نتائج البحث عن "' + esc(q) + '" — ' + fmtNum(res.length) + ' من ' + fmtNum(M.list.length) + '</div>' +
       '<div class="panel"><div class="table-wrap panel-scroll" style="max-height:560px"><table><thead><tr>' +
       '<th>الاسم</th><th>الفئة</th><th>المسمى / التخصص</th><th>فرع العمل</th><th>حالة الترخيص</th><th>فرع الترخيص</th><th>المرفقات</th></tr></thead><tbody>' +
-      (res.length ? res.map(function(c){
-        return '<tr><td class="name-cell">' + esc(c.name) + '</td><td>' + (c.category ? '<span class="badge muted">' + esc(c.category) + '</span>' : '—') + '</td>' +
+      (res.length ? res.map(function(c, ri){
+        return '<tr><td class="name-cell">' + esc(c.name) + (c.category === 'أطباء' ? xpBtnHTML(c, ri) : '') + '</td><td>' + (c.category ? '<span class="badge muted">' + esc(c.category) + '</span>' : '—') + '</td>' +
           '<td>' + esc(c.job_title || '—') + '</td><td>' + esc(c.branch || '—') + '</td><td>' + clinBadge(c) + '</td><td>' + esc(c.license_branch || '—') + '</td><td>' + clinLinks(c) + '</td></tr>';
       }).join('') : '<tr><td colspan="7" class="empty-state">لا توجد نتائج</td></tr>') + '</tbody></table></div></div>';
     $('#view').innerHTML = html;
+    wireXp($('#view'), res, 7);
     return;
   }
 
@@ -3105,8 +3261,8 @@ function renderMedical(mode){
     var rows = list2.slice().sort(function(a, b){ return (a.name || '').localeCompare(b.name || '', 'ar'); });
     html += '<div class="panel"><h3>التفاصيل</h3><div class="panel-sub">' + fmtNum(rows.length) + ' — ' + esc(cat) + '</div><div class="table-wrap panel-scroll"><table><thead><tr>' +
       '<th>الاسم</th><th>المسمى / التخصص</th><th>فرع العمل</th><th>حالة الترخيص</th><th>فرع الترخيص</th>' + (cat === 'أطباء' ? '<th>الجهة</th>' : '') + '<th>المرفقات</th></tr></thead><tbody>' +
-      rows.map(function(c){
-        return '<tr><td class="name-cell">' + esc(c.name) + (c.name_match ? '<span class="sub" title="' + esc(c.name_match) + '">مطابقة تقريبية</span>' : '') + '</td><td>' + esc(c.job_title || '—') + '</td><td>' + esc(c.branch || '—') + '</td>' +
+      rows.map(function(c, ri){
+        return '<tr><td class="name-cell">' + esc(c.name) + (c.name_match ? '<span class="sub" title="' + esc(c.name_match) + '">مطابقة تقريبية</span>' : '') + (cat === 'أطباء' ? xpBtnHTML(c, ri) : '') + '</td><td>' + esc(c.job_title || '—') + '</td><td>' + esc(c.branch || '—') + '</td>' +
           '<td>' + clinBadge(c) + '</td><td>' + esc(c.license_branch || '—') + '</td>' + (cat === 'أطباء' ? '<td>' + esc(c.employer || '—') + '</td>' : '') + '<td>' + clinLinks(c) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
@@ -3133,6 +3289,7 @@ function renderMedical(mode){
     }
   } else {
     expiryChart('chMedExp', M.byCat[cat], false);
+    if(cat === 'أطباء') wireXp($('#view'), rows, 7);
   }
 }
 RENDERERS.medlic = function(){ renderMedical('lic'); };
@@ -3573,6 +3730,7 @@ RENDERERS.data = function(){
     '</div>' +
     syncCardHTML() +
     attPanelHTML() +
+    xpPanelData() +
     '<div class="sec-title">تعديل البيانات الرئيسية</div>' +
     (HR_STATE === 'ready' ? '<div class="ds-list" id="dsList"></div><div id="edBox" style="margin-top:14px"></div>'
       : '<div class="empty-state">ستظهر جداول التعديل بعد حفظ أول ملف.</div>') +
@@ -3591,7 +3749,7 @@ RENDERERS.data = function(){
     ['dragleave', 'drop'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
     drop.addEventListener('drop', function(e){ var fl = e.dataTransfer && e.dataTransfer.files; if(fl && fl[0]) handleFile(fl[0]); });
   }
-  wireAttPanel();
+  wireAttPanel(); wireXpPanel();
   if(HR_STATE === 'ready'){ renderDsList(); if(ED) renderEditor(); }
 };
 
@@ -3932,7 +4090,7 @@ async function onAuth(u){
   if(!u){
     var had = !!S.user;
     S.user = null; S.role = null; S.username = '';
-    stopPrivate(); stopUsers(); resetData();
+    stopPrivate(); stopUsers(); stopXp(); xpSet(null); resetData();
     S.authDone = true;
     var cur = routeById(state.tab);
     if(had && cur && cur.tier !== 'public') goTab('medlic'); else refreshView();
@@ -3943,7 +4101,7 @@ async function onAuth(u){
   S.user = u; S.role = r.role;
   S.username = (r.info && r.info.name) || fromEmail(u.email);
   S.authDone = true;
-  startPrivate();
+  startPrivate(); startXp();
   if(S.role === 'admin') startUsers(); else stopUsers();
   var want = state.wanted && routeById(state.wanted);
   state.wanted = null;
@@ -4335,4 +4493,5 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 </script>
 <script src="docs-data.js"></script>
 <script src="docs.js"></script>
+<script src="shamind.js"></script>
 </body></html>

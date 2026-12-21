@@ -203,3 +203,27 @@ var AT = { discount_ar:'المدير العام', discount_en:'General Manager',
   t.h = t.h.replace(/\[\[sigrow ([^\]]+)\]\]/, function(m, list){ return '[[sigrow ' + list.split('|').map(function(x){ return x.trim() === r ? r + '*' : x; }).join('|') + ']]'; });
 });
 })();
+
+/* ---- خطابات الجامعات: طلب موافقة الجامعات على عمل عضو هيئة التدريس كمستشار غير متفرغ (المادة 66) ---- */
+(function(){
+var D = window.DENTERA_DOCS;
+function T(id, cat, t, en, h){ D.push({ id:id, cat:cat, t:t, en:en, h:h, dir:'rtl' }); }
+var A66 = 'إشارة إلى ما أجازته المادة (السادسة والستون) من اللائحة المنظمة لشؤون منسوبي الجامعات السعوديين من أعضاء هيئة التدريس ومن في حكمهم بشأن الاستفادة من خدمات عضو هيئة التدريس في الجامعة كمستشار غير متفرغ في الجهات الحكومية، أو القطاع الخاص، أو المنظمات الإقليمية، أو الدولية التي تكون المملكة عضواً فيها.';
+function HEAD(){ return '<p style="text-align:left;margin:0 0 18px">التاريخ: {{تاريخ الخطاب|h}}هـ<br>الموافق: {{تاريخ الخطاب|g}}م</p>'; }
+function SIGN(){ return '<p class="ctr" style="margin:26px 0 8px">ولكم وافر التقدير والاحترام</p>' +
+  '<table class="keep" style="width:44%;margin-inline-start:auto;border:0"><tbody><tr><td class="ctr" style="border:0"><b>مدير الموارد البشرية</b><br>أ. عبدالرحمن الجرعي<br>[[sig مدير الموارد البشرية*]]</td></tr></tbody></table>'; }
+T('uni_kku', 'cons', 'خطاب جامعة الملك خالد', 'King Khalid University — Consultant Approval Letter',
+  HEAD() + '<h2>خطـــاب</h2>' +
+  '<p style="margin-bottom:4px"><b>معالي رئيس جامعة الملك خالد</b><span style="float:left"><b>حفظه الله</b></span></p>' +
+  '<p class="ctr">السلام عليكم ورحمة الله وبركاته</p>' +
+  '<p style="text-align:justify">' + A66 + '</p>' +
+  '<p style="text-align:justify">أرفع لمعاليكم طلب الموافقة على عمل الدكتور/ {{الاسم}} هوية وطنية رقم ({{رقم الهوية}}) عضو/ هيئة التدريس بجامعة الملك خالد، للعمل لدينا كمستشار غير متفرغ لمدة سنة واحدة من تاريخ {{تاريخ بداية الاستشارة|d}}، بشركة دنتيرا لطب الأسنان بمدينة أبها بمنطقة عسير، علماً بأنه مستوفي شروط الاستشارة وضوابطها.</p>' +
+  SIGN());
+T('uni_nu', 'cons', 'خطاب جامعة نجران', 'Najran University — Consultant Approval Letter',
+  HEAD() + '<h2>خطـــاب</h2>' +
+  '<p style="margin-bottom:4px"><b>سعادة رئيس جامعة نجران</b><span style="float:left"><b>حفظه الله</b></span></p>' +
+  '<p>السلام عليكم ورحمة الله وبركاته، وبعد:</p>' +
+  '<p style="text-align:justify">' + A66 + '</p>' +
+  '<p style="text-align:justify">أرفع لسعادتكم طلب الموافقة على عمل الدكتور {{الاسم}} هوية وطنية رقم ({{رقم الهوية}}) عضو هيئة التدريس بجامعة نجران – كلية طب الأسنان – قسم {{القسم الأكاديمي}} للعمل لدينا كمستشار غير متفرغ في تخصص {{التخصص}} لمدة سنة واحدة، وذلك من تاريخ {{تاريخ بداية الاستشارة|d}} وحتى {{تاريخ نهاية الاستشارة|d}}، وذلك {{أيام وفترات العمل}}.</p>' +
+  SIGN());
+})();
