@@ -1,20 +1,27 @@
-/* docs module styles */
-window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;color:#111;font-size:13.5px;line-height:1.75}" +
-".dx-page{width:794px;background:#fff;color:#111;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;font-size:13.5px;line-height:1.75;box-sizing:border-box;position:relative}" +
-".dx-lh,.lhh{padding:16px 44px 6px;text-align:center}.dx-lh img,.lhh img{height:56px;width:auto}" +
-".dx-body{padding:10px 44px 14px}" +
-".dx-lf,.lhf{margin:6px 44px 0;padding:8px 0 14px;border-top:3px solid #0CB8CD;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:11px;color:#141480;line-height:1.5}.dx-lf div,.lhf div{display:flex;flex-direction:column}.dx-lf span,.lhf span{color:#6a6f86;font-size:10px}.dx-lf b,.lhf b{font-size:12px}" +
-".dx-body h1{font-size:21px;color:#141480;text-align:center;margin:8px 0 4px;line-height:1.5}.dx-body h2{font-size:17.5px;color:#141480;text-align:center;margin:8px 0 4px;line-height:1.5}.dx-body h3{font-size:14.5px;color:#141480;margin:12px 0 4px}" +
+/* docs module styles
+   The look follows the company's own Word forms: the official letter paper (assets/letterhead.jpg, a full A4 picture with
+   the logo, watermark and footer) behind the text, its margins (4.75 cm top, 3.75 cm bottom, 2 cm sides), the Sakkal Majalla
+   typeface (Noto Naskh Arabic where it is not installed), black text and plain black-ruled tables. */
+var DOC_FONT = 'Sakkal Majalla';
+var LH_URL = (function(){ try{ return new URL('assets/letterhead.jpg', document.baseURI).href; }catch(e){ return 'assets/letterhead.jpg'; } })();
+var DOC_FF = "'Sakkal Majalla','Noto Naskh Arabic','Traditional Arabic','Times New Roman',serif";
+window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:" + DOC_FF + ";color:#000;font-size:15px;line-height:1.7}" +
+".dx-page{width:794px;background:#fff;color:#000;font-family:" + DOC_FF + ";font-size:15px;line-height:1.7;box-sizing:border-box;position:relative}" +
+".dx-page:has(>.dx-lh){background:#fff url('" + LH_URL + "') top center/794px 1123px repeat-y}" +
+".dx-lh,.lhh{height:172px;padding:0;overflow:hidden}.dx-lh img,.lhh img{display:none}" +
+".dx-body{padding:0 76px 10px}" +
+".dx-lf,.lhf{height:128px;margin:0;padding:0;overflow:hidden;border:0}.dx-lf>*,.lhf>*{display:none}" +
+".dx-body h1{font-size:22px;color:#000;text-align:center;margin:6px 0 4px;line-height:1.5}.dx-body h2{font-size:19px;color:#000;text-align:center;margin:6px 0 4px;line-height:1.5}.dx-body h3{font-size:16px;color:#000;margin:10px 0 4px}" +
 ".dx-body p{margin:4px 0}.dx-body ul,.dx-body ol{margin:4px 0;padding-inline-start:24px}.dx-body li{margin:2px 0}" +
-".dx-body table.t{width:100%;border-collapse:collapse;margin:8px 0}.dx-body table.t td,.dx-body table.t th{border:1px solid #3b3b9c;padding:5px 8px;vertical-align:top;white-space:normal}" +
-".dx-body td.l,.dx-body th.l{background:#141480;color:#fff;font-weight:600}.dx-body td.l2,.dx-body th.l2{background:#E3E2F6;font-weight:600}" +
-".dx-body .bar{background:#0CB8CD;color:#fff;font-weight:700;text-align:center;padding:5px 10px;margin:12px 0 6px;border-radius:2px}" +
-".dx-body .sub{color:#555;font-size:12px}.dx-body .ctr{text-align:center}.dx-body .sm{font-size:11.5px}.dx-body .box{background:#E3EEF3;padding:8px 12px;margin:6px 0;border-radius:3px}" +
+".dx-body table.t{width:100%;border-collapse:collapse;margin:8px 0}.dx-body table.t td,.dx-body table.t th{border:1px solid #000;padding:2px 7px;line-height:1.45;vertical-align:middle;white-space:normal}" +
+".dx-body td.l,.dx-body th.l{background:#F2F2F2;color:#000;font-weight:700}.dx-body td.l2,.dx-body th.l2{background:#F2F2F2;color:#000;font-weight:700}" +
+".dx-body .bar{background:#F2F2F2;color:#000;font-weight:700;text-align:center;padding:3px 10px;margin:10px 0 6px;border:1px solid #000}" +
+".dx-body .sub{color:#333;font-size:13px}.dx-body .ctr{text-align:center}.dx-body .sm{font-size:13px}.dx-body .box{background:transparent;border:1px solid #000;padding:6px 12px;margin:6px 0}" +
 ".dx-body hr{border:0;border-top:1px solid #999;margin:10px 0}.dx-body img{max-width:100%}" +
 ".dx-body .vv.empty{display:inline-block;min-width:96px;border-bottom:1px dotted #555;vertical-align:baseline}.dx-body .vv.area{display:block;white-space:pre-wrap;min-height:62px;border-bottom:1px dotted #555}.dx-body .vv.area.empty{min-width:0}" +
 ".dx-body .vv{font-weight:600;color:#111}.dx-body .cb{font-size:16px;line-height:1}" +
 ".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgw img.sg.st{height:80px;max-width:130px}.dx-body .sst{display:inline-flex;align-items:center;position:relative;vertical-align:middle}.dx-body .sst .sgst.on{position:relative;margin-inline-start:-48px;mix-blend-mode:multiply}.dx-body .sst img.sg.st{transform:rotate(-9deg);opacity:.92}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
-".pt{width:100%;border-collapse:collapse}.pt>tbody>tr>td,.pt>thead>tr>td,.pt>tfoot>tr>td{padding:0;border:0}.sph{height:92px}.spf{height:74px}.phx{position:fixed;top:0;left:0;right:0;background:#fff}.pfx{position:fixed;bottom:0;left:0;right:0;background:#fff}.dx-body table.t tr{page-break-inside:avoid}.dx-body .keep,.dx-body table.jds,.dx-body table.sr,.dx-body .jdb li{page-break-inside:avoid;break-inside:avoid}.dx-body .bar,.dx-body h1,.dx-body h2,.dx-body h3,.dx-body h4{page-break-after:avoid;break-after:avoid}";
+".pt{width:100%;border-collapse:collapse;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pt>tbody>tr>td,.pt>thead>tr>td,.pt>tfoot>tr>td{padding:0;border:0}.sph{height:172px}.spf{height:128px}.phx{position:fixed;top:0;left:0;width:210mm;height:297mm;z-index:0}.pt{position:relative;z-index:1}.phx img{width:210mm;height:297mm;display:block}.pfx{display:none}.dx-body table.t tr{page-break-inside:avoid}.dx-body .keep,.dx-body table.jds,.dx-body table.sr,.dx-body .jdb li{page-break-inside:avoid;break-inside:avoid}.dx-body .bar,.dx-body h1,.dx-body h2,.dx-body h3,.dx-body h4{page-break-after:avoid;break-after:avoid}";
 /* the document's own page/body rules are for the printed copy only, never the site */
 window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:(?:html,)?body\{[^}]*\})+/g, '$1') +
 ".dx{--dxb:var(--border,#DEE5E9)}.dx-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.dx-search{flex:1;min-width:220px;max-width:380px}.dx-search input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px}" +
@@ -557,11 +564,12 @@ function drawing(id, w, h, n){
   return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + n + '" name="Picture ' + n + '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + n + '" name="p' + n + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
 }
 function rpr(cs, txt, rtlPara){
-  var s = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>';
+  /* the company's own forms are set in Sakkal Majalla, which runs small: one css px becomes 1.875 half-points (15px -> 14pt) */
+  var s = '<w:rPr><w:rFonts w:ascii="' + DOC_FONT + '" w:hAnsi="' + DOC_FONT + '" w:cs="' + DOC_FONT + '"/>';
   if(px(cs.fontWeight) >= 600 || cs.fontWeight === 'bold') s += '<w:b/><w:bCs/>';
   if(cs.fontStyle === 'italic') s += '<w:i/><w:iCs/>';
   var c = hx(cs.color); if(c) s += '<w:color w:val="' + c + '"/>';
-  var z = Math.max(8, Math.round(px(cs.fontSize) * 1.5)); s += '<w:sz w:val="' + z + '"/><w:szCs w:val="' + z + '"/>';
+  var z = Math.max(10, Math.round(px(cs.fontSize) * 1.875)); s += '<w:sz w:val="' + z + '"/><w:szCs w:val="' + z + '"/>';
   var td = cs.textDecorationLine || cs.textDecoration || '';
   if(td.indexOf('underline') > -1 || cs.borderBottomStyle === 'dotted') s += '<w:u w:val="' + (cs.borderBottomStyle === 'dotted' || td.indexOf('dotted') > -1 ? 'dotted' : 'single') + '"/>';
   if(cs.verticalAlign === 'super') s += '<w:vertAlign w:val="superscript"/>'; else if(cs.verticalAlign === 'sub') s += '<w:vertAlign w:val="subscript"/>';
@@ -688,13 +696,15 @@ function buildDocx(bodyHtml, dir, title, lh, logo){
     return Promise.all($$('img', host).map(function(i){ return i.complete ? 1 : new Promise(function(r){ i.onload = i.onerror = r; }); })).then(function(){
       var ctx = { media:[], n:0 }, body = $('.dx-body', host), rtl = dir === 'rtl', xml;
       try{ xml = blocksXml(body, ctx, false); } finally { host.remove(); }
+      /* the official letter paper: one full A4 picture behind the text on every page, as in the company's own Word forms */
       var logoId = lh ? relId(ctx, logo) : null, hdr = '';
-      if(logoId) hdr = '<w:hdr ' + NSD + '><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>' + drawing(logoId, Math.round(56 * 1109 / 223), 56, 900) + '</w:p></w:hdr>';
-      var ftr = lh ? '<w:ftr ' + NSD + '>' + footXml(ctx) + '</w:ftr>' : '';
-      var sect = '<w:sectPr>' + (lh ? '<w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/>' : '') + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + (lh ? 1650 : 900) + '" w:right="660" w:bottom="' + (lh ? 1500 : 900) + '" w:left="660" w:header="400" w:footer="300" w:gutter="0"/>' + (rtl ? '<w:bidi/>' : '') + '</w:sectPr>';
+      if(logoId) hdr = '<w:hdr ' + NSD + '><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="7560000" cy="10692000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="900" name="Letterhead"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="900" name="Letterhead"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + logoId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7560000" cy="10692000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p></w:hdr>';
+      var ftr = lh ? '<w:ftr ' + NSD + '><w:p/></w:ftr>' : '';
+      /* margins of the official paper: 4.75 cm top, 3.75 cm bottom, 2 cm each side */
+      var sect = '<w:sectPr>' + (lh ? '<w:headerReference w:type="default" r:id="rIdH"/><w:footerReference w:type="default" r:id="rIdF"/>' : '') + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + (lh ? 2694 : 900) + '" w:right="' + (lh ? 1134 : 660) + '" w:bottom="' + (lh ? 2126 : 900) + '" w:left="' + (lh ? 1134 : 660) + '" w:header="709" w:footer="709" w:gutter="0"/>' + (rtl ? '<w:bidi/>' : '') + '</w:sectPr>';
       var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NSD + '><w:body>' + xml + sect + '</w:body></w:document>';
       var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + (lh ? '<Relationship Id="rIdH" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '') + ctx.media.map(function(m){ return '<Relationship Id="' + m.id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + m.name + '"/>'; }).join('') + '</Relationships>';
-      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+      var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + DOC_FONT + '" w:hAnsi="' + DOC_FONT + '" w:cs="' + DOC_FONT + '" w:eastAsia="' + DOC_FONT + '"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
       var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' + (lh ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') + '</Types>';
       var z = new window.JSZip();
       z.file('[Content_Types].xml', ct);
@@ -897,31 +907,35 @@ function docBody(html, vals, cbs, sig, blank, word){
   return d.innerHTML;
 }
 function curBody(){ return docBody(ST.html, ST.vals, ST.cbs, ST.sig, false, false); }
+/* the official letter paper as a data URL (for Word and the printed copy); empty if the picture cannot load */
+var LH_DATA = null;
 function logoData(cb){
-  var s = logoSrc(); if(!s || /^data:/.test(s)) return cb(s);
-  var im = new Image(); im.onload = function(){ var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); cb(c.toDataURL('image/png')); }; im.onerror = function(){ cb(s); }; im.src = s;
+  if(LH_DATA) return cb(LH_DATA);
+  var im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = function(){ try{ var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); LH_DATA = c.toDataURL('image/jpeg', .85); cb(LH_DATA); }catch(e){ cb(''); } };
+  im.onerror = function(){ cb(''); }; im.src = LH_URL;
 }
+function lhImage(){ return new Promise(function(res){ var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function(){ res(im); }; im.onerror = function(){ res(null); }; im.src = LH_URL; }); }
 function docCss(){ return window.DOC_CSS || ''; }
 var PDFLIBS = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
 /* Render one or more filled bodies into a single A4 jsPDF: each body starts on a new page, letterhead header/footer repeat on every page. */
 function pdfMake(bodies, dir, lh, prog){
   var pdf = null, H = null, F = null;
   return Promise.all(PDFLIBS.map(loadScript).concat([document.fonts ? document.fonts.ready : 0])).then(function(){
-    var rc = function(n){ return n ? window.html2canvas(n, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false }) : null; };
+    var rc = function(n){ return n ? window.html2canvas(n, { scale:2, backgroundColor:lh ? null : '#ffffff', useCORS:true, logging:false }) : null; };
     function mount(html){
       var host = document.createElement('div'); host.className = 'dxOff'; host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1';
       host.innerHTML = html; document.body.appendChild(host);
       return Promise.all($$('img', host).map(function(i){ return i.complete ? 1 : new Promise(function(r){ i.onload = i.onerror = r; }); })).then(function(){ return host; });
     }
-    var hf = lh ? mount('<div class="dx-page dx-exp" dir="' + dir + '" id="xH"><div class="dx-lh"><img src="' + logoSrc() + '" alt=""></div></div><div class="dx-page dx-exp" dir="' + dir + '" id="xF"><div class="dx-lf">' + FOOT + '</div></div>').then(function(host){
-      return Promise.all([rc($('#xH', host)), rc($('#xF', host))]).then(function(cs){ host.remove(); H = cs[0]; F = cs[1]; });
-    }) : Promise.resolve();
+    /* the official letter paper (a full A4 picture) goes under every page; the text sits inside its margins */
+    var hf = lh ? lhImage().then(function(im){ if(!im) return; var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); try{ H = c.toDataURL('image/jpeg', .85); }catch(e){ H = null; } }) : Promise.resolve();
     pdf = new window.jspdf.jsPDF({ unit:'pt', format:'a4', compress:true });
     var first = true, chain = hf;
     bodies.forEach(function(body, bi){
       chain = chain.then(function(){
         if(prog) prog(bi, bodies.length);
-        return mount('<div class="dx-page dx-exp" dir="' + dir + '" id="xB"><div class="dx-body">' + body + '</div></div>');
+        return mount('<div class="dx-page dx-exp" dir="' + dir + '" id="xB" style="background:transparent"><div class="dx-body">' + body + '</div></div>');
       }).then(function(host){
         var xb = $('#xB', host), b0 = xb.getBoundingClientRect().top;
         var keeps = $$('.keep, table.sr, table.jds, .bar, h1, h2, h3, h4', xb).map(function(n){
@@ -932,10 +946,10 @@ function pdfMake(bodies, dir, lh, prog){
         return rc(xb).then(function(Bd){ host.remove(); return { Bd:Bd, keeps:keeps }; }, function(e){ host.remove(); throw e; });
       }).then(function(o){
         var Bd = o.Bd, keeps = o.keeps, PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight(), k = PW / Bd.width;
-        var hh = H ? H.height * k : 0, fh = F ? F.height * k : 0, gap = 8, avail = PH - hh - fh - gap * 2, sl = Math.floor(avail / k);
+        var hh = lh ? 172 * PW / 794 : 0, fh = lh ? 135 * PW / 794 : 0, gap = lh ? 0 : 8, avail = PH - hh - fh - gap * 2, sl = Math.floor(avail / k);
         var bx = Bd.getContext('2d'), y = 0;
         function inKeep(r){ for(var i = 0; i < keeps.length; i++) if(r > keeps[i][0] && r < keeps[i][1]) return keeps[i]; return null; }
-        function clear(r){ var d = bx.getImageData(0, r, Bd.width, 1).data, dark = 0, n = 0; for(var x = 0; x < d.length; x += 16){ n++; if(d[x] < 235 || d[x + 1] < 235 || d[x + 2] < 235) dark++; } return dark / n < 0.012; }
+        function clear(r){ var d = bx.getImageData(0, r, Bd.width, 1).data, dark = 0, n = 0; for(var x = 0; x < d.length; x += 16){ n++; if(d[x + 3] > 40 && (d[x] < 235 || d[x + 1] < 235 || d[x + 2] < 235)) dark++; } return dark / n < 0.012; }
         while(y < Bd.height - 2){
           var end = Math.min(y + sl, Bd.height);
           if(end < Bd.height){
@@ -943,11 +957,10 @@ function pdfMake(bodies, dir, lh, prog){
             var e = end, lim = Math.max(y + Math.floor(sl * .55), end - 220); while(e > lim && !clear(e)) e--; if(e > lim) end = e;
             kp = inKeep(end); if(kp && kp[0] > y + sl * .3) end = Math.floor(kp[0]);
           }
-          var sc = document.createElement('canvas'); sc.width = Bd.width; sc.height = end - y; var sx = sc.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(0, 0, sc.width, sc.height); sx.drawImage(Bd, 0, y, Bd.width, end - y, 0, 0, Bd.width, end - y);
+          var sc = document.createElement('canvas'); sc.width = Bd.width; sc.height = end - y; var sx = sc.getContext('2d'); sx.drawImage(Bd, 0, y, Bd.width, end - y, 0, 0, Bd.width, end - y);
           if(!first) pdf.addPage(); first = false;
-          if(H) pdf.addImage(H.toDataURL('image/png'), 'PNG', 0, 0, PW, hh);
-          pdf.addImage(sc.toDataURL('image/jpeg', .92), 'JPEG', 0, hh + gap, PW, sc.height * k);
-          if(F) pdf.addImage(F.toDataURL('image/png'), 'PNG', 0, PH - fh, PW, fh);
+          if(H){ pdf.addImage(H, 'JPEG', 0, 0, PW, PH, 'paper', 'FAST'); pdf.addImage(sc.toDataURL('image/png'), 'PNG', 0, hh, PW, sc.height * k); }
+          else{ var wc = document.createElement('canvas'); wc.width = sc.width; wc.height = sc.height; var wx = wc.getContext('2d'); wx.fillStyle = '#fff'; wx.fillRect(0, 0, wc.width, wc.height); wx.drawImage(sc, 0, 0); pdf.addImage(wc.toDataURL('image/jpeg', .92), 'JPEG', 0, hh + gap, PW, sc.height * k); }
           y = end;
         }
       });
@@ -965,16 +978,20 @@ function exportPdf(){
     .then(function(){ var b = $('#dxPdf'); if(b){ b.disabled = false; b.textContent = 'تحميل PDF'; } });
 }
 function fullHTML(body, dir, title, lh, logo, forPrint){
-  var head = lh ? '<div class="lhh"><img src="' + logo + '" alt="" height="56"></div>' : '', foot = lh ? '<div class="lhf">' + FOOT + '</div>' : '';
-  return '<!doctype html><html dir="' + dir + '" lang="' + (dir === 'rtl' ? 'ar' : 'en') + '"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + docCss() + '</style></head><body dir="' + dir + '">' +
-    (forPrint ? '<table class="pt"><thead><tr><td>' + (lh ? '<div class="sph"></div>' : '') + '</td></tr></thead><tfoot><tr><td>' + (lh ? '<div class="spf"></div>' : '') + '</td></tr></tfoot><tbody><tr><td><div class="dx-body">' + body + '</div></td></tr></tbody></table>' + (lh ? '<div class="phx">' + head + '</div><div class="pfx">' + foot + '</div>' : '') : head + '<div class="dx-body">' + body + '</div>' + foot) + '</body></html>';
+  /* printed copy: the letter paper is a fixed full-page picture, which the browser repeats on every printed page */
+  var paper = lh ? '<div class="phx"><img src="' + logo + '" alt=""></div>' : '';
+  return '<!doctype html><html dir="' + dir + '" lang="' + (dir === 'rtl' ? 'ar' : 'en') + '"><head><meta charset="utf-8"><title>' + esc(title) + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap"><style>' + docCss() + '</style></head><body dir="' + dir + '">' +
+    (forPrint ? '<table class="pt"><thead><tr><td>' + (lh ? '<div class="sph"></div>' : '') + '</td></tr></thead><tfoot><tr><td>' + (lh ? '<div class="spf"></div>' : '') + '</td></tr></tfoot><tbody><tr><td><div class="dx-body">' + body + '</div></td></tr></tbody></table>' + paper
+      : (lh ? '<div class="dx-page"><div class="dx-lh"></div><div class="dx-body">' + body + '</div><div class="dx-lf"></div></div>' : '<div class="dx-body">' + body + '</div>')) + '</body></html>';
 }
 function printDoc(bodies){
   if(!Array.isArray(bodies)) bodies = [curBody()];
   logoData(function(logo){
     var t = getTpl(ST.cur), f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
     document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(fullHTML(bodies.join('<div class="pgb"></div>'), dirOf(ST.cur), t.t, ST.lh, logo, true).replace('</style>', '.pgb{break-after:page;page-break-after:always;height:0}</style>')); d.close();
-    f.onload = null; setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('تعذّرت الطباعة', 'err'); } setTimeout(function(){ f.remove(); }, 4000); }, 500);
+    f.onload = null;
+    var ready = Promise.race([new Promise(function(r){ setTimeout(r, 2500); }), (d.fonts && d.fonts.ready) || Promise.resolve()]);
+    ready.then(function(){ setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('تعذّرت الطباعة', 'err'); } setTimeout(function(){ f.remove(); }, 4000); }, 300); });
   });
 }
 /* ---------- remote signing: share link + WhatsApp ----------
