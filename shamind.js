@@ -372,6 +372,10 @@ function aggAnswer(q){
   var cat = null, br = null, i;
   for(i = 0; i < CATS.length; i++) if(CATS[i][0].test(n)){ cat = CATS[i][1]; break; }
   for(i = 0; i < BRS.length; i++) if(BRS[i][0].test(n)){ br = BRS[i][1]; break; }
+  /* staff shared between Abha and Khamis Mushait count for both branches */
+  var SHARED = 'مشترك (أبها وخميس مشيط)', withShared = br === 'أبها' || br === 'خميس مشيط';
+  function brOk(b){ return !br || b === br || (withShared && b === SHARED); }
+  function brNote(rows){ var s = withShared ? rows.filter(function(r){ return r.branch === SHARED; }).length : 0; return s ? ' <small>(منهم ' + s + ' مشترك بين أبها وخميس مشيط)</small>' : ''; }
   var saudi = /سعودي/.test(n), exp = /ينتهي|تنتهي|منتهي|انتهت|قريب الانتهاء|تخلص/.test(n);
   var licQ = /ترخيص|رخص|تراخيص/.test(n), conQ = /عقد|عقود/.test(n);
   var payTotal = /راتب|رواتب/.test(n) && /اجمالي|مجموع/.test(n);
@@ -385,10 +389,10 @@ function aggAnswer(q){
     var gone = /منتهي|انتهت/.test(n) && !m;
     var rows = [];
     if(licQ){
-      (P && P.clinical_staff || []).forEach(function(c){ var x = daysTo(c.license_expiry); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if((!cat || c.category === cat) && (!br || c.branch === br)) rows.push({ n:c.name, d:c.license_expiry, x:x, s:c.category }); } });
+      (P && P.clinical_staff || []).forEach(function(c){ var x = daysTo(c.license_expiry); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if((!cat || c.category === cat) && (brOk(c.branch))) rows.push({ n:c.name, d:c.license_expiry, x:x, s:c.category }); } });
     } else {
       if(!hr) return { h:'العقود تظهر <b>للموارد البشرية والأدمن</b>. سجّل الدخول ثم اسألني.', rel:['login'] };
-      [['employees','عقد أساسي'], ['other_contracts','عقد آخر'], ['trainees','تمهير']].forEach(function(s){ (D && D[s[0]] || []).forEach(function(c){ var x = daysTo(c.end); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if(!br || c.branch === br) rows.push({ n:c.name, d:c.end, x:x, s:s[1] }); } }); });
+      [['employees','عقد أساسي'], ['other_contracts','عقد آخر'], ['trainees','تمهير']].forEach(function(s){ (D && D[s[0]] || []).forEach(function(c){ var x = daysTo(c.end); if(x === null) return; if(gone ? x < 0 : x >= 0 && x <= win){ if(brOk(c.branch)) rows.push({ n:c.name, d:c.end, x:x, s:s[1] }); } }); });
     }
     rows.sort(function(a, b){ return a.x - b.x; });
     var what = licQ ? 'التراخيص' : 'العقود';
@@ -400,17 +404,17 @@ function aggAnswer(q){
   /* payroll total */
   if(/راتب|رواتب/.test(n) && /اجمالي|مجموع|كم|عدد/.test(n)){
     if(R !== 'admin') return { h:'إجمالي الرواتب يظهر <b>للأدمن فقط</b>.', rel:['payroll'] };
-    var emp = (D && D.employees || []).filter(function(e){ return !br || e.branch === br; }), oc = (D && D.other_contracts || []).filter(function(o){ return o.department !== 'أطباء' && (!br || o.branch === br); });
+    var emp = (D && D.employees || []).filter(function(e){ return brOk(e.branch); }), oc = (D && D.other_contracts || []).filter(function(o){ return o.department !== 'أطباء' && (brOk(o.branch)); });
     var se = emp.reduce(function(a, e){ return a + (+e.total || 0); }, 0), so = oc.reduce(function(a, o){ return a + (+o.salary || 0); }, 0);
     return { h:'إجمالي الرواتب الشهرية' + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + money(se + so) + '</b><ul><li>العقود الأساسية (' + emp.length + '): ' + money(se) + '</li><li>العقود الأخرى (' + oc.length + '): ' + money(so) + '</li></ul><small>بدون الأطباء بالنسبة الشهرية.</small>', go:'payroll', rel:['payroll','hrfin'] };
   }
 
   /* medical categories: everyone can see this list */
   if(cat){
-    var cs = (P && P.clinical_staff || []).filter(function(c){ return c.category === cat && (!br || c.branch === br); });
+    var cs = (P && P.clinical_staff || []).filter(function(c){ return c.category === cat && (brOk(c.branch)); });
     var licd = cs.filter(isLicensed);
     var only = /مرخص/.test(n) && !/غير مرخص/.test(n) ? licd : /غير مرخص/.test(n) ? cs.filter(function(c){ return !isLicensed(c); }) : cs;
-    var head = 'عدد <b>' + esc(cat) + '</b>' + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + only.length + '</b>' + (only === cs ? ' (المرخّصون منهم ' + licd.length + ')' : only === licd ? ' مرخّصًا' : ' غير مرخّص');
+    var head = 'عدد <b>' + esc(cat) + '</b>' + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + only.length + '</b>' + (only === cs ? ' (المرخّصون منهم ' + licd.length + ')' : only === licd ? ' مرخّصًا' : ' غير مرخّص') + brNote(only);
     if(isList) return { h:head + lst(only, function(c){ return nameLi(c.name, esc(c.job_title || '') + (c.branch && !br ? ' · ' + esc(c.branch) : '')); }), go:'medall', rel:['medlic','branches'] };
     var byB = {}; if(!br) only.forEach(function(c){ var b = c.branch || 'غير محدد'; byB[b] = (byB[b] || 0) + 1; });
     return { h:head + (br ? '' : '<ul>' + Object.keys(byB).sort(function(a, b){ return byB[b] - byB[a]; }).map(function(b){ return '<li>' + esc(b) + ': ' + byB[b] + '</li>'; }).join('') + '</ul>'), go:'medall', rel:['medlic','branches'] };
@@ -419,12 +423,12 @@ function aggAnswer(q){
   /* staff counts by branch / nationality (HR data) */
   if(br || saudi || /موظف|موظفين|الموظفين|عدد الكل/.test(n)){
     if(!hr || !D){
-      var pc = (P && P.clinical_staff || []).filter(function(c){ return !br || c.branch === br; });
+      var pc = (P && P.clinical_staff || []).filter(function(c){ return brOk(c.branch); });
       return { h:'أعداد الموظفين تظهر <b>للموارد البشرية والأدمن</b>.' + (pc.length ? ' المتاح لك: الكوادر الطبية' + (br ? ' في ' + esc(br) : '') + ' = <b>' + pc.length + '</b>.' : ''), rel:['login','medlic'] };
     }
     var all = (D.employees || []).concat(D.other_contracts || []);
-    var f = all.filter(function(e){ return (!br || e.branch === br) && (!saudi || /^saudi/i.test(e.nationality || '')); });
-    var lbl = 'عدد الموظفين' + (saudi ? ' <b>السعوديين</b>' : '') + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + f.length + '</b>';
+    var f = all.filter(function(e){ return (brOk(e.branch)) && (!saudi || /^saudi/i.test(e.nationality || '')); });
+    var lbl = 'عدد الموظفين' + (saudi ? ' <b>السعوديين</b>' : '') + (br ? ' في <b>' + esc(br) + '</b>' : '') + ': <b>' + f.length + '</b>' + brNote(f);
     if(isList) return { h:lbl + lst(f, function(e){ return nameLi(e.name, esc(e.job_title || '') + (e.branch && !br ? ' · ' + esc(e.branch) : '')); }), go:'overview', rel:['overview','branches'] };
     var byD = {}; f.forEach(function(e){ var k = e.department || 'أخرى'; byD[k] = (byD[k] || 0) + 1; });
     return { h:lbl + (saudi && !br ? ' من ' + all.length + ' (' + Math.round(f.length / Math.max(1, all.length) * 100) + '%)' : '') + '<ul>' + Object.keys(byD).sort(function(a, b){ return byD[b] - byD[a]; }).slice(0, 8).map(function(k){ return '<li>' + esc(k) + ': ' + byD[k] + '</li>'; }).join('') + '</ul>', go:'overview', rel:['overview','branches'] };
