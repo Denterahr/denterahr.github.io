@@ -18,7 +18,7 @@ var LABEL = { medlic:'الكوادر المرخّصة', medall:'كل الكوا�
 var KB = [
   { id:'hello', q:'مرحبا', k:['مرحبا','هلا','السلام عليكم','اهلا','هاي','صباح الخير','مساء الخير','hi','hello'], a:'أهلًا وسهلًا 👋 أنا SHAMIND. أشرح لك أي جزء في موقع دنتيرا، وأقدر <b>آخذك بجولة</b> أوريك فيها كل زر وخانة بنفسك. وش تحب تعرف؟', rel:['tour_site','here','who'] },
   { id:'thanks', q:'شكرًا', k:['شكرا','مشكور','يعطيك العافيه','تسلم','thanks','ممتاز','تمام'], a:'العفو 🌞 إذا احتجت أي شيء ثاني أنا هنا، واضغط على الشمس في أي وقت.' },
-  { id:'who', q:'وش تقدر تسوي؟', k:['من انت','وش انت','ايش تقدر','ماذا تستطيع','وش تسوي','شامايند','shamind','قدراتك','تساعدني','مساعد'], a:'أنا <b>SHAMIND</b>، مساعد الموقع. أقدر:<ul><li><b>أشرح</b> أي صفحة أو زر أو خانة، وأي ميزة في المستندات والبيانات.</li><li><b>أوجّهك بجولة إرشادية</b>: أنقلك للصفحة وأبرز لك كل جزء خطوة بخطوة.</li><li><b>أفتح لك الصفحة</b> المطلوبة مباشرة حسب صلاحيتك.</li><li>أجاوب عن <b>أي موظف أو رقم</b> من البيانات: «بيانات فلان»، «راتب فلان»، «متى ينتهي عقد فلان»، «كم ممرض في أبها»، «مين تنتهي رخصته هذا الشهر» — حسب صلاحيتك.</li></ul>جرّب: «اشرح هذه الصفحة» أو «خذني جولة».', rel:['tour_site','here','tours'] },
+  { id:'who', q:'وش تقدر تسوي؟', k:['من انت','وش انت','ايش تقدر','ماذا تستطيع','وش تسوي','شامايند','shamind','قدراتك','تساعدني','مساعد'], a:'أنا <b>SHAMIND</b>، مساعد الموقع. أقدر:<ul><li><b>أشرح</b> أي صفحة أو زر أو خانة، وأي ميزة في المستندات والبيانات.</li><li><b>أوجّهك بجولة إرشادية</b>: أنقلك للصفحة وأبرز لك كل جزء خطوة بخطوة.</li><li><b>أفتح لك الصفحة</b> المطلوبة مباشرة حسب صلاحيتك.</li><li>أجاوب عن <b>أي موظف أو رقم</b> من البيانات: «بيانات فلان»، «راتب فلان»، «متى ينتهي عقد فلان»، «كم ممرض في أبها»، «مين تنتهي رخصته هذا الشهر» — حسب صلاحيتك.</li><li><b>أنفّذ أوامرك في المستندات</b>: «عبّي مباشرة عمل لفلان وحمّله PDF»، «اطبعه»، «احفظ نسخة».</li></ul>جرّب: «اشرح هذه الصفحة» أو «خذني جولة».', rel:['tour_site','here','tours'] },
   { id:'tours', q:'وش الجولات المتاحة؟', k:['جولات','الجولات','جوله','جولة','ارشدني','وجهني','علمني','دلني','خذني','تعليمي','شرح عملي','خطوه بخطوه'], a:'الجولات الإرشادية تنقلك بين الصفحات وتبرز كل جزء مع شرحه، وتقدر ترجع أو توقف في أي وقت:', tours:['site','licenses','docs','batch','send','sigs','data','users'] },
   { id:'here', q:'اشرح هذه الصفحة', k:['هذه الصفحه','هذي الصفحه','الصفحه الحاليه','وين انا','اشرح الصفحه','وش هذي الصفحه','ايش هذي','ايش الصفحه','الصفحه هذي'], here:true },
   { id:'site', q:'وش أقسام الموقع؟', k:['الموقع','وش هذا الموقع','فكره الموقع','منصه','منصة دنتيرا','بيانات دنتيرا','اقسام الموقع','الصفحات','محتوى الموقع'], a:'منصّة بيانات دنتيرا تجمع بيانات الموارد البشرية في مكان واحد، وكل مستخدم يرى حسب صلاحيته. القائمة الجانبية مقسّمة إلى:<ul><li><b>التقارير</b>: التقارير الشهرية.</li><li><b>الكوادر الطبية</b> (لأي زائر): الكوادر المرخّصة، وكل الكوادر الطبية.</li><li><b>الموارد البشرية</b>: نظرة عامة، الأطباء والتراخيص، الحضور والإجازات، ثم للأدمن: الرواتب، العقود، الزيادات والدورات، التقرير المالي، المستندات الرسمية.</li><li><b>الإدارة</b> (أدمن): إدارة البيانات، المستخدمون.</li><li><b>الحساب</b>: حسابي، أو دخول الموارد البشرية للزائر.</li></ul>', tour:'site', rel:['roles','alerts','search'] },
@@ -56,6 +56,7 @@ var KB = [
   { id:'theme', q:'الوضع الداكن', k:['الوضع الداكن','الوضع الليلي','دارك','dark','فاتح','الالوان','الهويه'], a:'ألوان الموقع من هوية دنتيرا، والوضع الفاتح أو الداكن يتبع إعداد جهازك تلقائيًا: غيّر مظهر الجهاز أو المتصفح إلى الداكن وسيتحوّل الموقع معه.' },
   { id:'mobile', q:'استخدام الجوال', k:['الجوال','جوال','موبايل','القائمه','ايفون','اندرويد','الشاشه الصغيره'], a:'الموقع يعمل على الجوال: افتح القائمة من زر <b>☰</b> أعلى الشاشة، واسحب الجداول العريضة يمينًا ويسارًا. والمستلم يوقّع من جواله مباشرة عبر رابط التوقيع.' },
   { id:'askdata', q:'وش أقدر أسألك عن الموظفين؟', k:['اسالك عن الموظفين','بيانات موظف','بيانات شخص','راتب موظف','معلومات موظف','تسال عن البيانات'], a:'اسألني عن أي شخص أو رقم في البيانات، وأجاوبك من البيانات المتاحة لصلاحيتك:<ul><li>«بيانات محمد أحمد» — كل بياناته.</li><li>«راتب …»، «متى ينتهي عقد …»، «ترخيص …»، «جوال …»، «خبرات د. …».</li><li>«كم ممرض في أبها»، «مين الأطباء في خميس مشيط».</li><li>«مين تنتهي رخصته خلال 30 يوم»، «العقود اللي تنتهي هذا الشهر».</li><li>«كم موظف سعودي»، «إجمالي الرواتب».</li></ul>الأسماء مكتوبة بالإنجليزي، وأفهمها لو كتبتها بالعربي. الرواتب والهوية والبنك والجوال <b>للأدمن فقط</b>.', rel:['search','roles'] },
+  { id:'docscmd', q:'كيف أخليك تعبّي مستند؟', k:['تعبي لي','تعبيه','عبي لي','تنفذ','تنفيذ','اوامر','امر','تجهز لي خطاب','تطلع لي نموذج','تعبي مستند','تعبئه بالامر'], a:'قل لي وش تبغى وأنا أنفّذه (للمدير):<ul><li>«<b>عبّي مباشرة عمل لمحمد الشهري</b>» — أفتح النموذج وأعبّيه من بيانات الموظف.</li><li>«<b>جهّز العرض الوظيفي لسارة وحمّله PDF</b>» — أعبّيه وأحمّله مباشرة.</li><li>«<b>طلّع إقرار سرية لأحمد بتاريخ اليوم</b>» — وأعبّي التواريخ الفاضية بتاريخ اليوم.</li><li>وعلى المستند المفتوح: «<b>حمله PDF</b>»، «<b>حمله وورد</b>»، «<b>اطبعه</b>»، «<b>احفظ نسخة</b>»، «<b>ارسله للتوقيع</b>».</li></ul>وإذا فيه أكثر من موظف بنفس الاسم، أعرض لك الأسماء تختار منها.' },
   { id:'branches', q:'وش الفروع؟', k:['الفروع','الفرع','فرع','ابها','خميس مشيط','خميس','المعمل','مشترك'], a:'الفروع في البيانات: <b>أبها</b>، <b>خميس مشيط</b>، <b>مشترك (أبها وخميس مشيط)</b> لمن يعمل في الفرعين، و<b>المعمل</b> (معمل الأسنان).<ul><li>«الكوادر المرخّصة» و«كل الكوادر الطبية»: لوحة <b>«الإجمالي حسب الفرع»</b>، وعند فتح أي بطاقة فئة يظهر التوزيع حسب فرع العمل وفرع الترخيص.</li><li>«الأطباء والتراخيص» (موارد بشرية): «الأطباء حسب الفرع» و«الكوادر حسب الفرع».</li><li>«الرواتب» (أدمن): «إجمالي الرواتب حسب الفرع».</li></ul>', go:'medlic', rel:['medlic','licenses','payroll'] },
   { id:'problem', q:'عندي مشكلة', k:['مشكله','خطا','لا يعمل','ما يشتغل','ما يفتح','ما تفتح','ما تظهر','ما يظهر','ما يطلع','ما تطلع','ما تشتغل','مو شغال','ما فيه بيانات','فاضي','معلق','رساله خطا','error','عطل','ما تحمل','بطيء'], a:'إذا واجهت مشكلة:<ol><li>حدّث الصفحة.</li><li>تأكد أنك مسجّل الدخول بالحساب الصحيح — بعض الصفحات للأدمن فقط (🔒).</li><li>رسالة «لا تسمح القواعد» أو «صلاحية» تعني نشر قواعد Firestore المحدّثة من لوحة Firebase.</li><li>إذا لم تظهر بيانات: من «إدارة البيانات» تأكد من آخر تحديث.</li></ol>وإذا استمرت، صوّر الرسالة واسأل <b>شمس الحقيقية</b> 🌞', rel:['roles','data'] }
 ];
@@ -243,10 +244,17 @@ function vocab(){
   ['خالد', 'هلا'].forEach(function(w){ delete VOCAB[w]; }); /* first names that also appear in the help topics */
   return VOCAB;
 }
+/* a word that is also a site word («الشهري»، «العمري») still counts as a name when a person in the data carries it */
+function isNameWord(w){
+  var s = skel(w); if(s.length < 3) return false;
+  var P = people(); if(!P.tset){ P.tset = {}; P.list.forEach(function(p){ p.t.forEach(function(t){ P.tset[t] = 1; P.tset[t.replace(/^l/, '')] = 1; }); }); }
+  return !!(P.tset[s] || P.tset[s.replace(/^l/, '')]);
+}
 function nameToks(q){
   var V = vocab();
   return norm(q).split(' ').filter(function(w){
-    if(!w || STOP[w] || NOTNAME[w] || V[w] || V[w.replace(/^(وال|بال|لل|ال|و)(?=...)/, '')] || V['ال' + w]) return false;
+    if(!w || STOP[w] || NOTNAME[w]) return false;
+    if((V[w] || V[w.replace(/^(وال|بال|لل|ال|و)(?=...)/, '')] || V['ال' + w]) && !(w.length > 4 && /^ال/.test(w) && !/ه$/.test(w) && isNameWord(w))) return false;
     for(var k in INTENT) if(INTENT[k].test(w)) return false;
     return true;
   }).map(function(w){ return { w:w, s:skel(w) }; }).filter(function(x){ return x.s.length > 1; });
@@ -437,11 +445,80 @@ function aggAnswer(q){
 }
 function dataAnswer(q){ try{ return personAnswer(q) || aggAnswer(q); }catch(e){ if(window.console) console.error(e); return null; } }
 
+/* ---------- commands: «عبّي مباشرة عمل لمحمد الشهري وحمّله PDF»، «اطبعه»، «احفظ نسخة» ---------- */
+var DOCAL = [[/عرض (ال)?وظيفي|عرض عمل/, 'job_offer'], [/تقييم (ال)?(متقدم|مقابله)|استماره تقييم/, 'interview_eval'], [/مباشره (فرصه )?(تدريب|تدريبيه)|مباشره متدرب/, 'training_start'], [/مباشره/, 'work_start'],
+  [/تغيير حاله|تغير حاله/, 'status_change'], [/تحويل (ال)?راتب/, 'salary_transfer'], [/مخالصه|اخلاء طرف|اخلاء مسووليه|اخلاء مسوليه/, 'disclaimer_ar'], [/سريه/, 'confidentiality'], [/افصاح/, 'disclosure_ack'],
+  [/افاده/, 'statement_form'], [/انذار/, 'warning_notice'], [/(استلام )?عهده/, 'property_receipt'], [/خصم/, 'discount_ar'], [/قائمه (ال)?تحقق|ملفات المتخصصين/, 'pro_checklist'], [/تهيئه (ال)?قسم/, 'orient_dept'],
+  [/تهيئه/, 'orient_gen'], [/(جامعه )?الملك خالد/, 'uni_kku'], [/(جامعه )?نجران/, 'uni_nu']];
+var DOVERB = /(^| )(عب|عبي|عبى|عبيه|عبيلي|عبئ|اعبي|املا|املي|جهز|جهزي|جهزلي|سو|سوي|سويلي|سولي|اطلع|اطلعي|اطلعلي|طلع|طلعي|طلعلي|اصدر|انشي|اكتب|حضر|افتح|اعطني|عطني|ابي|ابغي|ابغا|ابغى|ودي|اريد|نموذج|خطاب)( |$)/;
+var DOEXV = /(^| )(حمل|حمله|حمليه|حملي|نزل|نزله|نزلي|نزليه|صدر|صدره|صدري|اطبع|اطبعه|اطبعي|اطبعيه|احفظ|احفظه|احفظي|احفظيه|ارسل|ارسله|ارسلي|ارسليه|طلعه|طلعيه|وحمله|وحمليه|ونزله|واطبعه|واحفظه|وارسله)( |$)/;
+var DOEXP = [[/pdf|بي دي اف/, 'pdf'], [/وورد|word|(^| )ورد( |$)/, 'word'], [/اطبع|طباعه/, 'print'], [/احفظ|حفظ نسخه/, 'save'], [/ارسل.*توقيع|للتوقيع/, 'send']];
+var DOEXL = { pdf:'تحميل PDF', word:'تحميل Word', print:'الطباعة', save:'حفظ نسخة', send:'الإرسال للتوقيع' };
+function cmdAnswer(q){
+  var A = window.DOCS_API; if(!A) return null;
+  var n = norm(q);
+  if(/^(كيف|وش|ايش|وين|شلون|ليش|متي|هل) /.test(n)) return null;
+  var exp = []; DOEXP.forEach(function(x){ if(x[0].test(n) && exp.indexOf(x[1]) < 0) exp.push(x[1]); });
+  var soon = /تعريف (بال)?راتب|شهاده راتب/.test(n) ? 'تعريف الراتب' : /شكوي|شكاوي/.test(n) ? 'الشكاوى والإفادات' : null;
+  var id = null, alias = null, L = A.list();
+  L.slice().sort(function(a, b){ return b.t.length - a.t.length; }).some(function(d){ var t = norm(d.t); if(t.length > 5 && n.indexOf(t) > -1){ id = d.id; alias = t; return true; } });
+  if(!id) DOCAL.some(function(x){ var m = x[0].exec(n); if(m && L.some(function(d){ return d.id === x[1]; })){ id = x[1]; alias = m[0]; return true; } });
+  var verb = DOVERB.test(n), expv = DOEXV.test(n);
+  if(soon && (verb || !id)) return { h:'قسم «<b>' + soon + '</b>» في المستندات <b>قريبًا</b> ⏳ ونماذجه تُضاف فور اعتمادها. وإذا تحتاجه الحين، اسأل <b>شمس الحقيقية</b> 🌞' };
+  if(!id){
+    if(!exp.length || !expv) return null;
+    if(!canOpen('admin')) return { h:'التحميل والطباعة من المستندات تحتاج صلاحية <b>المدير</b>.', rel:['login'] };
+    var cur = A.current();
+    if(!cur || cur.mode !== 'fill') return { h:'ما فيه مستند مفتوح للتعبئة الحين. قل لي مثلًا: «عبّي <b>مباشرة عمل</b> لـ <b>اسم الموظف</b>» وأجهّزه لك.' };
+    exp.forEach(function(a, i){ setTimeout(function(){ A.act(a); }, 500 + i * 1500); });
+    return { h:'تمام ✅ ' + exp.map(function(a){ return DOEXL[a]; }).join(' ثم ') + ' لـ «<b>' + esc(cur.t) + '</b>»' + (cur.emp ? ' — ' + esc(cur.emp.split(' — ')[0]) : '') + '.' };
+  }
+  if(!verb && !expv && !exp.length){
+    /* «مباشرة عمل محمد»: a template plus a person is a command too; a template name alone stays a help question */
+    var rest0 = nameToks(n.replace(alias, ' '));
+    if(!rest0.length){
+      var t0 = (L.filter(function(d){ return d.id === id; })[0] || {}).t || '';
+      if(toks(n.replace(alias, ' ')).length > 1) return null;
+      return { h:'«<b>' + esc(t0) + '</b>» من نماذج المستندات. تبغاني أجهّزه لك؟<ul><li><button type="button" class="shm-ln" data-q="' + esc('عبي ' + t0) + '">افتحه فارغًا للتعبئة</button></li></ul>أو قل: «عبّي ' + esc(t0) + ' لـ <b>اسم الموظف</b>» وأعبّيه من بياناته.', rel:['docscmd', 'fill'] };
+    }
+  }
+  if(!canOpen('admin')) return { h:'تعبئة المستندات وتصديرها تحتاج صلاحية <b>المدير</b>. سجّل الدخول بحساب المدير ثم اطلبها مني.', rel:['login'] };
+  var title = (L.filter(function(d){ return d.id === id; })[0] || {}).t || '';
+  /* who: the words left after the template name and the command words */
+  var rest = norm(n.replace(alias, ' ')).split(' ').filter(function(w){ return w && !DOVERB.test(w) && !DOEXV.test(' ' + w + ' ') && !/^(ل|لل|حق|حقت|باسم|اسم|للموظف|الموظف|موظف|الموظفه|للموظفه|الموظفة|بتاريخ|تاريخ|اليوم|و|ثم|وبعدين|pdf|بي|دي|اف|وورد|word|ورد|نسخه|للتوقيع|توقيع|عمل|لي|له|لها)$/.test(w); });
+  var qs = [];
+  rest.forEach(function(w){ var V = vocab(); if(STOP[w] || NOTNAME[w] || (V[w] && !isNameWord(w))) return; var alt = /^ل./.test(w) && w.length > 3 ? skel(w.slice(1)) : ''; qs.push({ s:skel(w), a:alt }); });
+  qs = qs.filter(function(x){ return x.s.length > 1; });
+  var emps = people().list.filter(function(p){ return p.r.emp || p.r.oc; }), hit = null;
+  if(qs.length){
+    var best = 0, hits = [];
+    emps.forEach(function(p){
+      var used = {}, s = 0;
+      qs.forEach(function(x){ for(var i = 0; i < p.t.length; i++){ if(!used[i] && (tokEq(x.s, p.t[i]) || (x.a && tokEq(x.a, p.t[i])))){ used[i] = 1; s++; return; } } });
+      if(s > best){ best = s; hits = [p]; } else if(s && s === best) hits.push(p);
+    });
+    if(hits.length > 1){
+      var tail = exp.length ? ' و' + exp.map(function(a){ return a === 'pdf' ? 'حمله PDF' : a === 'word' ? 'حمله وورد' : a === 'print' ? 'اطبعه' : a === 'save' ? 'احفظ نسخة' : 'ارسله للتوقيع'; }).join(' و') : '';
+      return { h:'لقيت <b>' + hits.length + '</b> موظفين بهذا الاسم، لمين أعبّي «' + esc(title) + '»؟<ul>' + hits.slice(0, 12).map(function(p){ return '<li><button type="button" class="shm-ln" data-q="' + esc('عبي ' + title + ' ل' + p.name + tail) + '" dir="ltr">' + esc(p.name) + '</button></li>'; }).join('') + '</ul>' };
+    }
+    if(hits.length === 1) hit = hits[0];
+  }
+  var rec = hit ? (hit.r.emp || hit.r.oc)[0] : null;
+  var r = A.open(id, { emp:rec, today:/اليوم/.test(n) });
+  if(!r) return null;
+  exp.forEach(function(a, i){ setTimeout(function(){ A.act(a); }, 900 + i * 1500); });
+  var miss = r.missing.slice(0, 6).map(function(x){ return '«' + esc(x) + '»'; }).join('، ') + (r.missing.length > 6 ? ' و' + (r.missing.length - 6) + ' غيرها' : '');
+  return { h:'تمام ✅ فتحت «<b>' + esc(r.t) + '</b>»' + (rec ? ' وعبّيته من بيانات <b dir="ltr">' + esc(rec.name) + '</b>' : qs.length ? '. ما لقيت موظفًا بهذا الاسم، فاخترت لك النموذج فارغًا' : '') +
+    ' (' + r.filled + ' من ' + r.vars + ' خانة).' + (r.missing.length ? '<br>باقي تعبئة: ' + miss + ' — من القائمة الجانبية يمين الصفحة.' : '') +
+    (exp.length ? '<br>وبعدها ' + exp.map(function(a){ return DOEXL[a]; }).join(' ثم ') + ' ⏳' : '<br>تقدر تقول لي: «<b>حمله PDF</b>» أو «<b>اطبعه</b>» أو «<b>احفظ نسخة</b>».') };
+}
+
 /* ---------- answering ---------- */
 function answer(q){
   var tid = findTour(q);
   if(tid) return tourOk(tid) ? { h:'تمام، أبدأ لك <b>' + TOURQ[tid] + '</b> 👇 استخدم «التالي» و«السابق»، أو Esc للإيقاف.', start:tid }
     : { h:'هذه الجولة تحتاج صلاحية ' + tierWord(TOURS[tid].tab ? TIER[TOURS[tid].tab] : 'hr') + '. سجّل الدخول بحساب مناسب ثم اطلبها.', rel:['login'] };
+  var cq = null; try{ cq = cmdAnswer(q); }catch(e){ if(window.console) console.error(e); } if(cq) return cq;
   var dq = dataAnswer(q); if(dq) return dq;
   var e = find(q);
   if(!e) return { h:'إذا ما قدرت أساعدك، اسأل <b>شمس الحقيقية</b> 🌞' };
@@ -500,7 +577,7 @@ function sugg(){
   if(e && e.tour && tourOk(e.tour)) base.push({ tour:e.tour });
   else base.push({ tour:'site' });
   (e && e.rel || []).forEach(function(r){ base.push({ id:r }); });
-  ['askdata', 'fill', 'batch', 'experience', 'send', 'tours'].forEach(function(r){ base.push({ id:r }); });
+  ['askdata', 'docscmd', 'fill', 'batch', 'experience', 'send', 'tours'].forEach(function(r){ base.push({ id:r }); });
   var seen = {}, out = [];
   base.forEach(function(s){ var k = s.id || 't:' + s.tour; if(seen[k]) return; seen[k] = 1; if(s.tour && !tourOk(s.tour)) return; out.push(s); });
   return out.slice(0, 7);

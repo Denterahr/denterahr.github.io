@@ -50,6 +50,22 @@ window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:
 ".dx-toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink,#171A33);color:var(--bg,#fff);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:400;max-width:90vw}.dx-toast.show{opacity:1;transform:translate(-50%,0)}.dx-toast.err{background:var(--danger-solid,#B23A34);color:#fff}" +
 "@media (max-width:1000px){.dx-main{grid-template-columns:minmax(0,1fr)}.dx-side{position:static;max-height:none}.dx-acts{margin-inline-start:0}.dx-grid{grid-template-columns:1fr}}" +
 "@media print{body>*:not(.dx-printroot){display:none!important}}";
+window.DX_CSS += ".dx-lib{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}" +
+".dx-nav{position:sticky;top:70px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px}" +
+".dx-nh{font-size:11.5px;font-weight:700;color:var(--ink-faint,var(--ink-soft));padding:8px 8px 4px;letter-spacing:.2px}.dx-nh:not(:first-child){margin-top:8px;border-top:1px solid var(--border);padding-top:12px}" +
+".dx-ni{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:10px;padding:8px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:start;transition:background .15s}" +
+".dx-ni:hover{background:var(--surface-alt)}.dx-ni .dx-nic{width:34px;height:34px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}" +
+".dx-ni .dx-nt{flex:1;font-size:13.5px;font-weight:600;line-height:1.4}.dx-ni i{font-style:normal;font-size:11.5px;font-weight:700;min-width:24px;text-align:center;border-radius:999px;padding:1px 8px;background:var(--surface-alt);color:var(--ink-soft)}" +
+".dx-ni.on{background:color-mix(in srgb,var(--cc) 12%,var(--surface));box-shadow:inset 3px 0 0 var(--cc)}[dir=rtl] .dx-ni.on{box-shadow:inset -3px 0 0 var(--cc)}.dx-ni.on .dx-nt{color:var(--cc)}.dx-ni.on i{background:var(--cc);color:#fff}" +
+".dx-ni.soon .dx-nt{color:var(--ink-soft)}.dx-ni.soon .dx-nic{filter:grayscale(.35);opacity:.8}.dx-ni.soon i{background:none;border:1px dashed var(--border);color:var(--ink-faint,var(--ink-soft));font-weight:600}" +
+".dx-pane{min-width:0}.dx-ph{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);--cc:var(--accent)}" +
+".dx-ph h3{margin:0;font-size:17px;color:var(--ink)}.dx-ph p{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft)}.dx-pic{width:46px;height:46px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--cc)}.dx-pic svg{width:24px;height:24px}" +
+".dx-lib .dx-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.dx-lib .dx-card{border-radius:12px;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}" +
+".dx-lib .dx-card::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--cc)}.dx-lib .dx-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--cc) 45%,var(--border));box-shadow:0 8px 24px rgba(0,0,0,.12)}" +
+".dx-lib .dx-ci{color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}.dx-lib .dx-cb h4{font-size:14.5px}" +
+".dx-lib .dx-soon{display:flex;flex-direction:column;align-items:center;gap:6px;padding:46px 20px;border-radius:14px}.dx-lib .dx-soon .dx-sic{padding:0;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent);margin-bottom:6px}.dx-sic svg{width:32px;height:32px}" +
+".dx-lib .dx-soon .dx-sb{display:inline-block;background:var(--cc);color:#fff;border-radius:999px;padding:2px 14px;font-size:12px;font-weight:700}" +
+"@media (max-width:900px){.dx-lib{grid-template-columns:minmax(0,1fr)}.dx-nav{position:static;flex-direction:row;overflow-x:auto;padding:8px;gap:6px}.dx-nh{display:none}.dx-ni{width:auto;flex:none;white-space:nowrap;padding:6px 10px}.dx-ni .dx-nic{width:28px;height:28px}.dx-lib .dx-grid{grid-template-columns:1fr}}";
 window.DX_CSS += ".dx-tb.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.dx-clr{display:inline-flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.dx-clr input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}.dx-tr select{max-width:150px}.dx-tools .dx-tbt{display:contents}.dx-tools .dx-tbt[hidden]{display:none}#dxFree.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.dx-body[contenteditable=true]{outline:none;cursor:text}.dx-body[contenteditable=true] table.t.nb td,.dx-body[contenteditable=true] table.t.nb th{border:1px dashed rgba(0,0,0,.18)}.dx-body .pgb{border-top:1px dashed #9aa;margin:10px 0;height:0}";
 window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--warn)}.dx-tags span.st-s{background:var(--ok-soft);color:var(--ok)}.dx-tags span.st-x{background:var(--surface-alt);color:var(--ink-faint)}" +
 ".dx-tabs button i{font-style:normal;background:var(--warn);color:var(--surface,#fff);border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
@@ -71,11 +87,28 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 'use strict';
 var LSK = 'dnt_docs_v1';
 var CATS = { emp:'التوظيف والعقود', ack:'الإقرارات', disc:'الانضباط والعهد', fin:'الخصومات', file:'الملفات والتهيئة', priv:'الامتيازات السريرية', jd:'الأوصاف الوظيفية', cons:'خطابات الجامعات', mine:'قوالبي' };
-var SOON = { card:'البطاقة الوظيفية', eval:'التقييمات السنوية والتجريبية' };
+var SOON = { salary:'تعريف الراتب', comp:'الشكاوى والإفادات', card:'البطاقة الوظيفية', eval:'التقييمات السنوية والتجريبية' };
+/* how each section looks in the library: colour, icon (an SVG path) and one line on what it holds */
+var CMETA = {
+  emp:{ c:'#2F6FED', i:'M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 13h18', d:'العروض الوظيفية، المباشرة، تغيير الحالة وتحويل الراتب' },
+  ack:{ c:'#0E9F8E', i:'M9 12l2 2 4-4M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z', d:'إقرارات السرية والإفصاح والمخالصة والإفادات' },
+  disc:{ c:'#E0732B', i:'M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', d:'الإنذارات واستلام العهد' },
+  fin:{ c:'#B4489B', i:'M19 5L5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', d:'اعتماد خصومات الخطط العلاجية' },
+  file:{ c:'#6B5BD6', i:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', d:'قوائم التحقق وبرامج التهيئة للموظف الجديد' },
+  priv:{ c:'#0CA5C9', i:'M12 2v20M2 12h20', d:'نماذج الامتيازات السريرية' },
+  jd:{ c:'#3C8D3F', i:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', d:'الوصف الوظيفي لكل مسمى' },
+  cons:{ c:'#C2410C', i:'M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5', d:'خطابات التدريب للجامعات' },
+  mine:{ c:'#64748B', i:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', d:'القوالب التي رفعتها أو أنشأتها' },
+  salary:{ c:'#2F6FED', i:'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', d:'خطابات تعريف بالراتب للبنوك والجهات' },
+  comp:{ c:'#E0732B', i:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', d:'تقديم الشكاوى ونماذج الإفادات' },
+  card:{ c:'#6B5BD6', i:'M3 5h18v14H3zM7 9h4M7 13h6', d:'البطاقة الوظيفية للموظف' },
+  eval:{ c:'#0E9F8E', i:'M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z', d:'نماذج التقييم السنوي وتقييم فترة التجربة' }
+};
+function cIco(c){ var m = CMETA[c] || CMETA.mine; return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + m.i + '"/></svg>'; }
 var ROLES = ['الموظف','المتقدم للوظيفة','مدير الموارد البشرية','المدير العام','المدير المالي','الطبيب المعالج','المسؤول المباشر','مدير القسم','المقابِل','المدير الطبي','الطبيب المتقدم','لجنة الاعتماد والامتيازات','الشاهد','المُستلم'];
 var STD = ['الاسم','رقم الهوية','رقم الموظف','الجنسية','المسمى الوظيفي','القسم','الفرع','رقم الجوال','البريد الإلكتروني','الجنس','تاريخ المباشرة','الراتب الأساسي','بدل السكن','بدل النقل','بدل الإعاشة','الراتب الإجمالي','اسم البنك','رقم الحساب','التاريخ|d'];
 var DB = { over:{}, custom:{}, sigs:[], saved:[] };
-var ST = { q:'', cat:'all', tab:'lib', cur:null, mode:'fill', html:'', dirty:false, emp:'', vals:{}, cbs:{}, sig:{}, lh:true, tplMeta:null, savedId:null };
+var ST = { q:'', cat:'emp', tab:'lib', cur:null, mode:'fill', html:'', dirty:false, emp:'', vals:{}, cbs:{}, sig:{}, lh:true, tplMeta:null, savedId:null };
 var SITE = null, LOADED = false, rng = null, libs = {};
 
 function $(s, r){ return (r || document).querySelector(s); }
@@ -220,18 +253,20 @@ function render(){
   var v = $('#view'); if(!v) return;
   if(ST.cur) return renderWS();
   var ids = allIds(), q = ST.q.trim();
-  var cnt = { all:ids.length }; ids.forEach(function(id){ var c = isMine(id) ? 'mine' : getTpl(id).cat; cnt[c] = (cnt[c] || 0) + 1; });
-  var chips = '<button class="dx-chip' + (ST.cat === 'all' ? ' on' : '') + '" data-cat="all">الكل <i>' + cnt.all + '</i></button>' + Object.keys(CATS).filter(function(c){ return cnt[c]; }).map(function(c){ return '<button class="dx-chip' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + CATS[c] + ' <i>' + cnt[c] + '</i></button>'; }).join('') +
-    Object.keys(SOON).map(function(c){ return '<button class="dx-chip soon' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + SOON[c] + ' <i>قريباً</i></button>'; }).join('');
+  var cnt = {}; ids.forEach(function(id){ var c = isMine(id) ? 'mine' : getTpl(id).cat; cnt[c] = (cnt[c] || 0) + 1; });
+  var cats = Object.keys(CATS).filter(function(c){ return cnt[c]; });
+  if(!(CATS[ST.cat] && cnt[ST.cat]) && !SOON[ST.cat]) ST.cat = cats[0] || 'emp';
+  function navBtn(c, soon){ var m = CMETA[c] || CMETA.mine; return '<button class="dx-ni' + (ST.cat === c && !q ? ' on' : '') + (soon ? ' soon' : '') + '" data-cat="' + c + '" style="--cc:' + m.c + '"><span class="dx-nic">' + cIco(c) + '</span><span class="dx-nt">' + (soon ? SOON[c] : CATS[c]) + '</span><i>' + (soon ? 'قريبًا' : cnt[c]) + '</i></button>'; }
+  var chips = '<nav class="dx-nav"><div class="dx-nh">أقسام المستندات</div>' + cats.map(function(c){ return navBtn(c); }).join('') + '<div class="dx-nh">قريبًا</div>' + Object.keys(SOON).map(function(c){ return navBtn(c, true); }).join('') + '</nav>';
   var list = ids.filter(function(id){
     var t = getTpl(id), c = isMine(id) ? 'mine' : t.cat;
-    if(ST.cat !== 'all' && c !== ST.cat) return false;
-    return !q || (t.t + ' ' + (t.en || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0;
+    if(q) return (t.t + ' ' + (t.en || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0;
+    return c === ST.cat;
   });
   var cards = list.map(function(id){
-    var t = getTpl(id), info = varsOf(tplHtml(id)), mod = DB.over[id] != null && !isMine(id);
-    return '<div class="dx-card"><div class="dx-ci">' + icoDoc() + '</div><div class="dx-cb"><h4>' + esc(t.t) + '</h4><div class="dx-en" dir="ltr">' + esc(t.en || '') + '</div>' +
-      '<div class="dx-tags"><span>' + esc(isMine(id) ? CATS.mine : CATS[t.cat]) + '</span><span>' + info.vars.length + ' متغيّر</span><span>' + info.sigs + ' توقيع</span>' + (mod ? '<span class="mod">معدّل</span>' : '') + '</div></div>' +
+    var t = getTpl(id), info = varsOf(tplHtml(id)), mod = DB.over[id] != null && !isMine(id), cc = isMine(id) ? 'mine' : t.cat, cm = CMETA[cc] || CMETA.mine;
+    return '<div class="dx-card" style="--cc:' + cm.c + '"><div class="dx-ci">' + cIco(cc) + '</div><div class="dx-cb"><h4>' + esc(t.t) + '</h4><div class="dx-en" dir="ltr">' + esc(t.en || '') + '</div>' +
+      '<div class="dx-tags">' + (q ? '<span>' + esc(isMine(id) ? CATS.mine : CATS[t.cat]) + '</span>' : '') + '<span>' + info.vars.length + ' متغيّر</span><span>' + info.sigs + ' توقيع</span>' + (mod ? '<span class="mod">معدّل</span>' : '') + '</div></div>' +
       '<div class="dx-ca"><button class="btn sm" data-a="fill" data-id="' + id + '">تعبئة وتصدير</button><button class="btn ghost sm" data-a="edit" data-id="' + id + '">تعديل القالب</button>' +
       '<button class="btn ghost sm" data-a="blank" data-id="' + id + '" title="تحميل نسخة فارغة بصيغة Word">Word</button>' +
       (isMine(id) ? '<button class="btn ghost sm danger-txt" data-a="del" data-id="' + id + '" title="حذف القالب">حذف</button>' : (mod ? '<button class="btn ghost sm" data-a="reset" data-id="' + id + '" title="استعادة النسخة الأصلية">استعادة</button>' : '')) + '</div></div>';
@@ -245,16 +280,21 @@ function render(){
       '<button class="btn sm" id="dxUp">رفع قالب (Word / HTML)</button><button class="btn ghost sm" id="dxNew">قالب جديد فارغ</button><button class="btn ghost sm" id="dxSigs">التواقيع والأختام</button>' +
       '<button class="btn ghost sm" id="dxBk">نسخة احتياطية</button><button class="btn ghost sm" id="dxGd" title="نسخ تلقائي للمستندات الموقّعة إلى Google Drive">Google Drive' + gdBadge() + '</button><button class="btn ghost sm" id="dxHelp">دليل الاستخدام</button></div></div>' +
     '<div class="dx-tabs"><button class="' + (ST.tab === 'lib' ? 'on' : '') + '" data-tab="lib">القوالب (' + ids.length + ')</button><button class="' + (ST.tab === 'saved' ? 'on' : '') + '" data-tab="saved">النسخ المحفوظة (' + DB.saved.length + ')</button><button class="' + (ST.tab === 'req' ? 'on' : '') + '" data-tab="req">طلبات التوقيع' + (REQ.signedNew ? '<i>' + REQ.signedNew + '</i>' : '') + '</button></div>' +
-    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-chips">' + chips + '</div>' + (SOON[ST.cat] ? '<div class="dx-soon"><b>' + SOON[ST.cat] + '</b><span>قريباً</span><p>هذا القسم قيد الإعداد، وستُضاف نماذجه فور اعتماد تفاصيلها.</p></div>' : cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة.</div>')
+    (ST.tab === 'req' ? reqListHTML() : ST.tab === 'lib' ? '<div class="dx-lib">' + chips + '<div class="dx-pane">' + paneHead(q, list.length) + (!q && SOON[ST.cat] ? '<div class="dx-soon" style="--cc:' + CMETA[ST.cat].c + '"><span class="dx-sic">' + cIco(ST.cat) + '</span><b>' + SOON[ST.cat] + '</b><span class="dx-sb">قريبًا</span><p>هذا القسم قيد الإعداد، وستُضاف نماذجه فور اعتمادها.</p></div>' : cards ? '<div class="dx-grid">' + cards + '</div>' : '<div class="dx-empty">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>') + '</div></div>'
       : (saved ? '<div class="dx-grid">' + saved + '</div>' : '<div class="dx-empty">لا توجد نسخ محفوظة بعد. افتح أي مستند، عبّئ بياناته ثم اضغط «حفظ نسخة».</div>')) +
     '<div class="dx-note">القوالب والتواقيع المرفوعة تُحفظ في هذا المتصفح فقط. لنقلها إلى جهاز آخر استخدم «نسخة احتياطية».</div></div>';
   $('#dxQ').addEventListener('input', function(e){ ST.q = e.target.value; var p = e.target.selectionStart; render(); var n = $('#dxQ'); n.focus(); try{ n.setSelectionRange(p, p); }catch(x){} });
-  $$('.dx-chip').forEach(function(b){ b.onclick = function(){ ST.cat = b.getAttribute('data-cat'); render(); }; });
+  $$('.dx-ni').forEach(function(b){ b.onclick = function(){ ST.cat = b.getAttribute('data-cat'); ST.q = ''; render(); }; });
   $$('.dx-tabs button').forEach(function(b){ b.onclick = function(){ ST.tab = b.getAttribute('data-tab'); render(); }; });
   $$('[data-a]', v).forEach(function(b){ b.onclick = function(){ libAct(b.getAttribute('data-a'), b.getAttribute('data-id')); }; });
   if(ST.tab === 'req'){ REQ.signedNew = 0; wireReqList(v); }
   reqWatch();
   $('#dxUp').onclick = uploadDlg; $('#dxNew').onclick = newTpl; $('#dxSigs').onclick = function(){ sigLib(); }; $('#dxBk').onclick = backupDlg; $('#dxGd').onclick = gdDlg; $('#dxHelp').onclick = helpDlg;
+}
+function paneHead(q, n){
+  if(q) return '<div class="dx-ph"><span class="dx-pic">' + cIco('mine') + '</span><div><h3>نتائج البحث</h3><p>' + n + ' مستند يطابق «' + esc(q) + '» في كل الأقسام</p></div></div>';
+  var c = ST.cat, m = CMETA[c] || CMETA.mine, soon = !!SOON[c];
+  return '<div class="dx-ph" style="--cc:' + m.c + '"><span class="dx-pic">' + cIco(c) + '</span><div><h3>' + (soon ? SOON[c] : CATS[c]) + '</h3><p>' + m.d + (soon ? '' : ' · ' + n + ' مستند') + '</p></div></div>';
 }
 function libAct(a, id){
   if(a === 'fill' || a === 'edit') return openTpl(id, a === 'edit' ? 'edit' : 'fill');
@@ -1414,6 +1454,31 @@ function helpDlg(){
     '<div><b>6</b><h5>أين تُحفظ بياناتي؟</h5><p>في هذا المتصفح فقط. استخدم «نسخة احتياطية» للنقل بين الأجهزة أو للاحتفاظ بنسخة آمنة.</p></div></div>', true);
 }
 
+/* ---------- commands from the SHAMIND assistant: open a document, fill it for an employee, export it ---------- */
+window.DOCS_API = {
+  list: function(){ if(!ORDER.length) reg(); load(); return allIds().map(function(id){ var t = getTpl(id); return { id:id, t:t.t, en:t.en || '', cat:isMine(id) ? 'mine' : t.cat }; }); },
+  soon: function(){ return SOON; },
+  emps: function(){ return empList(); },
+  current: function(){ return ST.cur && getTpl(ST.cur) ? { id:ST.cur, t:getTpl(ST.cur).t, mode:ST.mode, emp:ST.emp } : null; },
+  /* o: { emp: employee record or name, today: true to date every empty date field today } */
+  open: function(id, o){
+    o = o || {}; if(!getTpl(id)) return null;
+    if(SITE && SITE.goTab){ try{ SITE.goTab('docs'); }catch(e){} }
+    openTpl(id, 'fill');
+    var m = o.emp;
+    if(m && typeof m === 'string'){ var k = nmKey(m); m = empList().filter(function(e){ return nmKey(e.name) === k; })[0] || null; }
+    if(m){ fillFromEmp(m); ST.emp = m.name + ' — ' + (m.employee_id || ''); }
+    var vs = uniqueVars();
+    if(o.today) vs.forEach(function(x){ if(isD(x.t) && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); });
+    renderWS();
+    return { t:getTpl(id).t, emp:m ? m.name : '', vars:vs.length, filled:vs.filter(function(x){ return ST.vals[x.n]; }).length, missing:vs.filter(function(x){ return !ST.vals[x.n]; }).map(function(x){ return x.n; }) };
+  },
+  act: function(a){
+    if(!ST.cur || ST.mode !== 'fill') return false;
+    if(a === 'pdf') exportPdf(); else if(a === 'word') exportWord(ST.cur, false); else if(a === 'print') printDoc(); else if(a === 'save') saveInstance(); else if(a === 'send') sendDlg(); else return false;
+    return true;
+  }
+};
 /* ---------- boot ---------- */
 function init(){
   if(!window.__SITE__ || !window.__SITE__.RENDERERS) return false;
