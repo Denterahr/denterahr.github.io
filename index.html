@@ -3868,7 +3868,7 @@ RENDERERS.account = function(){
     '<div class="grid-2e">' +
       '<div class="panel"><h3>حسابي</h3><div class="panel-sub">بيانات الدخول الحالية</div>' +
         '<dl class="kv"><dt>اسم المستخدم</dt><dd dir="ltr">' + esc(fromEmail(S.user.email)) + '</dd>' +
-        '<dt>الصلاحية</dt><dd>' + esc(ROLE_LABEL[S.role] || '—') + '</dd></dl>' + warn +
+        '<dt>الصلاحية</dt><dd>' + esc(ROLE_LABEL[S.roleLabel || S.role] || '—') + '</dd></dl>' + warn +
         '<div class="btn-row" style="margin-top:14px"><button class="btn ghost" id="acOut">تسجيل الخروج</button></div></div>' +
       '<div class="panel"><h3>تغيير كلمة المرور</h3><div class="panel-sub">8 خانات على الأقل</div>' +
         '<form id="pwForm" autocomplete="off" novalidate>' +
@@ -4082,14 +4082,15 @@ async function resolveRole(u){
     }
   }catch(e){}
   if(u.email === OWNER_EMAIL) role = 'admin';
-  return { role: role, info: info };
+  /* HR accounts have exactly the admin's access; the label stays «موارد بشرية» */
+  return { role: role === 'hr' ? 'admin' : role, label: role, info: info };
 }
 
 async function onAuth(u){
   var seq = ++authSeq;
   if(!u){
     var had = !!S.user;
-    S.user = null; S.role = null; S.username = '';
+    S.user = null; S.role = null; S.roleLabel = ''; S.username = '';
     stopPrivate(); stopUsers(); stopXp(); xpSet(null); resetData();
     S.authDone = true;
     var cur = routeById(state.tab);
@@ -4098,7 +4099,7 @@ async function onAuth(u){
   }
   var r = await resolveRole(u);
   if(seq !== authSeq) return;
-  S.user = u; S.role = r.role;
+  S.user = u; S.role = r.role; S.roleLabel = r.label;
   S.username = (r.info && r.info.name) || fromEmail(u.email);
   S.authDone = true;
   startPrivate(); startXp();
@@ -4132,7 +4133,9 @@ function stopPrivate(){ if(UNSUB.priv){ try{ UNSUB.priv(); }catch(e){} UNSUB.pri
 function startPrivate(){
   stopPrivate();
   if(S.role !== 'hr' && S.role !== 'admin') return;
-  var tier = S.role === 'admin' ? 'fin' : 'hr';
+  startPrivateTier(S.role === 'admin' ? 'fin' : 'hr');
+}
+function startPrivateTier(tier){
   HR_STATE = 'loading';
   var t = setTimeout(function(){
     if(HR_STATE === 'loading'){ HR_STATE = 'error'; HR_ERR = 'انتهت مهلة تحميل البيانات. تحقق من الاتصال ثم أعد فتح الصفحة.'; refreshView(); }
@@ -4148,6 +4151,7 @@ function startPrivate(){
     setData(a.value, a.meta);
   }, function(e){
     clearTimeout(t);
+    if(tier === 'fin' && S.roleLabel === 'hr' && e && e.code === 'permission-denied'){ UNSUB.priv = null; startPrivateTier('hr'); return; }
     HR_STATE = 'error';
     HR_ERR = (e && e.code === 'permission-denied') ? 'ليست لديك صلاحية قراءة هذه البيانات.' : ((e && e.message) || 'تعذّرت قراءة البيانات.');
     refreshView();
@@ -4311,7 +4315,7 @@ function renderNav(){
   var role = $('#roleChip'), who = $('#whoName'), out = $('#footOut');
   if(role){
     role.className = 'role-chip' + (S.user ? '' : ' guest');
-    role.textContent = S.user ? (ROLE_LABEL[S.role] || '—') : (S.authDone ? 'زائر' : 'جاري التحقق…');
+    role.textContent = S.user ? (ROLE_LABEL[S.roleLabel || S.role] || '—') : (S.authDone ? 'زائر' : 'جاري التحقق…');
   }
   if(who) who.textContent = S.user ? S.username : '';
   if(out) out.hidden = !S.user;
@@ -4491,7 +4495,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261221c"></script>
-<script src="docs.js?v=20261221c"></script>
-<script src="shamind.js?v=20261221c"></script>
+<script src="docs-data.js?v=20261221d"></script>
+<script src="docs.js?v=20261221d"></script>
+<script src="shamind.js?v=20261221d"></script>
 </body></html>
