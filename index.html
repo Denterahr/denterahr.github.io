@@ -2796,9 +2796,23 @@ function startXp(){
   try{
     UNSUB.xp = FB.db.doc('xp/doctors').onSnapshot(function(d){
       if(d.exists){ var v = d.data() || {}, rows = null; try{ rows = JSON.parse(v.s || '[]'); }catch(e){} xpSet(rows, v.updated_at, v.source); XP.err = ''; }
+      else xpAuto();
       if(state.tab === 'licenses' || state.tab === 'medlic' || state.tab === 'medall' || state.tab === 'data') refreshView();
-    }, function(e){ XP.err = (e && e.code === 'permission-denied') ? 'rules' : ((e && e.message) || 'error'); if(state.tab === 'data') refreshView(); });
+    }, function(e){ XP.err = (e && e.code === 'permission-denied') ? 'rules' : ((e && e.message) || 'error'); if(!XP.rows) xpAuto(); if(state.tab === 'data') refreshView(); });
   }catch(e){ XP.err = e.message || 'error'; }
+}
+/* No saved copy yet: read the shared «خبرات الاطباء» sheet straight away (it is shared «anyone with the link — viewer»),
+   and an admin's session stores it so later visits load it from the database. */
+var XP_SHEET = 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit', xpAutoOn = false;
+async function xpAuto(){
+  if(xpAutoOn) return; xpAutoOn = true;
+  try{
+    var rows = xpParse(await xpFetchSheet(localStorage.getItem('dnt_xp_url') || XP_SHEET));
+    if(!rows.length) return;
+    xpSet(rows, new Date().toISOString(), 'Google Sheets');
+    if(S.role === 'admin') try{ await xpSave(rows, 'Google Sheets'); }catch(e){}
+    if(state.tab === 'licenses' || state.tab === 'medlic' || state.tab === 'medall' || state.tab === 'data') refreshView();
+  }catch(e){} finally{ xpAutoOn = false; }
 }
 /* sheet rows -> [{name, department, experience, notes}]; a row with only a first cell that starts with «قسم» opens a department */
 function xpParse(rows){
@@ -4495,7 +4509,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261222b"></script>
-<script src="docs.js?v=20261222b"></script><script src="idcard.js?v=20261222b"></script>
-<script src="shamind.js?v=20261222b"></script>
+<script src="docs-data.js?v=20261222c"></script>
+<script src="docs.js?v=20261222c"></script><script src="idcard.js?v=20261222c"></script>
+<script src="shamind.js?v=20261222c"></script>
 </body></html>
