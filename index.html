@@ -2810,7 +2810,7 @@ function xpParse(rows){
   rows.slice(hi + 1).forEach(function(r){
     r = r || []; var nm = String(r[cn] == null ? '' : r[cn]).trim(), ex = String(r[ce] == null ? '' : r[ce]).trim(), no = co > -1 ? String(r[co] == null ? '' : r[co]).trim() : '';
     if(!nm) return;
-    if(!ex && !no && /^قسم\s/.test(nm)){ dept = nm; return; }
+    if((!ex || ex === nm) && !no && /^قسم\s/.test(nm)){ dept = nm; return; }
     out.push({ name: nm, department: dept, experience: ex, notes: no });
   });
   return out;
@@ -2831,7 +2831,7 @@ function xpPanelHTML(d){
       '<div style="margin-top:6px">' + attachmentLinksHTML(d.classification_attachment, d.license_attachment, d.insurance_attachment) + '</div></div>' +
   '</div>';
 }
-function xpBtnHTML(d, i){ return XP.rows ? '<button type="button" class="xp-btn' + (xpOf(d.name) ? '' : ' none') + '" data-xp="' + i + '" aria-expanded="false">' + (xpOf(d.name) ? 'الخبرات' : 'بيانات الطبيب') + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>' : ''; }
+function xpBtnHTML(d, i){ return (S.role === 'hr' || S.role === 'admin') ? '<button type="button" class="xp-btn' + (xpOf(d.name) ? '' : ' none') + '" data-xp="' + i + '" aria-expanded="false">الخبرات' + '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>' : ''; }
 /* wire the buttons of one table: list[i] is the row object of button i, cols is the table's column count */
 function wireXp(root, list, cols){
   $all('.xp-btn', root).forEach(function(b){
@@ -2873,7 +2873,7 @@ function xpPanelData(){
   var rules = XP.err === 'rules' ? '<div class="status warn" style="margin-top:10px">قواعد Firestore لا تسمح بعد بحفظ الخبرات. أضف هذا السطر في القواعد (قبل السطر الأخير <code>match /{other=**}</code>) ثم انشرها:<pre dir="ltr" class="xp-pre">match /xp/{d} { allow read: if isHr(); allow write: if isAdmin(); }</pre>حتى ذلك الحين تُحفظ الخبرات في هذا المتصفح فقط.</div>' : '';
   return '<div class="panel" id="xpPanel"><h3>خبرات الأطباء</h3><div class="panel-sub">تظهر تحت اسم كل طبيب في «الأطباء والتراخيص» وصفحات الكوادر الطبية، بجانب الترخيص والتصنيف. الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.</div>' +
     '<div class="status info">' + st + '</div>' + rules +
-    '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || '') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
+    '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
     '<label class="btn ghost sm" style="cursor:pointer">رفع ملف Excel / CSV<input type="file" id="xpFile" accept=".xlsx,.xls,.csv" hidden></label></div><div id="xpPrev"></div></div>';
 }
 function wireXpPanel(){
@@ -4495,7 +4495,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261222a"></script>
-<script src="docs.js?v=20261222a"></script><script src="idcard.js?v=20261222a"></script>
-<script src="shamind.js?v=20261222a"></script>
+<script src="docs-data.js?v=20261222b"></script>
+<script src="docs.js?v=20261222b"></script><script src="idcard.js?v=20261222b"></script>
+<script src="shamind.js?v=20261222b"></script>
 </body></html>
