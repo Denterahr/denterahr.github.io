@@ -2825,25 +2825,28 @@ function xpOf(name){
 function xpLoadLocal(){ try{ var o = JSON.parse(localStorage.getItem(XP_LS) || 'null'); if(o && o.rows) xpSet(o.rows, o.at, (o.src || '') + ' (محفوظ في هذا المتصفح)'); }catch(e){} }
 function stopXp(){ if(UNSUB.xp){ try{ UNSUB.xp(); }catch(e){} UNSUB.xp = null; } }
 function startXp(){
-  stopXp(); XP.err = '';
+  stopXp(); XP.err = ''; xpChecked = false;
   if(S.role !== 'hr' && S.role !== 'admin'){ xpSet(null); return; }
   xpLoadLocal();
   try{
     UNSUB.xp = FB.db.doc('xp/doctors').onSnapshot(function(d){
       if(d.exists){ var v = d.data() || {}, rows = null; try{ rows = JSON.parse(v.s || '[]'); }catch(e){} xpSet(rows, v.updated_at, v.source); XP.err = ''; }
-      else xpAuto();
+      if(!xpChecked){ xpChecked = true; xpAuto(); }
       if(state.tab === 'licenses' || state.tab === 'medlic' || state.tab === 'medall' || state.tab === 'data') refreshView();
     }, function(e){ XP.err = (e && e.code === 'permission-denied') ? 'rules' : ((e && e.message) || 'error'); if(!XP.rows) xpAuto(); if(state.tab === 'data') refreshView(); });
   }catch(e){ XP.err = e.message || 'error'; }
 }
-/* No saved copy yet: read the shared «خبرات الاطباء» sheet straight away (it is shared «anyone with the link — viewer»),
-   and an admin's session stores it so later visits load it from the database. */
-var XP_SHEET = 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit', xpAutoOn = false;
+/* Once per sign-in the shared «خبرات الاطباء» sheet (shared «anyone with the link — viewer») is read again, so rows added
+   to it show up; manual name links already saved are kept, and an admin's session stores the newer copy. */
+var XP_SHEET = 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit', xpAutoOn = false, xpChecked = false;
 async function xpAuto(){
   if(xpAutoOn) return; xpAutoOn = true;
   try{
     var rows = xpParse(await xpFetchSheet(localStorage.getItem('dnt_xp_url') || XP_SHEET));
     if(!rows.length) return;
+    var old = {}; (XP.rows || []).forEach(function(r){ if(r.name_en) old[r.name] = r.name_en; });
+    rows.forEach(function(r){ if(old[r.name]) r.name_en = old[r.name]; });
+    if(XP.rows && JSON.stringify(rows) === JSON.stringify(XP.rows)) return;
     xpSet(rows, new Date().toISOString(), 'Google Sheets');
     if(S.role === 'admin') try{ await xpSave(rows, 'Google Sheets'); }catch(e){}
     if(state.tab === 'licenses' || state.tab === 'medlic' || state.tab === 'medall' || state.tab === 'data') refreshView();
@@ -4563,7 +4566,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261222d"></script>
-<script src="docs.js?v=20261222d"></script><script src="idcard.js?v=20261222d"></script>
-<script src="shamind.js?v=20261222d"></script>
+<script src="docs-data.js?v=20261222e"></script>
+<script src="docs.js?v=20261222e"></script><script src="idcard.js?v=20261222e"></script>
+<script src="shamind.js?v=20261222e"></script>
 </body></html>
