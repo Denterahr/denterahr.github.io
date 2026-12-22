@@ -444,6 +444,7 @@ td .sub.num{display:block}
 .barlist .val{white-space:nowrap}
 .xp-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);color:var(--primary);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .xp-btn.none{color:var(--ink-soft)}
+.xp-links{display:grid;gap:6px}.xp-lk{display:grid;grid-template-columns:minmax(140px,1fr) 2fr;gap:10px;align-items:center;font-size:13px}.xp-lk select{font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}
 .xp-btn svg{transition:transform .15s}.xp-btn[aria-expanded="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}.xp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 tr.xp-row>td{background:var(--surface-alt);padding:12px!important;white-space:normal}
 .xp-panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -2772,20 +2773,54 @@ function xpNorm(s){
   return String(s || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
     .replace(/^\s*(د\.?|دكتور|الدكتور|دكتوره|الدكتوره|Dr\.?)\s+/i, '').replace(/(^|\s)(ال|آل|ابو|أبو|بن|ابن|بنت)\s+/g, '$1$2').replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
 }
+/* name -> consonant skeleton of first and family name, the same for Arabic and English spellings */
+function xpSkTok(w){
+  w = String(w || '');
+  if(/[\u0600-\u06FF]/.test(w)){
+    w = w.replace(/[\u064B-\u065F\u0640]/g, '');
+    if(w.length >= 4 && /^ال/.test(w)) w = w.slice(2);
+    var A = { 'ب':'B','ت':'T','ط':'T','ث':'T','ج':'J','ح':'H','ه':'H','خ':'X','د':'D','ض':'D','ذ':'Z','ز':'Z','ظ':'Z','ر':'R','س':'S','ص':'S','ش':'S','غ':'G','ف':'F','ق':'K','ك':'K','ل':'L','م':'M','ن':'N' };
+    w = w.replace(/[ةه]$/, '');
+    var s = ''; for(var i = 0; i < w.length; i++) s += A[w[i]] || '';
+    return s.replace(/(.)\1+/g, '$1').replace(/H$/, '');
+  }
+  w = w.toLowerCase().replace(/[^a-z]/g, '');
+  if(w.length >= 5 && /^(al|el)/.test(w)) w = w.slice(2);
+  w = w.replace(/sh/g, 'S').replace(/kh/g, 'X').replace(/gh/g, 'G').replace(/dh/g, 'Z').replace(/th/g, 'T').replace(/ph/g, 'F').replace(/ck/g, 'K');
+  var E = { b:'B',p:'B',t:'T',T:'T',j:'J',h:'H',X:'X',d:'D',z:'Z',Z:'Z',r:'R',s:'S',S:'S',c:'K',G:'G',f:'F',F:'F',v:'F',q:'K',k:'K',K:'K',g:'K',l:'L',m:'M',n:'N',x:'KS' };
+  var o = ''; for(var j = 0; j < w.length; j++) o += E[w[j]] || '';
+  return o.replace(/(.)\1+/g, '$1').replace(/H$/, '');
+}
+function xpSk(name){
+  var t = String(name || '').replace(/^\s*(د\.?|دكتور|الدكتور|دكتوره|الدكتوره|dr\.?)\s+/i, '').split(/[\s\-_.,]+/).filter(Boolean);
+  var out = [];
+  for(var i = 0; i < t.length; i++){
+    var w = t[i], lw = w.toLowerCase();
+    if(/^(ال|آل|al|el|bin|ibn|بن|ابن|بنت)$/.test(lw)) continue;
+    if(/^(عبد|abd|abdul|abdel|abdal|abdu)$/.test(lw) && t[i + 1]){ var nx = t[++i]; out.push(xpSkTok(/[\u0600-\u06FF]/.test(nx) ? 'عبدال' + nx.replace(/^ال/, '') : 'abdal' + nx.replace(/^(al|el)-?/i, ''))); continue; }
+    if(/^(ابو|أبو|ابا|abu|abo|aba)$/.test(lw) && t[i + 1]){ out.push('B' + xpSkTok(t[++i])); continue; }
+    out.push(xpSkTok(w));
+  }
+  out = out.filter(Boolean);
+  return out.length > 1 ? { f:out[0], l:out[out.length - 1] } : null;
+}
 function xpSet(rows, at, src){
   XP.rows = Array.isArray(rows) ? rows : null; XP.at = at || ''; XP.src = src || ''; XP.idx = null;
-  if(XP.rows) XP.idx = XP.rows.map(function(r){ var k = xpNorm(r.name); return { r: r, k: k, t: k.split(' ') }; });
+  if(XP.rows) XP.idx = XP.rows.map(function(r){ var k = xpNorm(r.name); return { r: r, k: k, t: k.split(' '), s: xpSk(r.name), e: r.name_en ? xpNorm(r.name_en) : '' }; });
 }
+/* the sheet is in Arabic and the doctors' records may be in English: a manual link (name_en) wins, then the Arabic
+   spelling, then the sound of the first and family names in either script */
 function xpOf(name){
   if(!XP.idx || !name) return null;
-  var k = xpNorm(name), t = k.split(' '), part = [];
+  var k = xpNorm(name), t = k.split(' '), part = [], sk = xpSk(name), snd = [];
   for(var i = 0; i < XP.idx.length; i++){
     var x = XP.idx[i];
-    if(x.k === k) return x.r;
+    if(x.k === k || (x.e && x.e === k)) return x.r;
     if(x.t.length > 1 && t.length > 1 && x.t[0] === t[0] && x.t[x.t.length - 1] === t[t.length - 1]) part.push(x.r);
     else if(x.t.length > 1 && x.t.every(function(w){ return t.indexOf(w) > -1; })) part.push(x.r);
+    else if(sk && x.s && x.s.f === sk.f && x.s.l === sk.l) snd.push(x.r);
   }
-  return part.length === 1 ? part[0] : null;
+  return part.length === 1 ? part[0] : !part.length && snd.length === 1 ? snd[0] : null;
 }
 function xpLoadLocal(){ try{ var o = JSON.parse(localStorage.getItem(XP_LS) || 'null'); if(o && o.rows) xpSet(o.rows, o.at, (o.src || '') + ' (محفوظ في هذا المتصفح)'); }catch(e){} }
 function stopXp(){ if(UNSUB.xp){ try{ UNSUB.xp(); }catch(e){} UNSUB.xp = null; } }
@@ -2880,6 +2915,23 @@ async function xpFetchSheet(u){
   }
   throw new Error('تعذّر جلب الملف. اجعل مشاركة الملف «أي شخص لديه الرابط — عارض»، أو نزّله من Google Drive بصيغة Excel ثم ارفعه هنا.');
 }
+/* sheet rows no doctor record matches, and doctor records no row matches; a manual link is kept as name_en */
+function xpUnmatched(rows){
+  var docs = {}, keep = { rows: XP.rows, at: XP.at, src: XP.src };
+  (DATA ? (DATA.doctors_master || []).concat(DATA.doctors_docs || []) : []).forEach(function(d){ if(d && d.name) docs[d.name] = 1; });
+  xpSet(rows, keep.at, keep.src);
+  var hit = [], free = [];
+  Object.keys(docs).forEach(function(n){ var x = xpOf(n); if(x) hit.push(x); else free.push(n); });
+  xpSet(keep.rows, keep.at, keep.src);
+  return { rows: rows.filter(function(r){ return hit.indexOf(r) < 0 && (r.experience || r.notes); }), docs: free.sort() };
+}
+function xpLinkHTML(rows){
+  var u = xpUnmatched(rows); if(!u.rows.length) return '';
+  var ops = '<option value="">— اختر اسمه في سجل الأطباء —</option>' + u.docs.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  return '<div class="xp-links"><div class="panel-sub" style="margin-top:10px">هذه الأسماء ما تطابقت تلقائيًا مع سجل الأطباء. اختر اسم كل طبيب كما هو مكتوب في السجل:</div>' +
+    u.rows.map(function(r){ return '<label class="xp-lk"><span>' + esc(r.name) + '</span><select dir="ltr" data-xpl="' + rows.indexOf(r) + '">' + ops + '</select></label>'; }).join('') + '</div>';
+}
+function wireXpLinks(root, rows){ $all('[data-xpl]', root).forEach(function(s){ s.onchange = function(){ var r = rows[+s.getAttribute('data-xpl')]; if(s.value) r.name_en = s.value; else delete r.name_en; }; }); }
 function xpPanelData(){
   var n = XP.rows ? XP.rows.length : 0, m = 0;
   if(XP.rows && DATA){ var seen = {}; (DATA.doctors_master || []).concat(DATA.doctors_docs || []).forEach(function(d){ var x = xpOf(d.name); if(x && !seen[x.name]){ seen[x.name] = 1; m++; } }); }
@@ -2887,18 +2939,20 @@ function xpPanelData(){
   var rules = XP.err === 'rules' ? '<div class="status warn" style="margin-top:10px">قواعد Firestore لا تسمح بعد بحفظ الخبرات. أضف هذا السطر في القواعد (قبل السطر الأخير <code>match /{other=**}</code>) ثم انشرها:<pre dir="ltr" class="xp-pre">match /xp/{d} { allow read: if isHr(); allow write: if isAdmin(); }</pre>حتى ذلك الحين تُحفظ الخبرات في هذا المتصفح فقط.</div>' : '';
   return '<div class="panel" id="xpPanel"><h3>خبرات الأطباء</h3><div class="panel-sub">تظهر تحت اسم كل طبيب في «الأطباء والتراخيص» وصفحات الكوادر الطبية، بجانب الترخيص والتصنيف. الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.</div>' +
     '<div class="status info">' + st + '</div>' + rules +
+    (XP.rows && DATA ? (function(){ var l = xpLinkHTML(XP.rows); return l ? '<div id="xpSavedLinks">' + l + '<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="xpLinkSave">حفظ الربط</button></div></div>' : ''; })() : '') +
     '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
     '<label class="btn ghost sm" style="cursor:pointer">رفع ملف Excel / CSV<input type="file" id="xpFile" accept=".xlsx,.xls,.csv" hidden></label></div><div id="xpPrev"></div></div>';
 }
 function wireXpPanel(){
   var prev = $('#xpPrev'); if(!prev) return;
+  var sl = $('#xpSavedLinks'); if(sl){ var rs = XP.rows.map(function(r){ return Object.assign({}, r); }); wireXpLinks(sl, rs); $('#xpLinkSave').onclick = async function(){ this.disabled = true; try{ await xpSave(rs, XP.src || 'Google Sheets'); toast('تم حفظ الربط'); }catch(e){ toast('تعذّر الحفظ: ' + (e.message || e)); } refreshView(); }; }
   function show(rows, src){
     if(!rows.length){ prev.innerHTML = '<div class="status error">لم يُعثر على أطباء في الملف. تأكد أن العمود الأول «الاسم» والثاني «الخبرات».</div>'; return; }
     var depts = {}; rows.forEach(function(r){ depts[r.department || '—'] = (depts[r.department || '—'] || 0) + 1; });
-    var unmatched = DATA ? rows.filter(function(r){ return !(DATA.doctors_master || []).concat(DATA.doctors_docs || []).some(function(d){ return xpNorm(d.name) === xpNorm(r.name) || (function(){ var a = xpNorm(r.name).split(' '), b = xpNorm(d.name).split(' '); return a.length > 1 && a[0] === b[0] && a[a.length - 1] === b[b.length - 1]; })(); }); }) : [];
     prev.innerHTML = '<div class="status success" style="margin-top:10px">تمت قراءة ' + fmtNum(rows.length) + ' طبيبًا في ' + fmtNum(Object.keys(depts).length) + ' أقسام.</div>' +
-      (unmatched.length ? '<div class="panel-sub">لم تُطابق هذه الأسماء بسجل الأطباء (تظهر بعد تصحيح الاسم في أحد الملفين): ' + unmatched.map(function(r){ return esc(r.name); }).join('، ') + '</div>' : '') +
+      xpLinkHTML(rows) +
       '<div class="btn-row" style="margin-top:10px"><button class="btn" id="xpOk">حفظ الخبرات</button><button class="btn ghost" id="xpNo">إلغاء</button></div>';
+    wireXpLinks(prev, rows);
     $('#xpNo').onclick = function(){ prev.innerHTML = ''; };
     $('#xpOk').onclick = async function(){
       this.disabled = true; this.textContent = 'جاري الحفظ…';
@@ -4509,7 +4563,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261222c"></script>
-<script src="docs.js?v=20261222c"></script><script src="idcard.js?v=20261222c"></script>
-<script src="shamind.js?v=20261222c"></script>
+<script src="docs-data.js?v=20261222d"></script>
+<script src="docs.js?v=20261222d"></script><script src="idcard.js?v=20261222d"></script>
+<script src="shamind.js?v=20261222d"></script>
 </body></html>
