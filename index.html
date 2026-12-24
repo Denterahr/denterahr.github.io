@@ -331,15 +331,31 @@ tr.future td{color:var(--ink-faint)}
 .legend-row span{display:inline-flex;align-items:center;gap:5px}
 .legend-row i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .note-box{background:var(--surface-alt);border:1px dashed var(--border);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--ink-soft);margin-bottom:16px;line-height:1.8}
-.pr-panel{padding-bottom:6px}
-.pr-controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
-.pr-controls .field{margin:0;min-width:150px;flex:1 1 150px}
-.pr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pr-actions .btn{display:inline-flex;align-items:center;gap:6px}
-.pr-presets{margin:12px 0 4px}
+.pr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 14px}
+.pr-bar .pr-lbl{font-size:12.5px;font-weight:700;color:var(--brand-ink)}
+.pr-bar .pr-sep{font-size:12px;color:var(--ink-soft)}
+.pr-bar input,.pr-bar select{padding:6px 9px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:13px}
+.pr-bar input:focus,.pr-bar select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pr-bar .pr-gap{flex:1}
+.sec-sub{font-weight:500;color:var(--ink-faint);font-size:12px;margin-inline-start:6px}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.sec-row .sec-title{margin:0}
+.sec-row .btn-row{display:flex;gap:6px;flex-wrap:wrap}
+#gsSec.over{outline:2px dashed var(--accent);outline-offset:6px;border-radius:10px}
+.pr-scroll{max-height:330px;overflow:auto}
+.pr-scroll thead th{position:sticky;top:0;z-index:1}
+details.pr-more{margin-top:10px}
+details.pr-more>summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--brand-ink);padding:4px 0}
+details.pr-more[open]>summary{margin-bottom:8px}
+details.panel.pr-more{margin:0 0 10px}
 .pr-alert>.panel{border:1.5px solid var(--danger);box-shadow:none}
 .pr-alert>.panel h3{color:var(--danger)}
 tr.total td{font-weight:700;background:var(--surface-alt)}
+.ent-list{margin:0;padding-inline-start:22px;font-size:13px}
+.ent-list li{padding:6px 0;border-bottom:1px solid var(--grid)}
+.ent-list li:last-child{border-bottom:0}
+.ent-n{display:block;font-weight:600;color:var(--ink)}
+.ent-s{display:block;font-size:11.5px;color:var(--ink-faint)}
 .empty-state{padding:30px;text-align:center;color:var(--ink-faint);font-size:13px}
 .attach-links{display:flex;gap:6px;flex-wrap:wrap}
 .attach-link{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;text-decoration:none;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
@@ -523,6 +539,16 @@ function num(v){
   var f = parseFloat(t);
   return isNaN(f) ? 0 : f;
 }
+/* an amount typed as text, e.g. "14083,73" (comma decimals) or "14,083.73" */
+function moneyNum(v){
+  if(typeof v === 'number') return v;
+  var t = String(v === null || v === undefined ? '' : v).replace(/[\s\u00a0]/g, '').replace(/[^\d.,\-]/g, '');
+  if(!t) return 0;
+  if(/^-?\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.');
+  else t = t.replace(/,/g, '');
+  var f = parseFloat(t);
+  return isNaN(f) ? 0 : f;
+}
 function idstr(v){
   v = s(v);
   if(v===null) return null;
@@ -701,6 +727,24 @@ function extractAll(wb){
     employees.push(row);
   }
   out.employees = employees;
+
+  /* ---- Sheet1, bottom block: "Monthly Invoices" — total invoice amount per staffing company ---- */
+  var inv = [];
+  for(var ir=1; ir<=rows.length && !inv.length; ir++){
+    var irow = rows[ir-1] || [];
+    for(var ic=0; ic<irow.length; ic++){
+      var hv = irow[ic];
+      if(typeof hv !== 'string' || !/^\s*(monthly invoices?|الفواتير الشهرية|فواتير شهرية|فواتير الشهرية)\s*$/i.test(hv)) continue;
+      for(var jr=ir+1; jr<=rows.length; jr++){
+        var co = cell(rows, jr, ic), amt = cell(rows, jr, ic+1);
+        if(co===null && amt===null) break;
+        if(co===null) continue;
+        inv.push({ company: s(co), amount: moneyNum(amt) });
+      }
+      break;
+    }
+  }
+  out.monthly_invoices = inv;
 
   /* ---- Other Contracts ---- */
   rows = sheetRows(wb, 'Other Contracts');
@@ -1346,7 +1390,8 @@ var HR_STRIP = {
   end_contracts:      ['national_id','total','amount'],
   salary_increases:   ['national_id','basic','housing','transport','total','increase_pct','increase_amount','new_total'],
   trainees:           ['national_id','mobile','dob','email'],
-  doctors_master:     ['national_id','mobile','email','fixed_salary','percent_display']
+  doctors_master:     ['national_id','mobile','email','fixed_salary','percent_display'],
+  monthly_invoices:   ['amount']
 };
 function sanitizeForHr(d){
   var out = {};
@@ -1946,12 +1991,13 @@ var state = { tab:'medlic', ym:null, dirQuery:'', dirBranch:'', dirDept:'', dirT
   medCat:'all', medQuery:'', finYm:null };
 var RENDERERS = {};
 var DS_KEYS = ['employees','other_contracts','doctors_percentage','doctors_docs','medical_docs','end_contracts',
-  'salary_increases','training_courses','trainees','contract_end_notes','doctors_master'];
+  'salary_increases','training_courses','trainees','contract_end_notes','doctors_master','monthly_invoices'];
 var DS_LABELS = {
   employees:'الموظفون (عقد أساسي)', other_contracts:'العقود الأخرى', doctors_percentage:'نسب الأطباء',
   doctors_docs:'وثائق الأطباء', medical_docs:'وثائق الكوادر الطبية', end_contracts:'العقود المنتهية',
   salary_increases:'الزيادات الشهرية', training_courses:'الدورات التدريبية', trainees:'المتدربون (تمهير)',
-  contract_end_notes:'ملاحظات نهاية العقود', doctors_master:'قائمة الأطباء'
+  contract_end_notes:'ملاحظات نهاية العقود', doctors_master:'قائمة الأطباء',
+  monthly_invoices:'الفواتير الشهرية (شركات التوظيف)'
 };
 
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -2227,7 +2273,17 @@ RENDERERS.payroll = function(){
   var sumFood = sumBy(EMP, function(e){return e.food;});
   var sumAdditional = sumBy(EMP, function(e){return e.additional;});
   var sumGosi = sumBy(EMP, function(e){return e.gosi;});
-  var grandTotal = TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY;
+  /* staffing-company invoices: the sheet gives each company's total invoice; it replaces those workers' salaries in the totals */
+  var MI = ((DATA && DATA.monthly_invoices) || []).filter(function(x){ return x && x.company; });
+  var coKey = function(t){ return String(t || '').trim().toLowerCase(); };
+  var invRows = MI.map(function(x){
+    var staff = OC_INVOICE.filter(function(o){ return coKey(o.contract_type) === coKey(x.company); });
+    var sal = sumBy(staff, function(o){ return o.salary; });
+    return { company: x.company, amount: x.amount || 0, n: staff.length, salary: sal };
+  });
+  var invTotal = sumBy(invRows, function(x){ return x.amount; });
+  var invSalCovered = sumBy(invRows, function(x){ return x.salary; });
+  var grandTotal = TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY + (MI.length ? invTotal - invSalCovered : 0);
 
   var components = [
     ['الراتب الأساسي', sumBasic], ['بدل السكن', sumHousing], ['بدل النقل', sumTransport],
@@ -2242,7 +2298,8 @@ RENDERERS.payroll = function(){
     '<div class="kpi-row">'+
       '<div class="kpi c-accent"><div class="kpi-label">إجمالي الرواتب الثابتة (عقود أساسية)</div><div class="kpi-value">'+fmtNum(TOTAL_PAYROLL_FIXED)+'<small>ر.س</small></div><div class="kpi-note">'+fmtNum(EMP.length)+' موظفًا</div></div>'+
       '<div class="kpi"><div class="kpi-label">إجمالي رواتب العقود الأخرى</div><div class="kpi-value">'+fmtNum(TOTAL_OTHER_SALARY)+'<small>ر.س</small></div><div class="kpi-note">ABDAL / SMASCO / Ajeer / دوام جزئي (فواتير شهرية)</div></div>'+
-      '<div class="kpi c-ok"><div class="kpi-label">الإجمالي الكلي المدفوع نقدًا</div><div class="kpi-value">'+fmtNum(grandTotal)+'<small>ر.س</small></div><div class="kpi-note">مجموع الرواتب الثابتة + العقود الأخرى</div></div>'+
+      (MI.length ? '<div class="kpi c-warn"><div class="kpi-label">الفواتير الشهرية (إجمالي المبلغ)</div><div class="kpi-value">'+fmtNum(invTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+invRows.map(function(x){ return esc(x.company); }).join(' + ')+' · رواتبهم '+fmtNum(invSalCovered, 2)+'</div></div>' : '')+
+      '<div class="kpi c-ok"><div class="kpi-label">الإجمالي الكلي الشهري</div><div class="kpi-value">'+fmtNum(grandTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+(MI.length ? 'الرواتب الثابتة + العقود الأخرى، والفواتير بإجمالي مبلغها' : 'مجموع الرواتب الثابتة + العقود الأخرى')+'</div></div>'+
       '<div class="kpi"><div class="kpi-label">التأمينات الاجتماعية GOSI</div><div class="kpi-value">'+fmtNum(sumGosi)+'<small>ر.س</small></div><div class="kpi-note">ضمن الرواتب الأساسية أعلاه</div></div>'+
     '</div>'+
 
@@ -2261,6 +2318,15 @@ RENDERERS.payroll = function(){
       barListHTML(byOcType, {color:'var(--s3)', showShare:true})+
     '</div>'+
 
+    '<div class="panel" style="margin-bottom:16px"><h3>الفواتير الشهرية لشركات التوظيف</h3><div class="panel-sub">إجمالي مبلغ كل فاتورة كما في جدول «Monthly Invoices» بشيت بيانات الموظفين، مقابل رواتب موظفي الشركة</div>'+
+      (MI.length ? '<div class="table-wrap"><table><thead><tr><th>الشركة</th><th class="num">الموظفون</th><th class="num">الرواتب</th><th class="num">إجمالي مبلغ الفاتورة</th><th class="num">الفرق</th></tr></thead><tbody>'+
+          invRows.map(function(x){
+            return '<tr><td class="name-cell">'+esc(x.company)+'</td><td class="num">'+fmtNum(x.n)+'</td><td class="num">'+fmtNum(x.salary, 2)+'</td>'+
+              '<td class="num"><b>'+fmtNum(x.amount, 2)+'</b></td><td class="num">'+fmtNum(x.amount - x.salary, 2)+'</td></tr>';
+          }).join('')+
+          '<tr class="total"><td>الإجمالي</td><td class="num">'+fmtNum(sumBy(invRows, function(x){ return x.n; }))+'</td><td class="num">'+fmtNum(invSalCovered, 2)+'</td><td class="num">'+fmtNum(invTotal, 2)+'</td><td class="num">'+fmtNum(invTotal - invSalCovered, 2)+'</td></tr>'+
+          '</tbody></table></div>' : '<div class="note-box" style="margin:0">لم يُعثر على جدول «Monthly Invoices» في شيت Sheet1 — تُعرض الرواتب فقط.</div>')+
+    '</div>'+
     '<div class="grid-2">'+
       '<div class="panel"><h3>الرواتب التي تُصرف نقدًا</h3><div class="panel-sub">'+fmtNum(OC_CASH.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_CASH_SALARY)+' ر.س</div>'+
         '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
@@ -2270,7 +2336,8 @@ RENDERERS.payroll = function(){
             '<td class="num">'+fmtNum(o.salary)+'</td></tr>';
         }).join('')+'</tbody></table></div>'+
       '</div>'+
-      '<div class="panel"><h3>الرواتب بفواتير شهرية</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_INVOICE_SALARY)+' ر.س</div>'+
+      '<div class="panel"><h3>الفواتير الشهرية</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا — رواتب '+fmtNum(TOTAL_INVOICE_SALARY, 2)+' ر.س'+(MI.length ? ' · إجمالي الفواتير '+fmtNum(invTotal, 2)+' ر.س' : '')+'</div>'+
+
         '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
         OC_INVOICE.slice().sort(function(a,b){return b.salary-a.salary;}).map(function(o){
           return '<tr><td class="name-cell">'+esc(o.name)+'</td><td>'+esc(o.job_title||'—')+'</td>'+
@@ -2340,6 +2407,7 @@ RENDERERS.contracts = function(){
     '<div class="subtab'+(state.conSub==='ending'?' active':'')+'" data-sub="ending">عقود قريبة الانتهاء</div>'+
     '<div class="subtab'+(state.conSub==='ended'?' active':'')+'" data-sub="ended">عقود منتهية</div>'+
     '<div class="subtab'+(state.conSub==='trainees'?' active':'')+'" data-sub="trainees">المتدربون (تمهير)</div>'+
+    '<div class="subtab'+(state.conSub==='entity'?' active':'')+'" data-sub="entity">حسب جهة التسجيل</div>'+
   '</div>';
 
   var body;
@@ -2363,6 +2431,8 @@ RENDERERS.contracts = function(){
           '<td>'+fmtDate(x.end_date)+'</td><td style="white-space:normal;max-width:320px">'+esc(x.reason||'—')+'</td>'+
           '<td class="num">'+fmtNum(x.amount)+'</td></tr>';
       }).join('')+'</tbody></table></div></div>';
+  } else if(state.conSub==='entity'){
+    body = entityListsHTML();
   } else if(state.conSub==='trainees'){
     body = '<div class="kpi-row">'+
       '<div class="kpi"><div class="kpi-label">عدد المتدربين</div><div class="kpi-value">'+fmtNum(TRAINEES.length)+'</div><div class="kpi-note">قسم مستقل — غير محسوب ضمن أي عدد للموظفين</div></div>'+
@@ -2382,7 +2452,50 @@ RENDERERS.contracts = function(){
   $all('#conSubtabs .subtab').forEach(function(el){
     el.addEventListener('click', function(){ state.conSub = el.getAttribute('data-sub'); RENDERERS.contracts(); });
   });
+  var eq = $('#entQ');
+  if(eq) eq.addEventListener('input', function(){
+    state.entQ = eq.value; var pos = eq.selectionStart; RENDERERS.contracts();
+    var n = $('#entQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+  });
 };
+
+/* staff sorted by the establishment GOSI registers them on (from the last saved GOSI match) */
+function entityListsHTML(){
+  var res = GOSI_SAVED || GOSI_NEW;
+  if(!res) return '<div class="panel"><h3>الموظفون حسب جهة التسجيل</h3><div class="empty-state">يُفرز الموظفون على الشركة والمجمع والمعمل حسب تسجيلهم في التأمينات. ارفع فواتير التأمينات التفصيلية مرة واحدة من <b>التقارير الشهرية ← قسم الانحراف مع التأمينات</b> ثم احفظ النتيجة.</div></div>';
+  var reg = {};
+  res.rows.forEach(function(r){ reg[digitsOf(r.id)] = { ent: r.ent, gname: r.gname }; });
+  res.gosiOnly.forEach(function(g){ reg[digitsOf(g.id)] = { ent: g.ent, gname: g.name }; });
+  var people = EMP.map(function(e){ return { name: e.name, job: e.job_title, branch: e.branch, id: digitsOf(e.national_id), nat: e.nationality, kind: 'عقد أساسي' }; })
+    .concat(OC_REAL.map(function(o){ return { name: o.name, job: o.job_title, branch: o.branch, id: digitsOf(o.national_id), nat: o.nationality, kind: contractTypeLabel(o, 'oc') }; }));
+  var G = {}, none = [], seen = {};
+  ENT_ORDER.forEach(function(e){ G[e] = []; });
+  people.forEach(function(p){
+    var m = p.id && reg[p.id];
+    if(m){ seen[p.id] = 1; (G[m.ent] || (G[m.ent] = [])).push(p); } else none.push(p);
+  });
+  Object.keys(reg).forEach(function(id){ if(!seen[id]) (G[reg[id].ent] || (G[reg[id].ent] = [])).push({ name: reg[id].gname, job: '', branch: '', id: id, kind: '', extra: true }); });
+  var byName = function(a, b){ return String(a.name).localeCompare(String(b.name), 'ar'); };
+  var q = (state.entQ || '').trim().toLowerCase();
+  var hit = function(p){ return !q || String(p.name).toLowerCase().indexOf(q) > -1 || String(p.job || '').toLowerCase().indexOf(q) > -1 || (p.id || '').indexOf(q) > -1; };
+  var list = function(arr){
+    var a = arr.filter(hit).sort(byName);
+    if(!a.length) return '<div class="empty-state">' + (q ? 'لا نتائج' : 'لا يوجد') + '</div>';
+    return '<ol class="ent-list">' + a.map(function(p){
+      return '<li><span class="ent-n">' + esc(p.name) + '</span><span class="ent-s">' + (p.extra ? '<span class="badge warn">مسجل وغير موجود في بيانات العقود</span>' : esc([p.job, p.branch].filter(Boolean).join(' · ')) + (p.kind && p.kind !== 'عقد أساسي' ? ' · ' + esc(p.kind) : '')) + '</span></li>';
+    }).join('') + '</ol>';
+  };
+  var est = function(e){ var x = res.ests.filter(function(s){ return s.label === e; })[0]; return x ? x.name + (x.no ? ' — ' + x.no : '') : ''; };
+  var ents = ENT_ORDER.filter(function(e){ return G[e]; });
+  return '<div class="note-box">حسب آخر مطابقة محفوظة مع التأمينات (فاتورة ' + esc(res.period || '—') + '). المطابقة برقم الهوية/الإقامة مع الموظفين الحاليين في العقود.</div>' +
+    '<div class="field" style="max-width:360px"><input type="search" id="entQ" placeholder="ابحث بالاسم أو المسمى أو الهوية" value="' + esc(state.entQ || '') + '" aria-label="بحث"></div>' +
+    '<div class="grid-3">' + ents.map(function(e){
+      return '<div class="panel"><h3>' + esc(e) + ' <span class="chip-n">' + fmtNum(G[e].filter(hit).length) + '</span></h3><div class="panel-sub">' + esc(est(e)) + '</div>' +
+        '<div class="panel-scroll">' + list(G[e]) + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="panel"><h3>غير مسجلين في التأمينات <span class="chip-n">' + fmtNum(none.filter(hit).length) + '</span></h3><div class="panel-sub">موظفون في العقود لم يُعثر لهم على اشتراك في الفواتير المحفوظة (مثل الأجير ومن لا يُسجَّل على المنشأة)</div>' +
+      '<div class="panel-scroll">' + list(none) + '</div></div>';
+}
 
 /* ============================================================
    TAB: Growth — salary increases & training
@@ -3098,9 +3211,9 @@ function summaryLine(m, prev){
   return s;
 }
 
-function renderMonthlyMain(){
+RENDERERS.monthly = function(){
   var R = REPORT;
-  if(!R || !R.months || !R.months.length){ $('#repBody').innerHTML = '<div class="empty-state">لا توجد بيانات شهرية بعد.</div>'; return; }
+  if(!R || !R.months || !R.months.length){ $('#view').innerHTML = '<div class="empty-state">لا توجد بيانات شهرية بعد.</div>'; return; }
   var M = R.months, cur = R.meta.cur, byYm = {};
   M.forEach(function(m){ byYm[m.ym] = m; });
   var hist = M.filter(function(m){ return !m.future; });
@@ -3190,9 +3303,12 @@ function renderMonthlyMain(){
     '<th class="num">التوطين</th><th class="num">دورات</th><th class="num">ساعات</th><th class="num">تراخيص تنتهي</th><th class="num">عقود تنتهي</th><th class="num">زيادات مستحقة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<div class="legend-row"><span>التعيينات والمغادرات تشمل الموظفين بعقود أساسية. الأشهر القادمة تعرض ما ينتهي فقط.</span></div></div>';
 
-  $('#repBody').innerHTML = yearPills + strip +
+  var pst = reportRange(), turn = turnoverSection(pst), gosiOn = gosiAllowed();
+  $('#view').innerHTML = yearPills + strip + periodBarHTML(pst) +
     '<div class="note-box" style="border-style:solid">' + esc(summaryLine(m, prev)) + '</div>' + monthNote(R, state.ym) +
-    kpis + detail + charts + ahead + table;
+    kpis + detail + turn.html + (gosiOn ? gosiSectionHTML() : '') + charts + ahead + table;
+  wirePeriodBar(pst);
+  if(gosiOn) wireGosi();
 
   $all('#yearTabs .subtab').forEach(function(el){
     el.addEventListener('click', function(){
@@ -3228,6 +3344,7 @@ function renderMonthlyMain(){
   barChart('chAhead', fl, [
     { label: 'عقود تنتهي', data: fut.map(function(f){ return f.end_emp; }), color: '--s1' },
     { label: 'زيادات مستحقة', data: fut.map(function(f){ return f.incr_due; }), color: '--s2' }], { fullLabels: ff });
+  drawTurnover(turn.M);
 };
 
 /* ============================================================
@@ -3267,45 +3384,6 @@ function periodState(key){
   if(!state[key]){ var p = periodPresets()[0]; state[key] = { from: p.from, to: p.to, dept: '', nat: '' }; }
   return state[key];
 }
-function periodControlsHTML(id, st, opts){
-  opts = opts || {};
-  var depts = {};
-  peopleTimeline(DATA).forEach(function(p){ depts[p.dept] = 1; });
-  return '<div class="panel pr-panel"><div class="pr-controls" id="' + id + '">' +
-    '<div class="field"><label for="' + id + 'From">من تاريخ</label><input type="date" id="' + id + 'From" value="' + esc(st.from) + '"></div>' +
-    '<div class="field"><label for="' + id + 'To">إلى تاريخ</label><input type="date" id="' + id + 'To" value="' + esc(st.to) + '"></div>' +
-    (opts.filters ? '<div class="field"><label for="' + id + 'Dept">القسم</label><select id="' + id + 'Dept"><option value="">كل الأقسام</option>' +
-      Object.keys(depts).sort().map(function(d){ return '<option' + (d === st.dept ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="field"><label for="' + id + 'Nat">الجنسية</label><select id="' + id + 'Nat"><option value="">الكل</option>' +
-      '<option value="sa"' + (st.nat === 'sa' ? ' selected' : '') + '>سعوديون</option><option value="nsa"' + (st.nat === 'nsa' ? ' selected' : '') + '>غير سعوديين</option></select></div>' : '') +
-    '<div class="pr-actions"><button class="btn" id="' + id + 'Go">عرض</button>' +
-      '<button class="btn ghost" id="' + id + 'Xl">' + icon('upload').replace('<svg ', '<svg style="transform:rotate(180deg)" width="15" height="15" ') + ' Excel</button>' +
-      '<button class="btn ghost" id="' + id + 'Pdf">PDF / طباعة</button></div>' +
-  '</div><div class="subtabs chips pr-presets" id="' + id + 'Pre">' + periodPresets().map(function(p){
-    return '<div class="subtab' + (p.from === st.from && p.to === st.to ? ' active' : '') + '" data-from="' + p.from + '" data-to="' + p.to + '">' + esc(p.label) + '</div>';
-  }).join('') + '</div></div>';
-}
-function wirePeriodControls(id, st, rerender, exporter){
-  var read = function(){
-    var f = $('#' + id + 'From').value, t = $('#' + id + 'To').value;
-    if(!parseISO(f) || !parseISO(t)){ toast('اختر تاريخ البداية والنهاية.'); return false; }
-    if(f > t){ var x = f; f = t; t = x; }
-    st.from = f; st.to = t;
-    var d = $('#' + id + 'Dept'), n = $('#' + id + 'Nat');
-    if(d) st.dept = d.value; if(n) st.nat = n.value;
-    return true;
-  };
-  $('#' + id + 'Go').addEventListener('click', function(){ if(read()) rerender(); });
-  ['From', 'To', 'Dept', 'Nat'].forEach(function(k){
-    var el = $('#' + id + k); if(el) el.addEventListener('change', function(){ if(read()) rerender(); });
-  });
-  $all('#' + id + 'Pre .subtab').forEach(function(el){
-    el.addEventListener('click', function(){ st.from = el.getAttribute('data-from'); st.to = el.getAttribute('data-to'); rerender(); });
-  });
-  $('#' + id + 'Xl').addEventListener('click', function(){ if(read()) exporter('xlsx'); });
-  $('#' + id + 'Pdf').addEventListener('click', function(){ if(read()) exporter('pdf'); });
-}
-
 /* everyone who worked here: today's staff and those who left. exit = last working day */
 function peopleTimeline(D){
   D = D || {};
@@ -3387,10 +3465,11 @@ function tableHTML(t, opts){
       return '<td' + (isNum ? ' class="num"' : '') + '>' + (typeof v === 'number' ? fmtNum(v, (t.dec && t.dec[i]) || 0) + (t.pct && t.pct.indexOf(i) >= 0 ? '%' : '') : (t.html && t.html.indexOf(i) >= 0 ? v : esc(v))) + '</td>';
     }).join('') + '</tr>';
   }).join('') : '<tr><td colspan="' + t.head.length + '" style="text-align:center;color:var(--ink-faint)">' + esc(t.empty || 'لا توجد سجلات في هذه الفترة') + '</td></tr>';
+  var tbl = '<div class="table-wrap' + (opts.scroll ? ' pr-scroll' : '') + '"><table><thead><tr>' + t.head.map(function(h, i){ return '<th' + (num.indexOf(i) >= 0 ? ' class="num"' : '') + '>' + esc(h) + '</th>'; }).join('') +
+    '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  if(opts.bare) return tbl;
   return '<div class="panel"><h3>' + esc(t.title) + (opts.count === false ? '' : ' <span class="chip-n">' + fmtNum(t.rows.length) + '</span>') + '</h3>' +
-    (t.sub ? '<div class="panel-sub">' + esc(t.sub) + '</div>' : '') +
-    '<div class="table-wrap"><table><thead><tr>' + t.head.map(function(h, i){ return '<th' + (num.indexOf(i) >= 0 ? ' class="num"' : '') + '>' + esc(h) + '</th>'; }).join('') +
-    '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+    (t.sub ? '<div class="panel-sub">' + esc(t.sub) + '</div>' : '') + tbl + '</div>';
 }
 function plainCell(c){
   if(c === null || c === undefined) return '';
@@ -3514,31 +3593,6 @@ function turnoverModel(st){
     ]
   };
 }
-function turnoverViewHTML(model){
-  var T = model.T, tb = model.tables;
-  return '<div class="note-box" style="border-style:solid">' + esc(model.sub) + '</div>' +
-    kpisHTML(model.kpis) +
-    '<div class="grid-2e">' +
-      '<div class="panel"><h3>نسبة الدوران شهريًا</h3><div class="panel-sub">المغادرون ÷ متوسط الموظفين في كل شهر، %</div>' + chartBox('chTurn') + '</div>' +
-      '<div class="panel"><h3>التعيينات مقابل المغادرين</h3><div class="panel-sub">عدد الأشخاص في كل شهر من الفترة</div>' + chartBox('chTurnMove') + '</div>' +
-    '</div>' +
-    '<div class="grid-2e">' +
-      '<div class="panel"><h3>المغادرون حسب السبب</h3><div class="panel-sub">' + fmtNum(T.exits.length) + ' مغادر</div>' + (tb[1].rows.length ? barListHTML(tb[1].rows.map(function(r){ return [r[0], r[1]]; }), { color: 'var(--s2)', showShare: true }) : '<div class="empty-state">لا مغادرين في هذه الفترة</div>') + '</div>' +
-      '<div class="panel"><h3>المغادرون حسب القسم</h3><div class="panel-sub">أين يتركّز الدوران</div>' + (tb[2].rows.length ? barListHTML(tb[2].rows.map(function(r){ return [r[0], r[1]]; }), { color: 'var(--s1)', showShare: true }) : '<div class="empty-state">لا مغادرين في هذه الفترة</div>') + '</div>' +
-    '</div>' +
-    tableHTML(tb[0], { count: false }) + tableHTML(tb[3]) + tableHTML(tb[4]) +
-    '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>';
-}
-function drawTurnoverCharts(model){
-  var M = model.M;
-  var labels = M.map(function(s){ return ymShort(s.ym); }), full = M.map(function(s){ return SR.ymLabel(s.ym); });
-  lineChart('chTurn', labels, [{ label: 'نسبة الدوران %', data: M.map(function(s){ return s.rate; }), color: '--s2', fill: true }],
-    { fullLabels: full, yTick: function(v){ return v + '%'; } });
-  barChart('chTurnMove', labels, [
-    { label: 'تعيينات', data: M.map(function(s){ return s.hires.length; }), color: '--s1' },
-    { label: 'مغادرون', data: M.map(function(s){ return s.exits.length; }), color: '--s2' }], { fullLabels: full });
-}
-
 /* ---------------- custom-period HR report (reports page) ---------------- */
 function periodReportModel(st){
   var D = DATA || {}, f = st.from, t = st.to;
@@ -3584,21 +3638,6 @@ function periodReportModel(st){
     ]
   };
 }
-function renderPeriodReport(){
-  var st = periodState('prSt');
-  var model = periodReportModel(st);
-  $('#repBody').innerHTML = periodControlsHTML('prc', st) +
-    '<div class="note-box" style="border-style:solid">' + esc(model.sub) + ' — اختر أي تاريخين ثم «عرض»، أو صدّر التقرير مباشرة إلى Excel أو PDF.</div>' +
-    kpisHTML(model.kpis) +
-    '<div class="grid-2e">' +
-      '<div class="panel"><h3>التعيينات مقابل المغادرين</h3><div class="panel-sub">كل شهر من الفترة</div>' + chartBox('chTurnMove') + '</div>' +
-      '<div class="panel"><h3>نسبة الدوران شهريًا</h3><div class="panel-sub">%</div>' + chartBox('chTurn') + '</div>' +
-    '</div>' +
-    model.tables.map(function(t, i){ return tableHTML(t, { count: i !== 0 }); }).join('');
-  wirePeriodControls('prc', st, function(){ RENDERERS.monthly(); }, function(kind){ exportModel(periodReportModel(st), kind); });
-  drawTurnoverCharts(model);
-}
-
 /* ---------------- GOSI match ---------------- */
 var GOSI_SAVED = null;   // last saved comparison (fin/gosi), admin only
 var GOSI_NEW = null;     // just computed, not saved yet
@@ -3805,73 +3844,137 @@ async function saveGosi(){
     if(b){ b.disabled = false; b.textContent = 'حفظ النتيجة'; }
   }
 }
-function renderGosi(){
-  var res = GOSI_NEW || GOSI_SAVED;
-  var files = GOSI_FILES.length ? '<div class="legend-row">' + GOSI_FILES.map(function(f){
-    return '<span class="badge ' + (f.kind === 'gosi' ? 'accent' : 'ok') + '">' + esc(f.kind === 'gosi' ? 'تأمينات — ' + f.label + ' (' + f.rows.length + ')' : 'مسير — ' + f.rows.length + ' موظف') + '</span> <span>' + esc(f.file) + '</span>';
-  }).join('') + '</div>' : '';
-  var up = '<div class="panel"><h3>رفع الملفات</h3><div class="panel-sub">ارفع الفواتير التفصيلية من التأمينات (ملف لكل منشأة: الشركة، المجمع، المعمل) ومعها مسير الرواتب إن أردت. بدون مسير تتم المقارنة مع رواتب العقود المحفوظة في الموقع.</div>' +
-    '<div id="gsMsg"></div>' +
-    '<label class="file-drop" id="gsDrop"><input type="file" id="gsFile" accept=".xlsx,.xls" multiple>' + icon('upload').replace('<svg ', '<svg width="26" height="26" ') +
-    '<div style="margin-top:6px">اختر الملفات أو اسحبها هنا — يمكنك اختيار أكثر من ملف مرة واحدة</div>' +
-    '<div class="xl-note">تُقرأ الملفات داخل المتصفح ولا تُرفع. لا يُحفظ شيء إلا إذا ضغطت «حفظ النتيجة»، ويُحفظ في الطبقة المالية التي يراها الأدمن فقط.</div></label>' + files +
-    (GOSI_FILES.length ? '<div class="btn-row" style="margin-top:10px">' + (GOSI_NEW ? '<button class="btn" id="gsSave">حفظ النتيجة</button>' : '') + '<button class="btn ghost" id="gsClear">مسح الملفات</button></div>' : '') +
-    '</div>';
-  if(!res){
-    $('#repBody').innerHTML = up + '<div class="empty-state">لا توجد مطابقة محفوظة بعد. ارفع فواتير التأمينات التفصيلية لتبدأ.</div>';
-    wireGosiUpload(); return;
-  }
-  var gf = state.gsF || (state.gsF = { ent: '', st: '' });
-  var model = gosiModel(res, gf);
-  var tb = model.tables;
-  var entChips = [{ id: '', label: 'كل الجهات' }].concat(ENT_ORDER.filter(function(e){ return res.rows.some(function(r){ return r.ent === e; }); }).map(function(e){ return { id: e, label: e }; }));
-  $('#repBody').innerHTML = up +
-    '<div class="note-box" style="border-style:solid">' + (GOSI_NEW ? '<b>نتيجة جديدة غير محفوظة.</b> ' : 'آخر مطابقة محفوظة — ') + esc(model.sub) +
-      '<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="gsXl">تصدير Excel</button><button class="btn ghost sm" id="gsPdf">PDF / طباعة</button></div></div>' +
-    kpisHTML(model.kpis) +
-    '<div class="pr-alert">' + tableHTML(tb[1]) + '</div>' + tableHTML(tb[0], { count: false }) +
-    '<div class="panel" style="padding-bottom:4px">' + chipsHTML('gsEnt', entChips, gf.ent, 'الجهة') +
-      chipsHTML('gsSt', [{ id: '', label: 'الكل' }, { id: 'bad', label: 'غير المطابقين' }, { id: 'ok', label: 'المطابقون' }], gf.st, 'الحالة') + '</div>' +
-    tableHTML(tb[2]) + tableHTML(tb[3]) + tableHTML(tb[4]) +
-    '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>';
-  wireGosiUpload();
-  wireChips('gsEnt', function(v){ gf.ent = v; RENDERERS.monthly(); });
-  wireChips('gsSt', function(v){ gf.st = v; RENDERERS.monthly(); });
-  $('#gsXl').addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'xlsx'); });
-  $('#gsPdf').addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'pdf'); });
+/* ---------------- one reports page: period bar · turnover · GOSI ---------------- */
+function gosiAllowed(){ return S.role === 'admin' && !!DATA && (DATA.employees || []).some(function(e){ return e.national_id; }); }
+function monthBounds(ym){
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1;
+  var a = isoOf(new Date(y, m, 1)), b = isoOf(new Date(y, m + 1, 0));
+  if(b > todayISO()) b = todayISO();
+  return { from: a, to: b };
 }
-function wireGosiUpload(){
-  var f = $('#gsFile'), drop = $('#gsDrop');
-  f.addEventListener('change', function(){ var l = Array.prototype.slice.call(f.files || []); f.value = ''; if(l.length) handleGosiFiles(l); });
-  ['dragenter', 'dragover'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
-  ['dragleave', 'drop'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
-  drop.addEventListener('drop', function(e){ var l = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); if(l.length) handleGosiFiles(l); });
-  var sv = $('#gsSave'); if(sv) sv.addEventListener('click', saveGosi);
-  var cl = $('#gsClear'); if(cl) cl.addEventListener('click', function(){ GOSI_FILES = []; GOSI_NEW = null; RENDERERS.monthly(); });
+/* the report period follows the selected month until dates are picked by hand */
+function reportRange(){
+  var st = state.prSt || (state.prSt = {});
+  if(st.ym !== state.ym){ var b = monthBounds(state.ym); st.from = b.from; st.to = b.to; st.ym = state.ym; st.custom = false; }
+  return st;
+}
+function periodBarHTML(st){
+  var pre = periodPresets(), hit = null;
+  pre.forEach(function(p){ if(p.from === st.from && p.to === st.to) hit = p.id; });
+  return '<div class="pr-bar" id="prBar">' +
+    '<span class="pr-lbl">فترة التقرير</span>' +
+    '<input type="date" id="prFrom" value="' + esc(st.from) + '" aria-label="من تاريخ">' +
+    '<span class="pr-sep">إلى</span>' +
+    '<input type="date" id="prTo" value="' + esc(st.to) + '" aria-label="إلى تاريخ">' +
+    '<select id="prPre" aria-label="فترة سريعة"><option value="">' + (st.custom && !hit ? 'فترة مخصصة' : 'الشهر المحدد') + '</option>' +
+      pre.map(function(p){ return '<option value="' + p.id + '"' + (p.id === hit ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') + '</select>' +
+    '<span class="pr-gap"></span>' +
+    '<button class="btn ghost sm" id="prXl">تصدير Excel</button>' +
+    '<button class="btn ghost sm" id="prPdf">PDF / طباعة</button>' +
+  '</div>';
+}
+function wirePeriodBar(st){
+  var set = function(f, t){
+    if(!parseISO(f) || !parseISO(t)) return;
+    if(f > t){ var x = f; f = t; t = x; }
+    st.from = f; st.to = t; st.custom = true;
+    RENDERERS.monthly();
+  };
+  $('#prFrom').addEventListener('change', function(){ set($('#prFrom').value, $('#prTo').value); });
+  $('#prTo').addEventListener('change', function(){ set($('#prFrom').value, $('#prTo').value); });
+  $('#prPre').addEventListener('change', function(){
+    var v = $('#prPre').value;
+    if(!v){ st.ym = null; RENDERERS.monthly(); return; }
+    periodPresets().forEach(function(p){ if(p.id === v) set(p.from, p.to); });
+  });
+  $('#prXl').addEventListener('click', function(){ exportModel(periodReportModel(st), 'xlsx'); });
+  $('#prPdf').addEventListener('click', function(){ exportModel(periodReportModel(st), 'pdf'); });
 }
 
-/* ---------------- reports page: monthly · custom period · turnover · GOSI ---------------- */
-function gosiAllowed(){ return S.role === 'admin' && !!DATA && (DATA.employees || []).some(function(e){ return e.national_id; }); }
-function renderTurnoverTab(){
-  var st = periodState('toSt');
-  var model = turnoverModel(st);
-  $('#repBody').innerHTML = periodControlsHTML('toc', st, { filters: true }) + turnoverViewHTML(model);
-  wirePeriodControls('toc', st, function(){ RENDERERS.monthly(); }, function(kind){ exportModel(turnoverModel(st), kind); });
-  drawTurnoverCharts(model);
+/* turnover for the report period, with the 12 months up to its end for context */
+function turnoverSection(st){
+  var P = peopleTimeline(DATA), T = turnoverStats(P, st.from, st.to);
+  var e = parseISO(st.to), from12 = isoOf(new Date(e.getFullYear(), e.getMonth() - 11, 1));
+  var M = monthlySlices(P, from12, st.to);
+  var reasons = countBy(T.exits, function(p){ return p.reasonG || 'غير مذكور'; });
+  var short = T.days < 330 || T.days > 400;
+  var leavers = T.exits.slice().sort(function(a, b){ return a.exit < b.exit ? -1 : 1; }).map(function(p){
+    return [p.name, p.job, p.sa ? 'سعودي' : (p.nat || '—'), p.start ? isoTxt(p.start) : '—', isoTxt(p.exit), p.start ? monthsBetween(p.start, p.exit) : null, p.reasonG || 'غير مذكور'];
+  });
+  var html = '<div class="sec-title">الدوران الوظيفي <span class="sec-sub">' + esc(isoTxt(st.from) + ' — ' + isoTxt(st.to)) + '</span></div>' +
+    '<div class="kpi-row k4">' +
+      kpi('نسبة الدوران الوظيفي', fmtNum(T.rate, 1) + '<small>%</small>', esc(fmtNum(T.exits.length) + ' مغادر ÷ متوسط ' + fmtNum(T.avg, 1) + ' موظف' + (short ? ' · سنويًا ≈ ' + fmtNum(T.annual, 1) + '%' : '')), T.rate >= 10 ? 'c-danger' : 'c-accent') +
+      kpi('اختياري / غير اختياري', fmtNum(T.volRate, 1) + '<small>%</small> / ' + fmtNum(T.involRate, 1) + '<small>%</small>', esc(T.vol + ' استقالة · ' + T.invol + ' انتهاء عقد أو إنهاء أو غيره'), '') +
+      kpi('نسبة الاستبقاء', fmtNum(T.retention, 1) + '<small>%</small>', esc('من ' + T.start + ' موظفًا أول الفترة'), 'c-ok') +
+      kpi('غادروا خلال أول 90 يومًا', fmtNum(T.early), esc('متوسط خدمة المغادرين: ' + (T.tenure === null ? '—' : fmtNum(T.tenure, 1) + ' شهر')), T.early ? 'c-warn' : '') +
+    '</div>' +
+    '<div class="grid-2e">' +
+      '<div class="panel"><h3>نسبة الدوران شهريًا</h3><div class="panel-sub">آخر 12 شهرًا حتى نهاية الفترة، %</div>' + chartBox('chTurn') + '</div>' +
+      '<div class="panel"><h3>أسباب المغادرة</h3><div class="panel-sub">' + esc(fmtNum(T.exits.length) + ' مغادر في الفترة') + '</div>' +
+        (reasons.length ? barListHTML(reasons, { color: 'var(--s2)', showShare: true }) : '<div class="empty-state">لا مغادرين في هذه الفترة</div>') +
+        (leavers.length ? '<details class="pr-more"><summary>أسماء المغادرين (' + leavers.length + ')</summary>' +
+          tableHTML({ title: '', head: ['الاسم', 'المسمى', 'الجنسية', 'المباشرة', 'آخر يوم', 'الخدمة (شهر)', 'السبب'], rows: leavers, num: [5], dec: { 5: 1 } }, { bare: true }) + '</details>' : '') +
+      '</div>' +
+    '</div>';
+  return { html: html, M: M };
 }
-RENDERERS.monthly = function(){
-  var gs = gosiAllowed();
-  if(state.repSub === 'gosi' && !gs) state.repSub = 'month';
-  var sub = state.repSub || 'month';
-  var items = [{ id: 'month', label: 'شهريًا' }, { id: 'period', label: 'فترة مخصصة وتصدير' }, { id: 'turn', label: 'الدوران الوظيفي' }];
-  if(gs) items.push({ id: 'gosi', label: 'الانحراف مع التأمينات' });
-  $('#view').innerHTML = chipsHTML('repTabs', items, sub).replace('subtabs chips', 'subtabs') + '<div id="repBody"></div>';
-  wireChips('repTabs', function(v){ state.repSub = v; RENDERERS.monthly(); });
-  if(sub === 'period') return renderPeriodReport();
-  if(sub === 'turn') return renderTurnoverTab();
-  if(sub === 'gosi') return renderGosi();
-  renderMonthlyMain();
-};
+function drawTurnover(M){
+  lineChart('chTurn', M.map(function(s){ return ymShort(s.ym); }), [{ label: 'نسبة الدوران %', data: M.map(function(s){ return s.rate; }), color: '--s2', fill: true }],
+    { fullLabels: M.map(function(s){ return SR.ymLabel(s.ym); }), yTick: function(v){ return v + '%'; } });
+}
+
+/* GOSI deviation: four figures, the per-entity summary and the mismatch list side by side */
+function gosiSectionHTML(){
+  var res = GOSI_NEW || GOSI_SAVED;
+  var upBtn = '<label class="btn ghost sm" style="cursor:pointer">' + (res ? 'رفع فواتير جديدة' : 'رفع فواتير التأمينات') +
+    '<input type="file" id="gsFile" accept=".xlsx,.xls" multiple hidden></label>';
+  var head = function(extra){
+    return '<div class="sec-row"><div class="sec-title">الانحراف مع التأمينات' + (res ? ' <span class="sec-sub">' + esc('فاتورة ' + (res.period || '—')) + '</span>' : '') + '</div>' +
+      '<div class="btn-row">' + (extra || '') + upBtn + '</div></div>';
+  };
+  if(!res){
+    return '<div id="gsSec">' + head() + '<div class="panel gs-drop" id="gsDrop"><div class="panel-sub" style="margin:0">ارفع الفواتير التفصيلية من التأمينات (ملف لكل منشأة) ومعها مسير الرواتب إن أردت، فتظهر هنا نسبة الانحراف والأسماء غير المطابقة. تُقرأ الملفات داخل المتصفح ولا تُحفظ إلا بضغط «حفظ النتيجة».</div><div id="gsMsg"></div></div></div>';
+  }
+  var model = gosiModel(res, {}), sum = model.tables[0].rows, T = sum[sum.length - 1];
+  var wage = res.rows.filter(function(r){ return r.status !== 'ok'; });
+  var stBadge = function(s){ return '<span class="badge ' + (s === 'low' ? 'danger' : 'warn') + '" title="' + GOSI_ST[s] + '">' + (s === 'low' ? 'التأمينات أقل' : 'التأمينات أعلى') + '</span>'; };
+  var mism = wage.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [r.name, r.ent, stBadge(r.status), r.diff, r.pct]; })
+    .concat(res.payOnly.map(function(p){ return [p.name, '—', '<span class="badge danger">غير مسجل</span>', p.sub, null]; }))
+    .concat(res.gosiOnly.map(function(g){ return [g.name, g.ent, '<span class="badge warn">ليس في المسير</span>', -g.wage, null]; }));
+  var extra = (GOSI_NEW ? '<button class="btn sm" id="gsSave">حفظ النتيجة</button><button class="btn ghost sm" id="gsClear">إلغاء</button>' : '') +
+    '<button class="btn ghost sm" id="gsXl">Excel</button><button class="btn ghost sm" id="gsPdf">PDF</button>';
+  return '<div id="gsSec">' + head(extra) +
+    (GOSI_NEW ? '<div class="note-box" style="border-style:solid;margin-bottom:12px"><b>نتيجة جديدة غير محفوظة</b> — ' + esc(res.source) + '</div>' : '') +
+    '<div id="gsMsg"></div>' +
+    '<div class="kpi-row k4">' +
+      kpi('نسبة الانحراف', fmtNum(T[9], 2) + '<small>%</small>', esc('صافي الفرق ' + fmtNum(T[8]) + ' ر.س · المطلق ' + fmtNum(T[10], 2) + '%'), 'c-accent') +
+      kpi('أجرهم غير مطابق', fmtNum(wage.length), esc('من ' + fmtNum(T[2]) + ' · التأمينات أقل: ' + T[4] + ' · أعلى: ' + T[5]), wage.length ? 'c-danger' : 'c-ok') +
+      kpi('في المسير وغير مسجلين', fmtNum(res.payOnly.length), 'لا يوجد لهم اشتراك في الفواتير', res.payOnly.length ? 'c-warn' : '') +
+      kpi('مسجلون وغير موجودين بالمسير', fmtNum(res.gosiOnly.length), 'تحقق من الاستبعاد من التأمينات', res.gosiOnly.length ? 'c-warn' : '') +
+    '</div>' +
+    '<div class="grid-2e">' +
+      tableHTML({ title: 'حسب الجهة', head: ['الجهة', 'الموظفون', 'مطابق', 'غير مطابق', 'صافي الفرق', 'الانحراف'],
+        rows: sum.map(function(r){ var x = [r[0], r[2], r[3], r[4] + r[5], r[8], r[9]]; x.cls = r.cls; return x; }), num: [1, 2, 3, 4, 5], dec: { 5: 2 }, pct: [5] }, { count: false }) +
+      '<div class="pr-alert">' + tableHTML({ title: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', head: ['الاسم', 'الجهة', 'النوع', 'الفرق', 'الانحراف'],
+        rows: mism, num: [3, 4], dec: { 4: 1 }, pct: [4], html: [2] }, { scroll: true }) + '</div>' +
+    '</div>' +
+    '<details class="pr-more panel"><summary>التفاصيل الكاملة لكل موظف (' + res.rows.length + ')</summary>' + tableHTML(model.tables[2], { bare: true }) + '</details>' +
+    '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>' +
+  '</div>';
+}
+function wireGosi(){
+  var f = $('#gsFile'); if(!f) return;
+  f.addEventListener('change', function(){ var l = Array.prototype.slice.call(f.files || []); f.value = ''; if(l.length) handleGosiFiles(l); });
+  var sec = $('#gsSec');
+  ['dragenter', 'dragover'].forEach(function(n){ sec.addEventListener(n, function(e){ e.preventDefault(); sec.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function(n){ sec.addEventListener(n, function(e){ e.preventDefault(); sec.classList.remove('over'); }); });
+  sec.addEventListener('drop', function(e){ var l = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); if(l.length) handleGosiFiles(l); });
+  var sv = $('#gsSave'); if(sv) sv.addEventListener('click', saveGosi);
+  var cl = $('#gsClear'); if(cl) cl.addEventListener('click', function(){ GOSI_FILES = []; GOSI_NEW = null; RENDERERS.monthly(); });
+  var res = GOSI_NEW || GOSI_SAVED;
+  var xl = $('#gsXl'); if(xl) xl.addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'xlsx'); });
+  var pd = $('#gsPdf'); if(pd) pd.addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'pdf'); });
+}
 
 /* ---------------- Medical staff (licensed only / everyone) ---------------- */
 var MED_CATS = ['أطباء','تمريض','صحة عامة','أشعة','تعقيم'];
