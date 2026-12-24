@@ -351,6 +351,11 @@ details.panel.pr-more{margin:0 0 10px}
 .pr-alert>.panel{border:1.5px solid var(--danger);box-shadow:none}
 .pr-alert>.panel h3{color:var(--danger)}
 tr.total td{font-weight:700;background:var(--surface-alt)}
+.ent-list{margin:0;padding-inline-start:22px;font-size:13px}
+.ent-list li{padding:6px 0;border-bottom:1px solid var(--grid)}
+.ent-list li:last-child{border-bottom:0}
+.ent-n{display:block;font-weight:600;color:var(--ink)}
+.ent-s{display:block;font-size:11.5px;color:var(--ink-faint)}
 .empty-state{padding:30px;text-align:center;color:var(--ink-faint);font-size:13px}
 .attach-links{display:flex;gap:6px;flex-wrap:wrap}
 .attach-link{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;text-decoration:none;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
@@ -534,6 +539,16 @@ function num(v){
   var f = parseFloat(t);
   return isNaN(f) ? 0 : f;
 }
+/* an amount typed as text, e.g. "14083,73" (comma decimals) or "14,083.73" */
+function moneyNum(v){
+  if(typeof v === 'number') return v;
+  var t = String(v === null || v === undefined ? '' : v).replace(/[\s\u00a0]/g, '').replace(/[^\d.,\-]/g, '');
+  if(!t) return 0;
+  if(/^-?\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.');
+  else t = t.replace(/,/g, '');
+  var f = parseFloat(t);
+  return isNaN(f) ? 0 : f;
+}
 function idstr(v){
   v = s(v);
   if(v===null) return null;
@@ -712,6 +727,24 @@ function extractAll(wb){
     employees.push(row);
   }
   out.employees = employees;
+
+  /* ---- Sheet1, bottom block: "Monthly Invoices" — total invoice amount per staffing company ---- */
+  var inv = [];
+  for(var ir=1; ir<=rows.length && !inv.length; ir++){
+    var irow = rows[ir-1] || [];
+    for(var ic=0; ic<irow.length; ic++){
+      var hv = irow[ic];
+      if(typeof hv !== 'string' || !/^\s*(monthly invoices?|الفواتير الشهرية|فواتير شهرية|فواتير الشهرية)\s*$/i.test(hv)) continue;
+      for(var jr=ir+1; jr<=rows.length; jr++){
+        var co = cell(rows, jr, ic), amt = cell(rows, jr, ic+1);
+        if(co===null && amt===null) break;
+        if(co===null) continue;
+        inv.push({ company: s(co), amount: moneyNum(amt) });
+      }
+      break;
+    }
+  }
+  out.monthly_invoices = inv;
 
   /* ---- Other Contracts ---- */
   rows = sheetRows(wb, 'Other Contracts');
@@ -1357,7 +1390,8 @@ var HR_STRIP = {
   end_contracts:      ['national_id','total','amount'],
   salary_increases:   ['national_id','basic','housing','transport','total','increase_pct','increase_amount','new_total'],
   trainees:           ['national_id','mobile','dob','email'],
-  doctors_master:     ['national_id','mobile','email','fixed_salary','percent_display']
+  doctors_master:     ['national_id','mobile','email','fixed_salary','percent_display'],
+  monthly_invoices:   ['amount']
 };
 function sanitizeForHr(d){
   var out = {};
@@ -1957,12 +1991,13 @@ var state = { tab:'medlic', ym:null, dirQuery:'', dirBranch:'', dirDept:'', dirT
   medCat:'all', medQuery:'', finYm:null };
 var RENDERERS = {};
 var DS_KEYS = ['employees','other_contracts','doctors_percentage','doctors_docs','medical_docs','end_contracts',
-  'salary_increases','training_courses','trainees','contract_end_notes','doctors_master'];
+  'salary_increases','training_courses','trainees','contract_end_notes','doctors_master','monthly_invoices'];
 var DS_LABELS = {
   employees:'الموظفون (عقد أساسي)', other_contracts:'العقود الأخرى', doctors_percentage:'نسب الأطباء',
   doctors_docs:'وثائق الأطباء', medical_docs:'وثائق الكوادر الطبية', end_contracts:'العقود المنتهية',
   salary_increases:'الزيادات الشهرية', training_courses:'الدورات التدريبية', trainees:'المتدربون (تمهير)',
-  contract_end_notes:'ملاحظات نهاية العقود', doctors_master:'قائمة الأطباء'
+  contract_end_notes:'ملاحظات نهاية العقود', doctors_master:'قائمة الأطباء',
+  monthly_invoices:'الفواتير الشهرية (شركات التوظيف)'
 };
 
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -2238,7 +2273,17 @@ RENDERERS.payroll = function(){
   var sumFood = sumBy(EMP, function(e){return e.food;});
   var sumAdditional = sumBy(EMP, function(e){return e.additional;});
   var sumGosi = sumBy(EMP, function(e){return e.gosi;});
-  var grandTotal = TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY;
+  /* staffing-company invoices: the sheet gives each company's total invoice; it replaces those workers' salaries in the totals */
+  var MI = ((DATA && DATA.monthly_invoices) || []).filter(function(x){ return x && x.company; });
+  var coKey = function(t){ return String(t || '').trim().toLowerCase(); };
+  var invRows = MI.map(function(x){
+    var staff = OC_INVOICE.filter(function(o){ return coKey(o.contract_type) === coKey(x.company); });
+    var sal = sumBy(staff, function(o){ return o.salary; });
+    return { company: x.company, amount: x.amount || 0, n: staff.length, salary: sal };
+  });
+  var invTotal = sumBy(invRows, function(x){ return x.amount; });
+  var invSalCovered = sumBy(invRows, function(x){ return x.salary; });
+  var grandTotal = TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY + (MI.length ? invTotal - invSalCovered : 0);
 
   var components = [
     ['الراتب الأساسي', sumBasic], ['بدل السكن', sumHousing], ['بدل النقل', sumTransport],
@@ -2253,7 +2298,8 @@ RENDERERS.payroll = function(){
     '<div class="kpi-row">'+
       '<div class="kpi c-accent"><div class="kpi-label">إجمالي الرواتب الثابتة (عقود أساسية)</div><div class="kpi-value">'+fmtNum(TOTAL_PAYROLL_FIXED)+'<small>ر.س</small></div><div class="kpi-note">'+fmtNum(EMP.length)+' موظفًا</div></div>'+
       '<div class="kpi"><div class="kpi-label">إجمالي رواتب العقود الأخرى</div><div class="kpi-value">'+fmtNum(TOTAL_OTHER_SALARY)+'<small>ر.س</small></div><div class="kpi-note">ABDAL / SMASCO / Ajeer / دوام جزئي (فواتير شهرية)</div></div>'+
-      '<div class="kpi c-ok"><div class="kpi-label">الإجمالي الكلي المدفوع نقدًا</div><div class="kpi-value">'+fmtNum(grandTotal)+'<small>ر.س</small></div><div class="kpi-note">مجموع الرواتب الثابتة + العقود الأخرى</div></div>'+
+      (MI.length ? '<div class="kpi c-warn"><div class="kpi-label">الفواتير الشهرية (إجمالي المبلغ)</div><div class="kpi-value">'+fmtNum(invTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+invRows.map(function(x){ return esc(x.company); }).join(' + ')+' · رواتبهم '+fmtNum(invSalCovered, 2)+'</div></div>' : '')+
+      '<div class="kpi c-ok"><div class="kpi-label">الإجمالي الكلي الشهري</div><div class="kpi-value">'+fmtNum(grandTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+(MI.length ? 'الرواتب الثابتة + العقود الأخرى، والفواتير بإجمالي مبلغها' : 'مجموع الرواتب الثابتة + العقود الأخرى')+'</div></div>'+
       '<div class="kpi"><div class="kpi-label">التأمينات الاجتماعية GOSI</div><div class="kpi-value">'+fmtNum(sumGosi)+'<small>ر.س</small></div><div class="kpi-note">ضمن الرواتب الأساسية أعلاه</div></div>'+
     '</div>'+
 
@@ -2272,6 +2318,15 @@ RENDERERS.payroll = function(){
       barListHTML(byOcType, {color:'var(--s3)', showShare:true})+
     '</div>'+
 
+    '<div class="panel" style="margin-bottom:16px"><h3>الفواتير الشهرية لشركات التوظيف</h3><div class="panel-sub">إجمالي مبلغ كل فاتورة كما في جدول «Monthly Invoices» بشيت بيانات الموظفين، مقابل رواتب موظفي الشركة</div>'+
+      (MI.length ? '<div class="table-wrap"><table><thead><tr><th>الشركة</th><th class="num">الموظفون</th><th class="num">الرواتب</th><th class="num">إجمالي مبلغ الفاتورة</th><th class="num">الفرق</th></tr></thead><tbody>'+
+          invRows.map(function(x){
+            return '<tr><td class="name-cell">'+esc(x.company)+'</td><td class="num">'+fmtNum(x.n)+'</td><td class="num">'+fmtNum(x.salary, 2)+'</td>'+
+              '<td class="num"><b>'+fmtNum(x.amount, 2)+'</b></td><td class="num">'+fmtNum(x.amount - x.salary, 2)+'</td></tr>';
+          }).join('')+
+          '<tr class="total"><td>الإجمالي</td><td class="num">'+fmtNum(sumBy(invRows, function(x){ return x.n; }))+'</td><td class="num">'+fmtNum(invSalCovered, 2)+'</td><td class="num">'+fmtNum(invTotal, 2)+'</td><td class="num">'+fmtNum(invTotal - invSalCovered, 2)+'</td></tr>'+
+          '</tbody></table></div>' : '<div class="note-box" style="margin:0">لم يُعثر على جدول «Monthly Invoices» في شيت Sheet1 — تُعرض الرواتب فقط.</div>')+
+    '</div>'+
     '<div class="grid-2">'+
       '<div class="panel"><h3>الرواتب التي تُصرف نقدًا</h3><div class="panel-sub">'+fmtNum(OC_CASH.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_CASH_SALARY)+' ر.س</div>'+
         '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
@@ -2281,7 +2336,8 @@ RENDERERS.payroll = function(){
             '<td class="num">'+fmtNum(o.salary)+'</td></tr>';
         }).join('')+'</tbody></table></div>'+
       '</div>'+
-      '<div class="panel"><h3>الرواتب بفواتير شهرية</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_INVOICE_SALARY)+' ر.س</div>'+
+      '<div class="panel"><h3>الفواتير الشهرية</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا — رواتب '+fmtNum(TOTAL_INVOICE_SALARY, 2)+' ر.س'+(MI.length ? ' · إجمالي الفواتير '+fmtNum(invTotal, 2)+' ر.س' : '')+'</div>'+
+
         '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
         OC_INVOICE.slice().sort(function(a,b){return b.salary-a.salary;}).map(function(o){
           return '<tr><td class="name-cell">'+esc(o.name)+'</td><td>'+esc(o.job_title||'—')+'</td>'+
@@ -2351,6 +2407,7 @@ RENDERERS.contracts = function(){
     '<div class="subtab'+(state.conSub==='ending'?' active':'')+'" data-sub="ending">عقود قريبة الانتهاء</div>'+
     '<div class="subtab'+(state.conSub==='ended'?' active':'')+'" data-sub="ended">عقود منتهية</div>'+
     '<div class="subtab'+(state.conSub==='trainees'?' active':'')+'" data-sub="trainees">المتدربون (تمهير)</div>'+
+    '<div class="subtab'+(state.conSub==='entity'?' active':'')+'" data-sub="entity">حسب جهة التسجيل</div>'+
   '</div>';
 
   var body;
@@ -2374,6 +2431,8 @@ RENDERERS.contracts = function(){
           '<td>'+fmtDate(x.end_date)+'</td><td style="white-space:normal;max-width:320px">'+esc(x.reason||'—')+'</td>'+
           '<td class="num">'+fmtNum(x.amount)+'</td></tr>';
       }).join('')+'</tbody></table></div></div>';
+  } else if(state.conSub==='entity'){
+    body = entityListsHTML();
   } else if(state.conSub==='trainees'){
     body = '<div class="kpi-row">'+
       '<div class="kpi"><div class="kpi-label">عدد المتدربين</div><div class="kpi-value">'+fmtNum(TRAINEES.length)+'</div><div class="kpi-note">قسم مستقل — غير محسوب ضمن أي عدد للموظفين</div></div>'+
@@ -2393,7 +2452,50 @@ RENDERERS.contracts = function(){
   $all('#conSubtabs .subtab').forEach(function(el){
     el.addEventListener('click', function(){ state.conSub = el.getAttribute('data-sub'); RENDERERS.contracts(); });
   });
+  var eq = $('#entQ');
+  if(eq) eq.addEventListener('input', function(){
+    state.entQ = eq.value; var pos = eq.selectionStart; RENDERERS.contracts();
+    var n = $('#entQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+  });
 };
+
+/* staff sorted by the establishment GOSI registers them on (from the last saved GOSI match) */
+function entityListsHTML(){
+  var res = GOSI_SAVED || GOSI_NEW;
+  if(!res) return '<div class="panel"><h3>الموظفون حسب جهة التسجيل</h3><div class="empty-state">يُفرز الموظفون على الشركة والمجمع والمعمل حسب تسجيلهم في التأمينات. ارفع فواتير التأمينات التفصيلية مرة واحدة من <b>التقارير الشهرية ← قسم الانحراف مع التأمينات</b> ثم احفظ النتيجة.</div></div>';
+  var reg = {};
+  res.rows.forEach(function(r){ reg[digitsOf(r.id)] = { ent: r.ent, gname: r.gname }; });
+  res.gosiOnly.forEach(function(g){ reg[digitsOf(g.id)] = { ent: g.ent, gname: g.name }; });
+  var people = EMP.map(function(e){ return { name: e.name, job: e.job_title, branch: e.branch, id: digitsOf(e.national_id), nat: e.nationality, kind: 'عقد أساسي' }; })
+    .concat(OC_REAL.map(function(o){ return { name: o.name, job: o.job_title, branch: o.branch, id: digitsOf(o.national_id), nat: o.nationality, kind: contractTypeLabel(o, 'oc') }; }));
+  var G = {}, none = [], seen = {};
+  ENT_ORDER.forEach(function(e){ G[e] = []; });
+  people.forEach(function(p){
+    var m = p.id && reg[p.id];
+    if(m){ seen[p.id] = 1; (G[m.ent] || (G[m.ent] = [])).push(p); } else none.push(p);
+  });
+  Object.keys(reg).forEach(function(id){ if(!seen[id]) (G[reg[id].ent] || (G[reg[id].ent] = [])).push({ name: reg[id].gname, job: '', branch: '', id: id, kind: '', extra: true }); });
+  var byName = function(a, b){ return String(a.name).localeCompare(String(b.name), 'ar'); };
+  var q = (state.entQ || '').trim().toLowerCase();
+  var hit = function(p){ return !q || String(p.name).toLowerCase().indexOf(q) > -1 || String(p.job || '').toLowerCase().indexOf(q) > -1 || (p.id || '').indexOf(q) > -1; };
+  var list = function(arr){
+    var a = arr.filter(hit).sort(byName);
+    if(!a.length) return '<div class="empty-state">' + (q ? 'لا نتائج' : 'لا يوجد') + '</div>';
+    return '<ol class="ent-list">' + a.map(function(p){
+      return '<li><span class="ent-n">' + esc(p.name) + '</span><span class="ent-s">' + (p.extra ? '<span class="badge warn">مسجل وغير موجود في بيانات العقود</span>' : esc([p.job, p.branch].filter(Boolean).join(' · ')) + (p.kind && p.kind !== 'عقد أساسي' ? ' · ' + esc(p.kind) : '')) + '</span></li>';
+    }).join('') + '</ol>';
+  };
+  var est = function(e){ var x = res.ests.filter(function(s){ return s.label === e; })[0]; return x ? x.name + (x.no ? ' — ' + x.no : '') : ''; };
+  var ents = ENT_ORDER.filter(function(e){ return G[e]; });
+  return '<div class="note-box">حسب آخر مطابقة محفوظة مع التأمينات (فاتورة ' + esc(res.period || '—') + '). المطابقة برقم الهوية/الإقامة مع الموظفين الحاليين في العقود.</div>' +
+    '<div class="field" style="max-width:360px"><input type="search" id="entQ" placeholder="ابحث بالاسم أو المسمى أو الهوية" value="' + esc(state.entQ || '') + '" aria-label="بحث"></div>' +
+    '<div class="grid-3">' + ents.map(function(e){
+      return '<div class="panel"><h3>' + esc(e) + ' <span class="chip-n">' + fmtNum(G[e].filter(hit).length) + '</span></h3><div class="panel-sub">' + esc(est(e)) + '</div>' +
+        '<div class="panel-scroll">' + list(G[e]) + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="panel"><h3>غير مسجلين في التأمينات <span class="chip-n">' + fmtNum(none.filter(hit).length) + '</span></h3><div class="panel-sub">موظفون في العقود لم يُعثر لهم على اشتراك في الفواتير المحفوظة (مثل الأجير ومن لا يُسجَّل على المنشأة)</div>' +
+      '<div class="panel-scroll">' + list(none) + '</div></div>';
+}
 
 /* ============================================================
    TAB: Growth — salary increases & training
