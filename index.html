@@ -331,6 +331,15 @@ tr.future td{color:var(--ink-faint)}
 .legend-row span{display:inline-flex;align-items:center;gap:5px}
 .legend-row i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .note-box{background:var(--surface-alt);border:1px dashed var(--border);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--ink-soft);margin-bottom:16px;line-height:1.8}
+.pr-panel{padding-bottom:6px}
+.pr-controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.pr-controls .field{margin:0;min-width:150px;flex:1 1 150px}
+.pr-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pr-actions .btn{display:inline-flex;align-items:center;gap:6px}
+.pr-presets{margin:12px 0 4px}
+.pr-alert>.panel{border:1.5px solid var(--danger);box-shadow:none}
+.pr-alert>.panel h3{color:var(--danger)}
+tr.total td{font-weight:700;background:var(--surface-alt)}
 .empty-state{padding:30px;text-align:center;color:var(--ink-faint);font-size:13px}
 .attach-links{display:flex;gap:6px;flex-wrap:wrap}
 .attach-link{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;text-decoration:none;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
@@ -3089,9 +3098,9 @@ function summaryLine(m, prev){
   return s;
 }
 
-RENDERERS.monthly = function(){
+function renderMonthlyMain(){
   var R = REPORT;
-  if(!R || !R.months || !R.months.length){ $('#view').innerHTML = '<div class="empty-state">لا توجد بيانات شهرية بعد.</div>'; return; }
+  if(!R || !R.months || !R.months.length){ $('#repBody').innerHTML = '<div class="empty-state">لا توجد بيانات شهرية بعد.</div>'; return; }
   var M = R.months, cur = R.meta.cur, byYm = {};
   M.forEach(function(m){ byYm[m.ym] = m; });
   var hist = M.filter(function(m){ return !m.future; });
@@ -3181,7 +3190,7 @@ RENDERERS.monthly = function(){
     '<th class="num">التوطين</th><th class="num">دورات</th><th class="num">ساعات</th><th class="num">تراخيص تنتهي</th><th class="num">عقود تنتهي</th><th class="num">زيادات مستحقة</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<div class="legend-row"><span>التعيينات والمغادرات تشمل الموظفين بعقود أساسية. الأشهر القادمة تعرض ما ينتهي فقط.</span></div></div>';
 
-  $('#view').innerHTML = yearPills + strip +
+  $('#repBody').innerHTML = yearPills + strip +
     '<div class="note-box" style="border-style:solid">' + esc(summaryLine(m, prev)) + '</div>' + monthNote(R, state.ym) +
     kpis + detail + charts + ahead + table;
 
@@ -3219,6 +3228,649 @@ RENDERERS.monthly = function(){
   barChart('chAhead', fl, [
     { label: 'عقود تنتهي', data: fut.map(function(f){ return f.end_emp; }), color: '--s1' },
     { label: 'زيادات مستحقة', data: fut.map(function(f){ return f.incr_due; }), color: '--s2' }], { fullLabels: ff });
+};
+
+/* ============================================================
+   PERIOD REPORTS · TURNOVER · GOSI MATCH
+   One period model feeds the screen, the Excel file and the PDF.
+   ============================================================ */
+function pad2(n){ return String(n).padStart(2, '0'); }
+function isoOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function isoAdd(iso, n){ var d = parseISO(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+function isoDays(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000) + 1; }
+function isoTxt(iso){ var d = parseISO(iso); return d ? d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear() : '—'; }
+function isSaudiNat(n){ return /^saudi/i.test(n || '') || /سعود/.test(n || ''); }
+function pct1(a, b){ return b ? Math.round(a / b * 1000) / 10 : 0; }
+function monthsBetween(a, b){
+  var x = parseISO(a), y = parseISO(b); if(!x || !y) return null;
+  return Math.max(0, Math.round(((y - x) / 86400000) / 30.44 * 10) / 10);
+}
+
+/* quick ranges for the date pickers */
+function periodPresets(){
+  var t = parseISO(todayISO()), y = t.getFullYear(), m = t.getMonth();
+  var first = function(yy, mm){ return isoOf(new Date(yy, mm, 1)); };
+  var last = function(yy, mm){ return isoOf(new Date(yy, mm + 1, 0)); };
+  var q = Math.floor(m / 3);
+  return [
+    { id:'lm',  label:'الشهر الماضي',  from:first(y, m - 1), to:last(y, m - 1) },
+    { id:'tm',  label:'هذا الشهر',      from:first(y, m), to:todayISO() },
+    { id:'lq',  label:'الربع الماضي',   from:first(y, (q - 1) * 3), to:last(y, (q - 1) * 3 + 2) },
+    { id:'l3',  label:'آخر 3 أشهر',     from:first(y, m - 3), to:last(y, m - 1) },
+    { id:'l6',  label:'آخر 6 أشهر',     from:first(y, m - 6), to:last(y, m - 1) },
+    { id:'ytd', label:'من بداية السنة', from:first(y, 0), to:todayISO() },
+    { id:'ly',  label:'السنة الماضية',  from:first(y - 1, 0), to:last(y - 1, 11) },
+    { id:'l12', label:'آخر 12 شهرًا',   from:first(y, m - 12), to:last(y, m - 1) }
+  ];
+}
+function periodState(key){
+  if(!state[key]){ var p = periodPresets()[0]; state[key] = { from: p.from, to: p.to, dept: '', nat: '' }; }
+  return state[key];
+}
+function periodControlsHTML(id, st, opts){
+  opts = opts || {};
+  var depts = {};
+  peopleTimeline(DATA).forEach(function(p){ depts[p.dept] = 1; });
+  return '<div class="panel pr-panel"><div class="pr-controls" id="' + id + '">' +
+    '<div class="field"><label for="' + id + 'From">من تاريخ</label><input type="date" id="' + id + 'From" value="' + esc(st.from) + '"></div>' +
+    '<div class="field"><label for="' + id + 'To">إلى تاريخ</label><input type="date" id="' + id + 'To" value="' + esc(st.to) + '"></div>' +
+    (opts.filters ? '<div class="field"><label for="' + id + 'Dept">القسم</label><select id="' + id + 'Dept"><option value="">كل الأقسام</option>' +
+      Object.keys(depts).sort().map(function(d){ return '<option' + (d === st.dept ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="' + id + 'Nat">الجنسية</label><select id="' + id + 'Nat"><option value="">الكل</option>' +
+      '<option value="sa"' + (st.nat === 'sa' ? ' selected' : '') + '>سعوديون</option><option value="nsa"' + (st.nat === 'nsa' ? ' selected' : '') + '>غير سعوديين</option></select></div>' : '') +
+    '<div class="pr-actions"><button class="btn" id="' + id + 'Go">عرض</button>' +
+      '<button class="btn ghost" id="' + id + 'Xl">' + icon('upload').replace('<svg ', '<svg style="transform:rotate(180deg)" width="15" height="15" ') + ' Excel</button>' +
+      '<button class="btn ghost" id="' + id + 'Pdf">PDF / طباعة</button></div>' +
+  '</div><div class="subtabs chips pr-presets" id="' + id + 'Pre">' + periodPresets().map(function(p){
+    return '<div class="subtab' + (p.from === st.from && p.to === st.to ? ' active' : '') + '" data-from="' + p.from + '" data-to="' + p.to + '">' + esc(p.label) + '</div>';
+  }).join('') + '</div></div>';
+}
+function wirePeriodControls(id, st, rerender, exporter){
+  var read = function(){
+    var f = $('#' + id + 'From').value, t = $('#' + id + 'To').value;
+    if(!parseISO(f) || !parseISO(t)){ toast('اختر تاريخ البداية والنهاية.'); return false; }
+    if(f > t){ var x = f; f = t; t = x; }
+    st.from = f; st.to = t;
+    var d = $('#' + id + 'Dept'), n = $('#' + id + 'Nat');
+    if(d) st.dept = d.value; if(n) st.nat = n.value;
+    return true;
+  };
+  $('#' + id + 'Go').addEventListener('click', function(){ if(read()) rerender(); });
+  ['From', 'To', 'Dept', 'Nat'].forEach(function(k){
+    var el = $('#' + id + k); if(el) el.addEventListener('change', function(){ if(read()) rerender(); });
+  });
+  $all('#' + id + 'Pre .subtab').forEach(function(el){
+    el.addEventListener('click', function(){ st.from = el.getAttribute('data-from'); st.to = el.getAttribute('data-to'); rerender(); });
+  });
+  $('#' + id + 'Xl').addEventListener('click', function(){ if(read()) exporter('xlsx'); });
+  $('#' + id + 'Pdf').addEventListener('click', function(){ if(read()) exporter('pdf'); });
+}
+
+/* everyone who worked here: today's staff and those who left. exit = last working day */
+function peopleTimeline(D){
+  D = D || {};
+  var today = todayISO();
+  var deptOfT = (window.DenteraExtract && window.DenteraExtract.deptOf) || function(){ return 'أخرى'; };
+  var P = [];
+  (D.employees || []).forEach(function(e){
+    P.push({ name: e.name, emp: e.employee_id || '', job: e.job_title || '', dept: e.department || 'أخرى', nat: e.nationality || '',
+      sa: isSaudiNat(e.nationality), start: parseISO(e.start) ? e.start : null, exit: null, reason: '', reasonG: '' });
+  });
+  (D.end_contracts || []).forEach(function(x){
+    var ex = x.end_date || (x.reason ? x.end : null);
+    if(!parseISO(ex) || ex > today) return;
+    P.push({ name: x.name, emp: '', job: x.job_title || '', dept: deptOfT(x.job_title) || 'أخرى', nat: x.nationality || '',
+      sa: isSaudiNat(x.nationality), start: parseISO(x.start) ? x.start : null, exit: ex, reason: x.reason || '', reasonG: SR.reasonGroup(x.reason) });
+  });
+  return P;
+}
+/* the turnover figures for [from, to]; start headcount = on the books when the first day began */
+function turnoverStats(P, from, to){
+  var inAt = function(p){ return (!p.start || p.start < from) && (!p.exit || p.exit >= from); };
+  var startP = P.filter(inAt);
+  var endP = P.filter(function(p){ return (!p.start || p.start <= to) && (!p.exit || p.exit > to); });
+  var hires = P.filter(function(p){ return p.start && p.start >= from && p.start <= to; });
+  var exits = P.filter(function(p){ return p.exit && p.exit >= from && p.exit <= to; });
+  var avg = (startP.length + endP.length) / 2;
+  var vol = exits.filter(function(p){ return p.reasonG === 'استقالة'; }).length;
+  var cohortLeft = exits.filter(inAt).length;
+  var early = exits.filter(function(p){ return p.start && isoDays(p.start, p.exit) <= 90; }).length;
+  var ten = exits.filter(function(p){ return p.start; }).map(function(p){ return monthsBetween(p.start, p.exit); });
+  var days = isoDays(from, to);
+  var rate = avg ? exits.length / avg * 100 : 0;
+  return {
+    from: from, to: to, days: days, start: startP.length, end: endP.length, avg: avg, hires: hires, exits: exits,
+    rate: Math.round(rate * 10) / 10,
+    annual: Math.round(rate * 365 / days * 10) / 10,
+    vol: vol, volRate: avg ? Math.round(vol / avg * 1000) / 10 : 0,
+    invol: exits.length - vol, involRate: avg ? Math.round((exits.length - vol) / avg * 1000) / 10 : 0,
+    retention: startP.length ? Math.round((startP.length - cohortLeft) / startP.length * 1000) / 10 : 0,
+    early: early,
+    tenure: ten.length ? Math.round(ten.reduce(function(a, b){ return a + b; }, 0) / ten.length * 10) / 10 : null,
+    saudiEnd: endP.filter(function(p){ return p.sa; }).length,
+    saExits: exits.filter(function(p){ return p.sa; }).length
+  };
+}
+function filterPeople(P, st){
+  return P.filter(function(p){
+    if(st.dept && p.dept !== st.dept) return false;
+    if(st.nat === 'sa' && !p.sa) return false;
+    if(st.nat === 'nsa' && p.sa) return false;
+    return true;
+  });
+}
+/* one row per calendar month the period touches, clipped to the period */
+function monthlySlices(P, from, to){
+  var out = [], d = parseISO(from); d = new Date(d.getFullYear(), d.getMonth(), 1);
+  while(isoOf(d) <= to){
+    var a = isoOf(d), b = isoOf(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+    var s = turnoverStats(P, a < from ? from : a, b > to ? to : b);
+    s.ym = a.slice(0, 7); out.push(s);
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+  return out;
+}
+function countBy(arr, fn){
+  var o = {}; arr.forEach(function(x){ var k = fn(x) || 'غير محدد'; o[k] = (o[k] || 0) + 1; });
+  return Object.keys(o).map(function(k){ return [k, o[k]]; }).sort(function(a, b){ return b[1] - a[1]; });
+}
+
+/* ---------------- report model -> screen / Excel / PDF ---------------- */
+/* model = { title, sub, file, kpis:[[label, value, note]], tables:[{title, sub, head:[...], rows:[[...]], num:[colIdx...], widths:[...]}] } */
+function tableHTML(t, opts){
+  opts = opts || {};
+  var num = t.num || [];
+  var body = t.rows.length ? t.rows.map(function(r){
+    return '<tr' + (r.cls ? ' class="' + r.cls + '"' : '') + '>' + r.map(function(c, i){
+      var v = (c === null || c === undefined || c === '') ? '—' : c;
+      var isNum = num.indexOf(i) >= 0;
+      return '<td' + (isNum ? ' class="num"' : '') + '>' + (typeof v === 'number' ? fmtNum(v, (t.dec && t.dec[i]) || 0) + (t.pct && t.pct.indexOf(i) >= 0 ? '%' : '') : (t.html && t.html.indexOf(i) >= 0 ? v : esc(v))) + '</td>';
+    }).join('') + '</tr>';
+  }).join('') : '<tr><td colspan="' + t.head.length + '" style="text-align:center;color:var(--ink-faint)">' + esc(t.empty || 'لا توجد سجلات في هذه الفترة') + '</td></tr>';
+  return '<div class="panel"><h3>' + esc(t.title) + (opts.count === false ? '' : ' <span class="chip-n">' + fmtNum(t.rows.length) + '</span>') + '</h3>' +
+    (t.sub ? '<div class="panel-sub">' + esc(t.sub) + '</div>' : '') +
+    '<div class="table-wrap"><table><thead><tr>' + t.head.map(function(h, i){ return '<th' + (num.indexOf(i) >= 0 ? ' class="num"' : '') + '>' + esc(h) + '</th>'; }).join('') +
+    '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+}
+function plainCell(c){
+  if(c === null || c === undefined) return '';
+  if(typeof c === 'number') return c;
+  return String(c).replace(/<[^>]+>/g, '');
+}
+function exportModel(model, kind){
+  if(kind === 'pdf') return printModel(model);
+  return loadXLSX().then(function(){
+    var wb = XLSX.utils.book_new();
+    var sum = [[model.title], [model.sub], ['تاريخ الإصدار: ' + isoTxt(todayISO())], []];
+    (model.kpis || []).forEach(function(k){ sum.push([k[0], plainCell(k[1]), plainCell(k[2] || '')]); });
+    (model.notes || []).forEach(function(n){ sum.push([]); sum.push([n]); });
+    var ws = XLSX.utils.aoa_to_sheet(sum); ws['!cols'] = [{ wch: 34 }, { wch: 18 }, { wch: 60 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'الملخص');
+    var used = { 'الملخص': 1 };
+    (model.tables || []).forEach(function(t){
+      var rows = [t.head].concat(t.rows.map(function(r){ return r.map(function(c, i){
+        var v = plainCell(c);
+        if(typeof v === 'number' && t.pct && t.pct.indexOf(i) >= 0) return Math.round(v * 100) / 10000;
+        return v;
+      }); }));
+      var w = XLSX.utils.aoa_to_sheet(rows);
+      w['!cols'] = t.head.map(function(h, i){ return { wch: (t.widths && t.widths[i]) || Math.max(12, String(h).length + 4) }; });
+      if(t.pct) t.pct.forEach(function(ci){
+        for(var r = 1; r < rows.length; r++){ var a = XLSX.utils.encode_cell({ r: r, c: ci }); if(w[a] && w[a].t === 'n') w[a].z = (t.dec && t.dec[ci] === 2) ? '0.00%' : '0.0%'; }
+      });
+      if(rows.length > 1) w['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: t.head.length - 1 } }) };
+      var name = (t.sheet || t.title).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31), n = name, k = 2;
+      while(used[n]){ n = name.slice(0, 28) + ' ' + k++; }
+      used[n] = 1;
+      XLSX.utils.book_append_sheet(wb, w, n);
+    });
+    wb.Workbook = { Views: [{ RTL: true }] };
+    var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    var url = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    var a = document.createElement('a'); a.href = url; a.download = model.file + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+  }).catch(function(e){ toast((e && e.message) || 'تعذّر إنشاء ملف Excel.'); });
+}
+function printModel(model){
+  var cell = function(c, t, i){
+    if(c === null || c === undefined || c === '') return '—';
+    if(typeof c === 'number') return fmtNum(c, (t.dec && t.dec[i]) || 0) + (t.pct && t.pct.indexOf(i) >= 0 ? '%' : '');
+    return esc(plainCell(c));
+  };
+  var css = '@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#17183f;font-size:11px;margin:0}' +
+    'header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #141480;padding-bottom:8px;margin-bottom:12px}' +
+    'header img{height:38px}h1{font-size:17px;margin:0 0 3px}.sub{color:#4b4d63;font-size:11px}' +
+    '.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.k{border:1px solid #d6d0c6;border-radius:6px;padding:6px 8px}' +
+    '.k b{display:block;font-size:15px;color:#141480}.k span{color:#4b4d63;font-size:10px}.k i{display:block;font-style:normal;color:#6b6c7d;font-size:9.5px}' +
+    'h2{font-size:13px;margin:14px 0 5px;color:#141480}table{width:100%;border-collapse:collapse;page-break-inside:auto}tr{page-break-inside:avoid}' +
+    'th{background:#141480;color:#fff;font-weight:600;padding:4px 5px;font-size:10px;text-align:right}td{border-bottom:1px solid #e4e0d8;padding:3px 5px;font-size:10px}' +
+    'td.n,th.n{text-align:left;direction:ltr}.note{color:#6b6c7d;font-size:9.5px;margin:4px 0}footer{margin-top:14px;color:#6b6c7d;font-size:9px}';
+  var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(model.title) + '</title>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><style>' + css + '</style></head><body>' +
+    '<header><div><h1>' + esc(model.title) + '</h1><div class="sub">' + esc(model.sub) + '</div></div><img src="' + LOGO + '" alt=""></header>' +
+    '<div class="kpis">' + (model.kpis || []).map(function(k){ return '<div class="k"><span>' + esc(k[0]) + '</span><b>' + esc(plainCell(k[1])) + '</b>' + (k[2] ? '<i>' + esc(plainCell(k[2])) + '</i>' : '') + '</div>'; }).join('') + '</div>' +
+    (model.notes || []).map(function(n){ return '<div class="note">' + esc(n) + '</div>'; }).join('') +
+    (model.tables || []).filter(function(t){ return !t.noPrint; }).map(function(t){
+      var num = t.num || [];
+      return '<h2>' + esc(t.title) + ' (' + t.rows.length + ')</h2>' + (t.sub ? '<div class="note">' + esc(t.sub) + '</div>' : '') +
+        (t.rows.length ? '<table><thead><tr>' + t.head.map(function(h, i){ return '<th' + (num.indexOf(i) >= 0 ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        t.rows.map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td' + (num.indexOf(i) >= 0 ? ' class="n"' : '') + '>' + cell(c, t, i) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table>' : '<div class="note">لا توجد سجلات.</div>');
+    }).join('') +
+    '<footer>منصّة بيانات دنتيرا — صدر في ' + esc(isoTxt(todayISO())) + '</footer></body></html>';
+  var f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;width:0;height:0;border:0;inset-inline-start:0;bottom:0';
+  document.body.appendChild(f);
+  var w = f.contentWindow;
+  w.document.open(); w.document.write(html); w.document.close();
+  var go = function(){ try{ w.focus(); w.print(); }catch(e){ toast('تعذّر فتح نافذة الطباعة.'); } setTimeout(function(){ if(f.parentNode) f.parentNode.removeChild(f); }, 60000); };
+  var ready = (w.document.fonts && w.document.fonts.ready) ? w.document.fonts.ready : Promise.resolve();
+  Promise.race([ready, new Promise(function(r){ setTimeout(r, 2500); })]).then(function(){ setTimeout(go, 150); });
+}
+function kpisHTML(kpis){
+  return '<div class="kpi-row">' + kpis.map(function(k){ return kpi(k[0], k[3] || esc(plainCell(k[1])), k[2] ? esc(plainCell(k[2])) : '', k[4] || ''); }).join('') + '</div>';
+}
+
+/* ---------------- turnover model ---------------- */
+function turnoverModel(st){
+  var P = filterPeople(peopleTimeline(DATA), st);
+  var T = turnoverStats(P, st.from, st.to);
+  var M = monthlySlices(P, st.from, st.to);
+  var scope = [st.dept || 'كل الأقسام', st.nat === 'sa' ? 'السعوديون' : (st.nat === 'nsa' ? 'غير السعوديين' : 'كل الجنسيات')].join(' · ');
+  var exitRows = T.exits.slice().sort(function(a, b){ return a.exit < b.exit ? -1 : 1; }).map(function(p){
+    return [p.name, p.job, p.dept, p.sa ? 'سعودي' : (p.nat || '—'), p.start ? isoTxt(p.start) : '—', isoTxt(p.exit),
+      p.start ? monthsBetween(p.start, p.exit) : null, p.reasonG || 'غير مذكور', p.reason || ''];
+  });
+  var hireRows = T.hires.slice().sort(function(a, b){ return a.start < b.start ? -1 : 1; }).map(function(p){
+    return [p.name, p.job, p.dept, p.sa ? 'سعودي' : (p.nat || '—'), isoTxt(p.start), p.exit ? 'غادر ' + isoTxt(p.exit) : 'على رأس العمل'];
+  });
+  var monthRows = M.map(function(s){ return [SR.ymLabel(s.ym), s.start, s.hires.length, s.exits.length, s.end, s.avg, s.rate, s.vol]; });
+  var showAnnual = T.days < 330 || T.days > 400;
+  return {
+    title: 'تقرير الدوران الوظيفي', file: 'Dentera_Turnover_' + st.from + '_' + st.to,
+    sub: 'الفترة من ' + isoTxt(st.from) + ' إلى ' + isoTxt(st.to) + ' (' + T.days + ' يومًا) — ' + scope,
+    T: T, M: M,
+    kpis: [
+      ['نسبة الدوران الوظيفي', fmtNum(T.rate, 1) + '%', 'المغادرون ÷ متوسط عدد الموظفين' + (showAnnual ? ' · سنويًا ≈ ' + fmtNum(T.annual, 1) + '%' : ''), null, T.rate >= 10 ? 'c-danger' : 'c-accent'],
+      ['المغادرون في الفترة', T.exits.length, 'منهم سعوديون: ' + T.saExits, null, T.exits.length ? 'c-danger' : ''],
+      ['الدوران الاختياري (استقالة)', fmtNum(T.volRate, 1) + '%', T.vol + ' استقالة', null, ''],
+      ['الدوران غير الاختياري', fmtNum(T.involRate, 1) + '%', T.invol + ' (انتهاء عقد، إنهاء، اتفاق، أخرى)', null, ''],
+      ['التعيينات الجديدة', T.hires.length, 'صافي الحركة: ' + (T.hires.length - T.exits.length > 0 ? '+' : '') + (T.hires.length - T.exits.length), null, 'c-ok'],
+      ['الموظفون أول الفترة / آخرها', T.start + ' / ' + T.end, 'المتوسط: ' + fmtNum(T.avg, 1), null, ''],
+      ['نسبة الاستبقاء', fmtNum(T.retention, 1) + '%', 'من كانوا أول الفترة وبقوا حتى نهايتها', null, 'c-ok'],
+      ['مغادرة خلال أول 90 يومًا', T.early, 'متوسط مدة خدمة المغادرين: ' + (T.tenure === null ? '—' : fmtNum(T.tenure, 1) + ' شهر'), null, T.early ? 'c-warn' : '']
+    ],
+    notes: ['نسبة الدوران = عدد المغادرين في الفترة ÷ ((عدد الموظفين أول الفترة + عددهم آخرها) ÷ 2) × 100. تشمل الموظفين بعقود أساسية (شيت Sheet1 والعقود المنتهية).'],
+    tables: [
+      { title: 'الدوران شهرًا بشهر', sheet: 'شهريًا', head: ['الشهر', 'أول الشهر', 'تعيين', 'مغادرة', 'آخر الشهر', 'المتوسط', 'نسبة الدوران', 'استقالات'],
+        rows: monthRows, num: [1, 2, 3, 4, 5, 6, 7], dec: { 5: 1, 6: 1 }, pct: [6], widths: [16, 11, 9, 9, 11, 10, 12, 10] },
+      { title: 'المغادرون حسب السبب', sheet: 'حسب السبب', head: ['السبب', 'العدد', 'النسبة من المغادرين'], rows: countBy(T.exits, function(p){ return p.reasonG || 'غير مذكور'; }).map(function(e){ return [e[0], e[1], pct1(e[1], T.exits.length)]; }), num: [1, 2], dec: { 2: 1 }, pct: [2] },
+      { title: 'المغادرون حسب القسم', sheet: 'حسب القسم', head: ['القسم', 'المغادرون', 'النسبة من المغادرين'], rows: countBy(T.exits, function(p){ return p.dept; }).map(function(e){ return [e[0], e[1], pct1(e[1], T.exits.length)]; }), num: [1, 2], dec: { 2: 1 }, pct: [2] },
+      { title: 'أسماء المغادرين', sheet: 'المغادرون', head: ['الاسم', 'المسمى', 'القسم', 'الجنسية', 'تاريخ المباشرة', 'آخر يوم عمل', 'مدة الخدمة (شهر)', 'السبب', 'السبب كما ورد'],
+        rows: exitRows, num: [6], dec: { 6: 1 }, widths: [30, 22, 14, 12, 15, 15, 12, 16, 40] },
+      { title: 'التعيينات الجديدة', sheet: 'التعيينات', head: ['الاسم', 'المسمى', 'القسم', 'الجنسية', 'تاريخ المباشرة', 'الحالة'], rows: hireRows, widths: [30, 22, 14, 12, 15, 22] }
+    ]
+  };
+}
+function turnoverViewHTML(model){
+  var T = model.T, tb = model.tables;
+  return '<div class="note-box" style="border-style:solid">' + esc(model.sub) + '</div>' +
+    kpisHTML(model.kpis) +
+    '<div class="grid-2e">' +
+      '<div class="panel"><h3>نسبة الدوران شهريًا</h3><div class="panel-sub">المغادرون ÷ متوسط الموظفين في كل شهر، %</div>' + chartBox('chTurn') + '</div>' +
+      '<div class="panel"><h3>التعيينات مقابل المغادرين</h3><div class="panel-sub">عدد الأشخاص في كل شهر من الفترة</div>' + chartBox('chTurnMove') + '</div>' +
+    '</div>' +
+    '<div class="grid-2e">' +
+      '<div class="panel"><h3>المغادرون حسب السبب</h3><div class="panel-sub">' + fmtNum(T.exits.length) + ' مغادر</div>' + (tb[1].rows.length ? barListHTML(tb[1].rows.map(function(r){ return [r[0], r[1]]; }), { color: 'var(--s2)', showShare: true }) : '<div class="empty-state">لا مغادرين في هذه الفترة</div>') + '</div>' +
+      '<div class="panel"><h3>المغادرون حسب القسم</h3><div class="panel-sub">أين يتركّز الدوران</div>' + (tb[2].rows.length ? barListHTML(tb[2].rows.map(function(r){ return [r[0], r[1]]; }), { color: 'var(--s1)', showShare: true }) : '<div class="empty-state">لا مغادرين في هذه الفترة</div>') + '</div>' +
+    '</div>' +
+    tableHTML(tb[0], { count: false }) + tableHTML(tb[3]) + tableHTML(tb[4]) +
+    '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>';
+}
+function drawTurnoverCharts(model){
+  var M = model.M;
+  var labels = M.map(function(s){ return ymShort(s.ym); }), full = M.map(function(s){ return SR.ymLabel(s.ym); });
+  lineChart('chTurn', labels, [{ label: 'نسبة الدوران %', data: M.map(function(s){ return s.rate; }), color: '--s2', fill: true }],
+    { fullLabels: full, yTick: function(v){ return v + '%'; } });
+  barChart('chTurnMove', labels, [
+    { label: 'تعيينات', data: M.map(function(s){ return s.hires.length; }), color: '--s1' },
+    { label: 'مغادرون', data: M.map(function(s){ return s.exits.length; }), color: '--s2' }], { fullLabels: full });
+}
+
+/* ---------------- custom-period HR report (reports page) ---------------- */
+function periodReportModel(st){
+  var D = DATA || {}, f = st.from, t = st.to;
+  var inR = function(iso){ return !!(iso && parseISO(iso) && iso >= f && iso <= t); };
+  var tm = turnoverModel({ from: f, to: t, dept: '', nat: '' }), T = tm.T;
+  var R = REPORT, endYm = t.slice(0, 7), nq = null;
+  if(R && R.months){ R.months.forEach(function(m){ if(m.ym === endYm && !m.future) nq = m.saudi_pct; }); }
+  var C = (D.training_courses || []).filter(function(c){ return inR(c.date); });
+  var hrs = C.reduce(function(a, c){ return a + (c.hours || 0); }, 0);
+  var ppl = {}; C.forEach(function(c){ if(c.employee_name) ppl[c.employee_name] = 1; });
+  var lic = ((PUB && PUB.clinical_staff) || []).filter(function(c){ return inR(c.license_expiry); });
+  var endE = (D.employees || []).filter(function(e){ return inR(e.end); });
+  var endO = (D.other_contracts || []).filter(function(o){ return inR(o.end) && o.department !== 'أطباء'; });
+  var inc = (D.salary_increases || []).filter(function(s){ return inR(s.end_contract); });
+  var trn = (D.trainees || []).filter(function(x){ return inR(x.start) || inR(x.end); });
+  var kpis = [
+    ['عدد الموظفين أول الفترة', T.start, '', null, ''],
+    ['عدد الموظفين آخر الفترة', T.end, 'سعوديون: ' + T.saudiEnd + ' (' + fmtNum(pct1(T.saudiEnd, T.end), 1) + '%)', null, ''],
+    ['التعيينات الجديدة', T.hires.length, 'منهم سعوديون: ' + T.hires.filter(function(p){ return p.sa; }).length, null, 'c-ok'],
+    ['انتهاء الخدمة', T.exits.length, 'منهم سعوديون: ' + T.saExits, null, T.exits.length ? 'c-danger' : ''],
+    ['نسبة الدوران الوظيفي', fmtNum(T.rate, 1) + '%', 'اختياري ' + fmtNum(T.volRate, 1) + '% · غير اختياري ' + fmtNum(T.involRate, 1) + '%', null, 'c-accent'],
+    ['نسبة التوطين (نطاقات)', nq === null ? '—' : fmtNum(nq, 1) + '%', nq === null ? 'متاحة للأشهر المنتهية فقط' : 'كما في ' + SR.ymLabel(endYm), null, 'c-accent'],
+    ['الدورات التدريبية', C.length, fmtNum(hrs, 1) + ' ساعة · ' + Object.keys(ppl).length + ' مستفيد', null, ''],
+    ['تراخيص تنتهي في الفترة', lic.length, 'عقود تنتهي: ' + (endE.length + endO.length) + ' · زيادات مستحقة: ' + inc.length, null, lic.length ? 'c-warn' : '']
+  ];
+  var tb = tm.tables;
+  return {
+    title: 'تقرير الموارد البشرية لفترة محددة', file: 'Dentera_HR_Report_' + f + '_' + t,
+    sub: 'الفترة من ' + isoTxt(f) + ' إلى ' + isoTxt(t) + ' (' + T.days + ' يومًا)', T: T, M: tm.M, kpis: kpis, notes: tm.notes,
+    tables: [
+      tb[0], tb[4], tb[3],
+      { title: 'الدورات التدريبية', sheet: 'الدورات', head: ['الموظف', 'الدورة', 'التاريخ', 'الساعات', 'الجهة'],
+        rows: C.slice().sort(function(a, b){ return a.date < b.date ? -1 : 1; }).map(function(c){ return [c.employee_name, c.course_name, isoTxt(c.date), c.hours, c.issuer]; }), num: [3], dec: { 3: 1 }, widths: [28, 36, 15, 9, 24] },
+      { title: 'تراخيص تنتهي في الفترة', sheet: 'التراخيص', head: ['الاسم', 'الفئة', 'المسمى', 'الفرع', 'تاريخ الانتهاء'],
+        rows: lic.slice().sort(function(a, b){ return a.license_expiry < b.license_expiry ? -1 : 1; }).map(function(c){ return [c.name, c.category, c.job_title, c.branch || c.license_branch, isoTxt(c.license_expiry)]; }), widths: [30, 12, 22, 14, 15] },
+      { title: 'عقود تنتهي في الفترة', sheet: 'العقود', head: ['الاسم', 'المسمى', 'النوع', 'تاريخ انتهاء العقد'],
+        rows: endE.map(function(e){ return [e.name, e.job_title, 'عقد أساسي', e.end]; }).concat(endO.map(function(o){ return [o.name, o.job_title || o.department, 'عقد آخر', o.end]; }))
+          .sort(function(a, b){ return a[3] < b[3] ? -1 : 1; }).map(function(r){ r[3] = isoTxt(r[3]); return r; }), widths: [30, 24, 12, 16] },
+      { title: 'زيادات مستحقة في الفترة', sheet: 'الزيادات', head: ['الاسم', 'المسمى', 'تاريخ التجديد', 'الحالة'],
+        rows: inc.map(function(s){ return [s.name, s.job_title, isoTxt(s.end_contract), s.notes || '—']; }), widths: [30, 24, 16, 30] },
+      { title: 'متدربو تمهير (بداية أو نهاية في الفترة)', sheet: 'تمهير', head: ['الاسم', 'البداية', 'النهاية'],
+        rows: trn.map(function(x){ return [x.name, isoTxt(x.start), isoTxt(x.end)]; }), widths: [30, 15, 15] }
+    ]
+  };
+}
+function renderPeriodReport(){
+  var st = periodState('prSt');
+  var model = periodReportModel(st);
+  $('#repBody').innerHTML = periodControlsHTML('prc', st) +
+    '<div class="note-box" style="border-style:solid">' + esc(model.sub) + ' — اختر أي تاريخين ثم «عرض»، أو صدّر التقرير مباشرة إلى Excel أو PDF.</div>' +
+    kpisHTML(model.kpis) +
+    '<div class="grid-2e">' +
+      '<div class="panel"><h3>التعيينات مقابل المغادرين</h3><div class="panel-sub">كل شهر من الفترة</div>' + chartBox('chTurnMove') + '</div>' +
+      '<div class="panel"><h3>نسبة الدوران شهريًا</h3><div class="panel-sub">%</div>' + chartBox('chTurn') + '</div>' +
+    '</div>' +
+    model.tables.map(function(t, i){ return tableHTML(t, { count: i !== 0 }); }).join('');
+  wirePeriodControls('prc', st, function(){ RENDERERS.monthly(); }, function(kind){ exportModel(periodReportModel(st), kind); });
+  drawTurnoverCharts(model);
+}
+
+/* ---------------- GOSI match ---------------- */
+var GOSI_SAVED = null;   // last saved comparison (fin/gosi), admin only
+var GOSI_NEW = null;     // just computed, not saved yet
+var GOSI_FILES = [];     // parsed uploads waiting to be compared
+function gosiEntityLabel(name){
+  name = name || '';
+  if(/مصنع|معمل|مختبر|lab/i.test(name)) return 'المعمل';
+  if(/مجمع|عياد/.test(name)) return 'المجمع';
+  return 'الشركة';
+}
+function cellStr(v){ return (v === null || v === undefined) ? '' : String(v).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
+function digitsOf(v){ return cellStr(v).replace(/\D/g, ''); }
+function numOf(v){ if(typeof v === 'number') return v; var n = parseFloat(cellStr(v).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+function aoa(wb, name){ return XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null }); }
+function findHeader(rows, tests){
+  for(var r = 0; r < Math.min(rows.length, 60); r++){
+    var row = rows[r] || [], idx = {}, ok = true;
+    Object.keys(tests).forEach(function(k){
+      var c = -1;
+      for(var i = 0; i < row.length; i++){ if(tests[k].test(cellStr(row[i]))){ c = i; break; } }
+      idx[k] = c;
+    });
+    Object.keys(tests).forEach(function(k){ if(idx[k] < 0 && !/^opt_/.test(k)) ok = false; });
+    if(ok) return { row: r, idx: idx };
+  }
+  return null;
+}
+/* a GOSI "detailed invoice" workbook, or a payroll sheet, or null */
+function parsePayFile(wb, fname){
+  if(wb.SheetNames.indexOf('الاشتراكات') >= 0){
+    var rows = aoa(wb, 'الاشتراكات');
+    var h = findHeader(rows, { id: /^رقم الهوية/, name: /اسم المشترك/, wage: /الأجر الخاضع/, opt_nat: /^الجنسية$/ });
+    if(!h) throw new Error('لم أجد عناوين الأعمدة في شيت «الاشتراكات» داخل ' + fname + '.');
+    var list = [];
+    for(var r = h.row + 1; r < rows.length; r++){
+      var row = rows[r] || [], id = digitsOf(row[h.idx.id]);
+      if(id.length < 8) continue;
+      list.push({ id: id, name: cellStr(row[h.idx.name]), nat: h.idx.opt_nat >= 0 ? cellStr(row[h.idx.opt_nat]) : '', wage: numOf(row[h.idx.wage]) });
+    }
+    var est = { name: '', no: '' }, period = '';
+    var sumName = wb.SheetNames.indexOf('ملخص الفاتورة') >= 0 ? 'ملخص الفاتورة' : wb.SheetNames[0];
+    aoa(wb, sumName).forEach(function(row){
+      row = row || [];
+      var txt = row.map(cellStr);
+      txt.forEach(function(c){ if(!period && new RegExp('^(' + AR_MONTHS.join('|') + ')\\s+\\d{4}$').test(c)) period = c; });
+      if(!est.name && txt.some(function(c){ return /رقم الاشتراك/.test(c); })){
+        txt.forEach(function(c){
+          if(/^\d{6,12}$/.test(c)) est.no = c;
+          else if(/[\u0600-\u06FF]/.test(c) && !/رقم/.test(c) && c.length > est.name.length) est.name = c;
+        });
+      }
+    });
+    if(!est.name) est.name = fname.replace(/\.[^.]+$/, '');
+    return { kind: 'gosi', file: fname, est: est, label: gosiEntityLabel(est.name), period: period, rows: list };
+  }
+  for(var s = 0; s < wb.SheetNames.length; s++){
+    var rs = aoa(wb, wb.SheetNames[s]);
+    var hp = findHeader(rs, { id: /رقم الهوية|الإقامة|iqama|national id/i, name: /اسم الموظف|^name$|employee name/i, basic: /الأساسي|basic/i,
+      opt_house: /سكن|housing/i, opt_trans: /نقل|transport/i, opt_other: /بدلات أخرى|other allow/i, opt_emp: /الرقم الوظيفي|emp.*(no|id)/i, opt_loc: /عنوان الموظف|الموقع|location/i });
+    if(!hp) continue;
+    var pl = [];
+    for(var q = hp.row + 1; q < rs.length; q++){
+      var rw = rs[q] || [], pid = digitsOf(rw[hp.idx.id]), nm = cellStr(rw[hp.idx.name]);
+      if(pid.length < 8 || !nm) continue;
+      var g = function(k){ return hp.idx[k] >= 0 ? numOf(rw[hp.idx[k]]) : 0; };
+      pl.push({ id: pid, name: nm, emp: hp.idx.opt_emp >= 0 ? cellStr(rw[hp.idx.opt_emp]) : '', loc: hp.idx.opt_loc >= 0 ? cellStr(rw[hp.idx.opt_loc]) : '',
+        basic: g('basic'), housing: g('opt_house'), transport: g('opt_trans'), other: g('opt_other') });
+    }
+    if(pl.length) return { kind: 'payroll', file: fname, rows: pl };
+  }
+  return null;
+}
+function gosiCompare(files){
+  var gosi = files.filter(function(f){ return f.kind === 'gosi'; });
+  var pay = files.filter(function(f){ return f.kind === 'payroll'; });
+  var contracts = [], source;
+  if(pay.length){
+    pay.forEach(function(p){ contracts = contracts.concat(p.rows); });
+    source = 'مسير الرواتب المرفوع: ' + pay.map(function(p){ return p.file; }).join('، ');
+  } else {
+    (DATA.employees || []).forEach(function(e){
+      var id = digitsOf(e.national_id); if(!id) return;
+      contracts.push({ id: id, name: e.name, emp: e.employee_id || '', loc: e.branch || '', basic: e.basic || 0, housing: e.housing || 0,
+        transport: e.transport || 0, other: (e.food || 0) + (e.additional || 0) });
+    });
+    source = 'بيانات الموظفين المحفوظة في الموقع (العقود)';
+  }
+  var G = {};
+  gosi.forEach(function(f){ f.rows.forEach(function(r){ G[r.id] = { r: r, ent: f.label, est: f.est.name }; }); });
+  var seen = {}, rows = [], payOnly = [];
+  contracts.forEach(function(c){
+    if(seen[c.id]) return; seen[c.id] = 1;
+    var g = G[c.id], sub = Math.round((c.basic + c.housing) * 100) / 100;
+    if(!g){ payOnly.push({ name: c.name, emp: c.emp, id: c.id, loc: c.loc, basic: c.basic, housing: c.housing, transport: c.transport, other: c.other, sub: sub }); return; }
+    var diff = Math.round((sub - g.r.wage) * 100) / 100;
+    rows.push({ ent: g.ent, emp: c.emp, name: c.name, gname: g.r.name, id: c.id, nat: g.r.nat, loc: c.loc,
+      basic: c.basic, housing: c.housing, transport: c.transport, other: c.other, sub: sub, wage: g.r.wage, diff: diff,
+      pct: sub ? Math.round(diff / sub * 10000) / 100 : 0,
+      status: Math.abs(diff) <= 1 ? 'ok' : (diff > 0 ? 'low' : 'high') });
+  });
+  var gosiOnly = [];
+  Object.keys(G).forEach(function(id){ if(!seen[id]) gosiOnly.push({ ent: G[id].ent, est: G[id].est, name: G[id].r.name, id: id, nat: G[id].r.nat, wage: G[id].r.wage }); });
+  var periods = gosi.map(function(f){ return f.period; }).filter(Boolean);
+  return {
+    created_at: new Date().toISOString(), source: source, period: periods.length ? periods[0] : '',
+    ests: gosi.map(function(f){ return { label: f.label, name: f.est.name, no: f.est.no, n: f.rows.length, file: f.file }; }),
+    rows: rows, payOnly: payOnly, gosiOnly: gosiOnly
+  };
+}
+var GOSI_ST = { ok: 'مطابق', low: 'التأمينات أقل من العقد', high: 'التأمينات أعلى من العقد' };
+var ENT_ORDER = ['الشركة', 'المجمع', 'المعمل'];
+function gosiModel(res, filt){
+  filt = filt || {};
+  var ents = ENT_ORDER.filter(function(e){ return res.rows.some(function(r){ return r.ent === e; }) || res.ests.some(function(x){ return x.label === e; }); });
+  var sumRow = function(list, label, estName){
+    var sub = list.reduce(function(a, r){ return a + r.sub; }, 0), w = list.reduce(function(a, r){ return a + r.wage; }, 0);
+    var abs = list.reduce(function(a, r){ return a + Math.abs(r.diff); }, 0);
+    return [label, estName, list.length, list.filter(function(r){ return r.status === 'ok'; }).length, list.filter(function(r){ return r.status === 'low'; }).length,
+      list.filter(function(r){ return r.status === 'high'; }).length, sub, w, Math.round((sub - w) * 100) / 100, sub ? Math.round((sub - w) / sub * 10000) / 100 : 0, sub ? Math.round(abs / sub * 10000) / 100 : 0];
+  };
+  var summary = ents.map(function(e){
+    var est = res.ests.filter(function(x){ return x.label === e; })[0];
+    return sumRow(res.rows.filter(function(r){ return r.ent === e; }), e, est ? est.name + (est.no ? ' — ' + est.no : '') : '');
+  });
+  var tot = sumRow(res.rows, 'الإجمالي', ''); tot.cls = 'total';
+  summary.push(tot);
+  var mism = res.rows.filter(function(r){ return r.status !== 'ok'; });
+  var list = res.rows.filter(function(r){
+    if(filt.ent && r.ent !== filt.ent) return false;
+    if(filt.st === 'bad' && r.status === 'ok') return false;
+    if(filt.st === 'ok' && r.status !== 'ok') return false;
+    return true;
+  }).sort(function(a, b){
+    var ea = ENT_ORDER.indexOf(a.ent), eb = ENT_ORDER.indexOf(b.ent);
+    if((a.status === 'ok') !== (b.status === 'ok')) return a.status === 'ok' ? 1 : -1;
+    if(Math.abs(b.pct) !== Math.abs(a.pct)) return Math.abs(b.pct) - Math.abs(a.pct);
+    return ea - eb;
+  });
+  var badge = function(s){ return '<span class="badge ' + (s === 'ok' ? 'ok' : (s === 'low' ? 'danger' : 'warn')) + '">' + GOSI_ST[s] + '</span>'; };
+  var detail = list.map(function(r){
+    return [r.ent, r.emp, r.name, r.gname, r.id, r.nat, r.basic, r.housing, r.transport, r.other, r.sub, r.wage, r.diff, r.pct, badge(r.status)];
+  });
+  var T = tot;
+  return {
+    title: 'مطابقة الرواتب مع التأمينات الاجتماعية', file: 'Dentera_GOSI_Deviation_' + String(res.created_at || '').slice(0, 10),
+    sub: 'فاتورة التأمينات: ' + (res.period || '—') + ' · مصدر العقود: ' + res.source,
+    kpis: [
+      ['الموظفون المطابَقون بالهوية', T[2], 'من ' + (res.rows.length + res.payOnly.length) + ' في المسير/العقود', null, ''],
+      ['أجرهم مطابق', T[3], fmtNum(pct1(T[3], T[2]), 1) + '% من المطابَقين', null, 'c-ok'],
+      ['أجرهم غير مطابق', mism.length, 'التأمينات أقل: ' + T[4] + ' · أعلى: ' + T[5], null, mism.length ? 'c-danger' : ''],
+      ['نسبة الانحراف الإجمالية', fmtNum(T[9], 2) + '%', 'صافي الفرق ' + fmtNum(T[8]) + ' ر.س شهريًا', null, 'c-accent'],
+      ['نسبة الانحراف المطلق', fmtNum(T[10], 2) + '%', 'مجموع الفروقات بلا إشارة ÷ أجر العقود', null, ''],
+      ['في المسير وغير مسجلين', res.payOnly.length, 'لا يوجد لهم اشتراك في الفواتير المرفوعة', null, res.payOnly.length ? 'c-warn' : ''],
+      ['مسجلون وغير موجودين في المسير', res.gosiOnly.length, 'تحقق من الاستبعاد من التأمينات', null, res.gosiOnly.length ? 'c-warn' : '']
+    ],
+    notes: ['الانحراف = (الأساسي + السكن في العقد − الأجر المسجل في التأمينات) ÷ (الأساسي + السكن في العقد). النقل والبدلات الأخرى للاطلاع فقط، والأوفر تايم والخصومات مستبعدة. فرق ريال واحد أو أقل يعدّ تقريبًا ومطابقًا. القيمة الموجبة = التأمينات أقل من العقد.'],
+    tables: [
+      { title: 'الملخص حسب الجهة', sheet: 'حسب الجهة', head: ['الجهة', 'المنشأة ورقم الاشتراك', 'الموظفون', 'مطابق', 'التأمينات أقل', 'التأمينات أعلى', 'أجر العقود (أساسي+سكن)', 'المسجل في التأمينات', 'صافي الفرق', 'نسبة الانحراف', 'الانحراف المطلق'],
+        rows: summary, num: [2, 3, 4, 5, 6, 7, 8, 9, 10], dec: { 9: 2, 10: 2 }, pct: [9, 10], widths: [10, 44, 10, 8, 12, 12, 18, 16, 12, 12, 12] },
+      { title: 'عدم التطابق', sheet: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', sub: 'كل من يختلف أجره أو قيده بين العقود والتأمينات — هذه القائمة التي تحتاج تصحيحًا',
+        head: ['نوع عدم التطابق', 'الجهة', 'الاسم', 'الهوية/الإقامة', 'العقد (أساسي+سكن)', 'التأمينات', 'الفرق', 'الانحراف'],
+        rows: mism.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [badge(r.status), r.ent, r.name, r.id, r.sub, r.wage, r.diff, r.pct]; })
+          .concat(res.payOnly.map(function(p){ return ['<span class="badge danger">غير مسجل في التأمينات</span>', '—', p.name, p.id, p.sub, 0, p.sub, 100]; }))
+          .concat(res.gosiOnly.map(function(g){ return ['<span class="badge warn">مسجل وغير موجود في المسير</span>', g.ent, g.name, g.id, 0, g.wage, -g.wage, null]; })),
+        num: [4, 5, 6, 7], dec: { 7: 1 }, pct: [7], html: [0], widths: [28, 10, 30, 13, 14, 12, 10, 10] },
+      { title: 'التفاصيل لكل موظف', sheet: 'التفاصيل', sub: filt.ent || filt.st ? 'معروض حسب الفلتر المختار' : 'غير المطابقين أولًا، مرتبين حسب حجم الانحراف',
+        head: ['الجهة', 'الرقم الوظيفي', 'الاسم (المسير)', 'الاسم (التأمينات)', 'الهوية/الإقامة', 'الجنسية', 'الأساسي', 'السكن', 'النقل', 'أخرى', 'العقد (أساسي+سكن)', 'التأمينات', 'الفرق', 'الانحراف', 'الحالة'],
+        rows: detail, num: [6, 7, 8, 9, 10, 11, 12, 13], dec: { 13: 1 }, pct: [13], html: [14], widths: [9, 10, 30, 30, 13, 11, 10, 9, 9, 9, 13, 12, 10, 10, 22] },
+      { title: 'في المسير وغير مسجلين في التأمينات', sheet: 'غير مسجل', head: ['الاسم', 'الرقم الوظيفي', 'الهوية/الإقامة', 'الموقع', 'الأساسي', 'السكن', 'النقل', 'أخرى', 'العقد (أساسي+سكن)'],
+        rows: res.payOnly.map(function(p){ return [p.name, p.emp, p.id, p.loc, p.basic, p.housing, p.transport, p.other, p.sub]; }), num: [4, 5, 6, 7, 8], widths: [30, 10, 13, 12, 10, 9, 9, 9, 14] },
+      { title: 'مسجلون في التأمينات وغير موجودين في المسير', sheet: 'غير موجود بالمسير', head: ['الجهة', 'المنشأة', 'الاسم', 'الهوية/الإقامة', 'الجنسية', 'الأجر المسجل'],
+        rows: res.gosiOnly.map(function(g){ return [g.ent, g.est, g.name, g.id, g.nat, g.wage]; }), num: [5], widths: [10, 30, 30, 13, 11, 12] }
+    ]
+  };
+}
+async function handleGosiFiles(list){
+  var msg = $('#gsMsg');
+  try{
+    await loadXLSX();
+    for(var i = 0; i < list.length; i++){
+      var f = list[i], buf = await f.arrayBuffer();
+      var wb = XLSX.read(buf, { type: 'array', cellDates: true });
+      var p = parsePayFile(wb, f.name);
+      if(!p){ toast('لم أتعرّف على الملف ' + f.name + ': ليس فاتورة تأمينات تفصيلية ولا مسير رواتب.'); continue; }
+      GOSI_FILES = GOSI_FILES.filter(function(x){ return x.file !== p.file; });
+      GOSI_FILES.push(p);
+    }
+    GOSI_NEW = GOSI_FILES.some(function(x){ return x.kind === 'gosi'; }) ? gosiCompare(GOSI_FILES) : null;
+    RENDERERS.monthly();
+  }catch(e){
+    if(msg) msg.innerHTML = '<div class="msg error">' + esc((e && e.message) || e) + '</div>';
+  }
+}
+async function saveGosi(){
+  var b = $('#gsSave'); if(b){ b.disabled = true; b.textContent = 'جاري الحفظ…'; }
+  try{
+    if(!FB.ok || S.role !== 'admin') throw new Error('الحفظ للأدمن فقط.');
+    await FB.db.doc('fin/gosi').set({ saved_at: new Date().toISOString(), by: S.username || '', s: JSON.stringify(GOSI_NEW) });
+    GOSI_SAVED = GOSI_NEW; GOSI_NEW = null; GOSI_FILES = [];
+    toast('حُفظت نتيجة المطابقة. تظهر لك هنا في كل مرة حتى ترفع فواتير شهر جديد.');
+    RENDERERS.monthly();
+  }catch(e){
+    toast('تعذّر الحفظ: ' + ((e && e.message) || e));
+    if(b){ b.disabled = false; b.textContent = 'حفظ النتيجة'; }
+  }
+}
+function renderGosi(){
+  var res = GOSI_NEW || GOSI_SAVED;
+  var files = GOSI_FILES.length ? '<div class="legend-row">' + GOSI_FILES.map(function(f){
+    return '<span class="badge ' + (f.kind === 'gosi' ? 'accent' : 'ok') + '">' + esc(f.kind === 'gosi' ? 'تأمينات — ' + f.label + ' (' + f.rows.length + ')' : 'مسير — ' + f.rows.length + ' موظف') + '</span> <span>' + esc(f.file) + '</span>';
+  }).join('') + '</div>' : '';
+  var up = '<div class="panel"><h3>رفع الملفات</h3><div class="panel-sub">ارفع الفواتير التفصيلية من التأمينات (ملف لكل منشأة: الشركة، المجمع، المعمل) ومعها مسير الرواتب إن أردت. بدون مسير تتم المقارنة مع رواتب العقود المحفوظة في الموقع.</div>' +
+    '<div id="gsMsg"></div>' +
+    '<label class="file-drop" id="gsDrop"><input type="file" id="gsFile" accept=".xlsx,.xls" multiple>' + icon('upload').replace('<svg ', '<svg width="26" height="26" ') +
+    '<div style="margin-top:6px">اختر الملفات أو اسحبها هنا — يمكنك اختيار أكثر من ملف مرة واحدة</div>' +
+    '<div class="xl-note">تُقرأ الملفات داخل المتصفح ولا تُرفع. لا يُحفظ شيء إلا إذا ضغطت «حفظ النتيجة»، ويُحفظ في الطبقة المالية التي يراها الأدمن فقط.</div></label>' + files +
+    (GOSI_FILES.length ? '<div class="btn-row" style="margin-top:10px">' + (GOSI_NEW ? '<button class="btn" id="gsSave">حفظ النتيجة</button>' : '') + '<button class="btn ghost" id="gsClear">مسح الملفات</button></div>' : '') +
+    '</div>';
+  if(!res){
+    $('#repBody').innerHTML = up + '<div class="empty-state">لا توجد مطابقة محفوظة بعد. ارفع فواتير التأمينات التفصيلية لتبدأ.</div>';
+    wireGosiUpload(); return;
+  }
+  var gf = state.gsF || (state.gsF = { ent: '', st: '' });
+  var model = gosiModel(res, gf);
+  var tb = model.tables;
+  var entChips = [{ id: '', label: 'كل الجهات' }].concat(ENT_ORDER.filter(function(e){ return res.rows.some(function(r){ return r.ent === e; }); }).map(function(e){ return { id: e, label: e }; }));
+  $('#repBody').innerHTML = up +
+    '<div class="note-box" style="border-style:solid">' + (GOSI_NEW ? '<b>نتيجة جديدة غير محفوظة.</b> ' : 'آخر مطابقة محفوظة — ') + esc(model.sub) +
+      '<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="gsXl">تصدير Excel</button><button class="btn ghost sm" id="gsPdf">PDF / طباعة</button></div></div>' +
+    kpisHTML(model.kpis) +
+    '<div class="pr-alert">' + tableHTML(tb[1]) + '</div>' + tableHTML(tb[0], { count: false }) +
+    '<div class="panel" style="padding-bottom:4px">' + chipsHTML('gsEnt', entChips, gf.ent, 'الجهة') +
+      chipsHTML('gsSt', [{ id: '', label: 'الكل' }, { id: 'bad', label: 'غير المطابقين' }, { id: 'ok', label: 'المطابقون' }], gf.st, 'الحالة') + '</div>' +
+    tableHTML(tb[2]) + tableHTML(tb[3]) + tableHTML(tb[4]) +
+    '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>';
+  wireGosiUpload();
+  wireChips('gsEnt', function(v){ gf.ent = v; RENDERERS.monthly(); });
+  wireChips('gsSt', function(v){ gf.st = v; RENDERERS.monthly(); });
+  $('#gsXl').addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'xlsx'); });
+  $('#gsPdf').addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'pdf'); });
+}
+function wireGosiUpload(){
+  var f = $('#gsFile'), drop = $('#gsDrop');
+  f.addEventListener('change', function(){ var l = Array.prototype.slice.call(f.files || []); f.value = ''; if(l.length) handleGosiFiles(l); });
+  ['dragenter', 'dragover'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){ var l = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); if(l.length) handleGosiFiles(l); });
+  var sv = $('#gsSave'); if(sv) sv.addEventListener('click', saveGosi);
+  var cl = $('#gsClear'); if(cl) cl.addEventListener('click', function(){ GOSI_FILES = []; GOSI_NEW = null; RENDERERS.monthly(); });
+}
+
+/* ---------------- reports page: monthly · custom period · turnover · GOSI ---------------- */
+function gosiAllowed(){ return S.role === 'admin' && !!DATA && (DATA.employees || []).some(function(e){ return e.national_id; }); }
+function renderTurnoverTab(){
+  var st = periodState('toSt');
+  var model = turnoverModel(st);
+  $('#repBody').innerHTML = periodControlsHTML('toc', st, { filters: true }) + turnoverViewHTML(model);
+  wirePeriodControls('toc', st, function(){ RENDERERS.monthly(); }, function(kind){ exportModel(turnoverModel(st), kind); });
+  drawTurnoverCharts(model);
+}
+RENDERERS.monthly = function(){
+  var gs = gosiAllowed();
+  if(state.repSub === 'gosi' && !gs) state.repSub = 'month';
+  var sub = state.repSub || 'month';
+  var items = [{ id: 'month', label: 'شهريًا' }, { id: 'period', label: 'فترة مخصصة وتصدير' }, { id: 'turn', label: 'الدوران الوظيفي' }];
+  if(gs) items.push({ id: 'gosi', label: 'الانحراف مع التأمينات' });
+  $('#view').innerHTML = chipsHTML('repTabs', items, sub).replace('subtabs chips', 'subtabs') + '<div id="repBody"></div>';
+  wireChips('repTabs', function(v){ state.repSub = v; RENDERERS.monthly(); });
+  if(sub === 'period') return renderPeriodReport();
+  if(sub === 'turn') return renderTurnoverTab();
+  if(sub === 'gosi') return renderGosi();
+  renderMonthlyMain();
 };
 
 /* ---------------- Medical staff (licensed only / everyone) ---------------- */
@@ -4215,6 +4867,7 @@ function startPrivateTier(tier){
     clearTimeout(t);
     var docs = docsOf(snap);
     SYNC = (S.role === 'admin' && docs.sync) ? docs.sync : null;
+    GOSI_SAVED = null; if(S.role === 'admin' && docs.gosi && docs.gosi.s){ try{ GOSI_SAVED = JSON.parse(docs.gosi.s); }catch(e){} }
     var a = assemble(docs);
     if(a.state === 'partial') return;
     if(a.state === 'empty'){ DATA = null; HRMETA = null; REPORT = null; HR_STATE = 'empty'; refreshView(); return; }
@@ -4232,6 +4885,7 @@ function startPrivateTier(tier){
 function emptyData(){ var d = {}; DS_KEYS.forEach(function(k){ d[k] = []; }); return d; }
 function resetData(){
   DATA = null; HRMETA = null; REPORT = null; ED = null; UP = null; USERS = null;
+  GOSI_SAVED = null; GOSI_NEW = null; GOSI_FILES = [];
   try{ deriveFromData(emptyData()); }catch(e){}
 }
 function recomputeReport(){
@@ -4320,7 +4974,7 @@ function saveAll(D, source){
    tier: public = anyone · user = any signed-in account · hr = HR login or admin · admin = admin only
    ============================================================ */
 var ROUTES = [
-  { id:'monthly',   group:'reports', tier:'hr',     hash:'monthly',         label:'التقارير الشهرية',      sub:'كل شهر على حدة: الموظفون والتعيينات والتوطين والتدريب والتراخيص' },
+  { id:'monthly',   group:'reports', tier:'hr',     hash:'monthly',         label:'التقارير الشهرية',      sub:'كل شهر على حدة، وتقارير لأي فترة مع التصدير، والدوران الوظيفي، والانحراف مع التأمينات' },
   { id:'medlic',    group:'medical', tier:'public', hash:'medical',         label:'الكوادر المرخّصة',       sub:'الأطباء والتمريض والصحة العامة والأشعة والتعقيم — المرخّصون فقط' },
   { id:'medall',    group:'medical', tier:'public', hash:'medical-all',     label:'كل الكوادر الطبية',      sub:'المرخّصون وغير المرخّصين: الأعداد والفروع وحالة الترخيص' },
   { id:'overview',  group:'hr', tier:'hr',          hash:'hr-overview',  label:'نظرة عامة',              sub:'أعداد الموظفين والتوطين والتصنيفات والتنبيهات، ودليل الموظفين للأدمن',
