@@ -2271,7 +2271,7 @@ function deriveFromData(d){
 /* ---- HR tabs (from the HR dashboard) ---- */
 function alertGo(a){
   if(a.sub){
-    if(a.tab==='licenses') state.licSub = a.sub;
+    if(a.tab==='licenses') state.medCat = a.sub === 'doctors' ? 'أطباء' : (medCatOf({ name: a.name, category: a.detail }) || 'all');
     if(a.tab==='contracts') state.conSub = a.sub;
   }
   goTab(a.tab);
@@ -2279,6 +2279,19 @@ function alertGo(a){
 /* ============================================================
    TAB: Payroll
    ============================================================ */
+/* current monthly payroll, from the latest employee workbook. Staffing-company invoices count at their full amount */
+function payrollTotals(){
+  var MI = ((DATA && DATA.monthly_invoices) || []).filter(function(x){ return x && x.company; });
+  var coKey = function(t){ return String(t || '').trim().toLowerCase(); };
+  var invRows = MI.map(function(x){
+    var staff = OC_INVOICE.filter(function(o){ return coKey(o.contract_type) === coKey(x.company); });
+    return { company: x.company, amount: x.amount || 0, n: staff.length, salary: sumBy(staff, function(o){ return o.salary; }) };
+  });
+  var invTotal = sumBy(invRows, function(x){ return x.amount; }), invSal = sumBy(invRows, function(x){ return x.salary; });
+  return { MI: MI, invRows: invRows, invTotal: invTotal, invSal: invSal,
+    fixed: TOTAL_PAYROLL_FIXED, other: TOTAL_OTHER_SALARY, gosi: sumBy(EMP, function(e){ return e.gosi; }),
+    grand: TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY + (MI.length ? invTotal - invSal : 0) };
+}
 RENDERERS.payroll = function(){
   var sumBasic = sumBy(EMP, function(e){return e.basic;});
   var sumHousing = sumBy(EMP, function(e){return e.housing;});
@@ -2286,17 +2299,7 @@ RENDERERS.payroll = function(){
   var sumFood = sumBy(EMP, function(e){return e.food;});
   var sumAdditional = sumBy(EMP, function(e){return e.additional;});
   var sumGosi = sumBy(EMP, function(e){return e.gosi;});
-  /* staffing-company invoices: the sheet gives each company's total invoice; it replaces those workers' salaries in the totals */
-  var MI = ((DATA && DATA.monthly_invoices) || []).filter(function(x){ return x && x.company; });
-  var coKey = function(t){ return String(t || '').trim().toLowerCase(); };
-  var invRows = MI.map(function(x){
-    var staff = OC_INVOICE.filter(function(o){ return coKey(o.contract_type) === coKey(x.company); });
-    var sal = sumBy(staff, function(o){ return o.salary; });
-    return { company: x.company, amount: x.amount || 0, n: staff.length, salary: sal };
-  });
-  var invTotal = sumBy(invRows, function(x){ return x.amount; });
-  var invSalCovered = sumBy(invRows, function(x){ return x.salary; });
-  var grandTotal = TOTAL_PAYROLL_FIXED + TOTAL_OTHER_SALARY + (MI.length ? invTotal - invSalCovered : 0);
+  var PT = payrollTotals(), MI = PT.MI, invRows = PT.invRows, invTotal = PT.invTotal, invSalCovered = PT.invSal, grandTotal = PT.grand;
 
   var components = [
     ['الراتب الأساسي', sumBasic], ['بدل السكن', sumHousing], ['بدل النقل', sumTransport],
@@ -2316,7 +2319,7 @@ RENDERERS.payroll = function(){
       '<div class="kpi"><div class="kpi-label">التأمينات الاجتماعية GOSI</div><div class="kpi-value">'+fmtNum(sumGosi)+'<small>ر.س</small></div><div class="kpi-note">ضمن الرواتب الأساسية أعلاه</div></div>'+
     '</div>'+
 
-    '<div class="note-box">⚠️ رواتب الأطباء العاملين بنظام <b>النسبة الشهرية</b> ('+fmtNum(pctDocs.length)+' طبيبًا) غير مضمّنة في أي إجمالي مالي أعلاه، لأنها نسبة من التحصيل الشهري وليست مبلغًا ثابتًا بالريال. راجع صفحة «الأطباء والتراخيص» للنسب المسجلة لكل طبيب.</div>'+
+    '<div class="note-box">⚠️ رواتب الأطباء العاملين بنظام <b>النسبة الشهرية</b> ('+fmtNum(pctDocs.length)+' طبيبًا) غير مضمّنة في أي إجمالي مالي أعلاه، لأنها نسبة من التحصيل الشهري وليست مبلغًا ثابتًا بالريال. راجع صفحة «الكوادر الطبية ← أطباء» للنسب المسجلة لكل طبيب.</div>'+
 
     '<div class="grid-2">'+
       '<div class="panel"><h3>الرواتب حسب البند</h3><div class="panel-sub">إجمالي = '+fmtNum(sumBasic+sumHousing+sumTransport+sumFood+sumAdditional)+' ر.س (بدون GOSI)</div>'+
@@ -2515,35 +2518,9 @@ function entityListsHTML(){
    ============================================================ */
 if(!state.growSub) state.growSub = 'increases';
 RENDERERS.growth = function(){
-  var subtabsHtml = '<div class="subtabs" id="growSubtabs">'+
-    '<div class="subtab'+(state.growSub==='increases'?' active':'')+'" data-sub="increases">الزيادات الشهرية</div>'+
-    '<div class="subtab'+(state.growSub==='training'?' active':'')+'" data-sub="training">الدورات التدريبية</div>'+
-  '</div>';
+  var subtabsHtml = '';
   var body;
-  if(state.growSub==='increases'){
-    var statuses = INCR.map(function(x){return increaseStatus(x.notes);});
-    var executed = statuses.filter(function(s){return s.cls==='ok';}).length;
-    var pending = statuses.filter(function(s){return s.cls==='warn';}).length;
-    var cancelled = statuses.filter(function(s){return s.cls==='danger';}).length;
-    var totalIncrease = sumBy(INCR, function(x){return x.increase_amount;});
-    var rows = INCR.slice().sort(function(a,b){return b.increase_amount-a.increase_amount;});
-    body = '<div class="kpi-row">'+
-      '<div class="kpi"><div class="kpi-label">عدد الزيادات المسجلة</div><div class="kpi-value">'+fmtNum(INCR.length)+'</div></div>'+
-      '<div class="kpi c-ok"><div class="kpi-label">نُفذت</div><div class="kpi-value">'+fmtNum(executed)+'</div></div>'+
-      '<div class="kpi c-warn"><div class="kpi-label">قيد التنفيذ</div><div class="kpi-value">'+fmtNum(pending)+'</div></div>'+
-      '<div class="kpi c-danger"><div class="kpi-label">أُلغيت</div><div class="kpi-value">'+fmtNum(cancelled)+'</div></div>'+
-      '<div class="kpi c-accent"><div class="kpi-label">إجمالي قيمة الزيادات</div><div class="kpi-value">'+fmtNum(totalIncrease)+'<small>ر.س</small></div></div>'+
-    '</div>'+
-    '<div class="panel"><h3>سجل الزيادات الشهرية</h3><div class="panel-sub">مرتب تنازليًا حسب قيمة الزيادة</div>'+
-    '<div class="table-wrap panel-scroll"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>الراتب قبل</th><th>نسبة الزيادة</th><th>قيمة الزيادة</th><th>الراتب بعد</th><th>الحالة</th></tr></thead><tbody>'+
-    rows.map(function(x){
-      var s = increaseStatus(x.notes);
-      return '<tr><td class="name-cell">'+esc(x.name)+'</td><td>'+esc(x.job_title||'—')+'</td>'+
-        '<td class="num">'+fmtNum(x.total)+'</td><td class="num">'+fmtNum(x.increase_pct*100,1)+'%</td>'+
-        '<td class="num">'+fmtNum(x.increase_amount)+'</td><td class="num">'+fmtNum(x.new_total)+'</td>'+
-        '<td><span class="badge '+s.cls+'">'+esc(s.text)+'</span></td></tr>';
-    }).join('')+'</tbody></table></div></div>';
-  } else {
+  {
     var totalHours = sumBy(TRAIN, function(x){return x.hours;});
     var byEmp = sortedEntries(groupSum(TRAIN, function(x){return x.employee_name;}, function(x){return x.hours;}));
     var rows2 = TRAIN.slice().sort(function(a,b){ var da=parseISO(a.date), db=parseISO(b.date); if(!da&&!db)return 0; if(!da)return 1; if(!db)return -1; return db-da; });
@@ -2563,9 +2540,6 @@ RENDERERS.growth = function(){
     '</div>';
   }
   $('#view').innerHTML = subtabsHtml + body;
-  $all('#growSubtabs .subtab').forEach(function(el){
-    el.addEventListener('click', function(){ state.growSub = el.getAttribute('data-sub'); RENDERERS.growth(); });
-  });
 };
 
 /* ============================================================
@@ -2693,7 +2667,7 @@ function renderOverviewSummary(){
         '<div class="kpi-note">عقد أساسي (' + fmtNum(EMP.length) + ') + عقود أخرى (' + fmtNum(OC.length) + ') — لا يشمل المتدربين</div></div>' +
       nitaqatKpiHTML() +
       '<div class="kpi c-accent"><div class="kpi-label">عدد الأطباء</div><div class="kpi-value">' + fmtNum(DOCM.length) + '</div>' +
-        '<div class="kpi-note">التفاصيل في صفحة «الأطباء والتراخيص»</div></div>' +
+        '<div class="kpi-note">التفاصيل في صفحة «الكوادر الطبية ← أطباء»</div></div>' +
       (admin ? '<div class="kpi"><div class="kpi-label">المتدربون (تمهير)</div><div class="kpi-value">' + fmtNum(TRAINEES.length) + '</div>' +
         '<div class="kpi-note">قسم مستقل — التفاصيل في صفحة «العقود»</div></div>' : '') +
       '<div class="kpi c-danger"><div class="kpi-label">تنبيهات تحتاج متابعة</div><div class="kpi-value">' + fmtNum(vis.length) + '</div>' +
@@ -3083,7 +3057,7 @@ function xpPanelData(){
   if(XP.rows && DATA){ var seen = {}; (DATA.doctors_master || []).concat(DATA.doctors_docs || []).forEach(function(d){ var x = xpOf(d.name); if(x && !seen[x.name]){ seen[x.name] = 1; m++; } }); }
   var st = n ? 'المحفوظ الآن: ' + fmtNum(n) + ' طبيبًا · مطابق مع سجل الأطباء: ' + fmtNum(m) + (XP.at ? ' · آخر تحديث ' + fmtStamp(XP.at) : '') : 'لا توجد خبرات محفوظة بعد.';
   var rules = XP.err === 'rules' ? '<div class="status warn" style="margin-top:10px">قواعد Firestore لا تسمح بعد بحفظ الخبرات. أضف هذا السطر في القواعد (قبل السطر الأخير <code>match /{other=**}</code>) ثم انشرها:<pre dir="ltr" class="xp-pre">match /xp/{d} { allow read: if isHr(); allow write: if isAdmin(); }</pre>حتى ذلك الحين تُحفظ الخبرات في هذا المتصفح فقط.</div>' : '';
-  return '<div class="panel" id="xpPanel"><h3>خبرات الأطباء</h3><div class="panel-sub">تظهر تحت اسم كل طبيب في «الأطباء والتراخيص» وصفحات الكوادر الطبية، بجانب الترخيص والتصنيف. الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.</div>' +
+  return '<div class="panel" id="xpPanel"><h3>خبرات الأطباء</h3><div class="panel-sub">تظهر تحت اسم كل طبيب في «الكوادر الطبية ← أطباء» وصفحات الكوادر الطبية، بجانب الترخيص والتصنيف. الأعمدة: الاسم · الخبرات · ملاحظات، وصفوف «قسم …» تحدد القسم.</div>' +
     '<div class="status info">' + st + '</div>' + rules +
     (XP.rows && DATA ? (function(){ var l = xpLinkHTML(XP.rows); return l ? '<div id="xpSavedLinks">' + l + '<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="xpLinkSave">حفظ الربط</button></div></div>' : ''; })() : '') +
     '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
@@ -3149,14 +3123,31 @@ function renderDoctorsPart(){
 }
 
 /* ---------- nursing and other clinical staff ---------- */
+/* which of the five categories a licence record belongs to: the public staff list first, then the record's own wording */
+function medCatOf(d){
+  var k = docKey(d.name), pub = ((PUB && PUB.clinical_staff) || []).filter(function(c){ return docKey(c.name) === k && c.category; })[0];
+  if(pub) return pub.category;
+  var t = String(d.category || d.job_title || '');
+  if(/تمريض|ممرض|nurs/i.test(t)) return 'تمريض';
+  if(/صحة|public health|hygien/i.test(t)) return 'صحة عامة';
+  if(/أشع|اشع|radio|x-?ray/i.test(t)) return 'أشعة';
+  if(/تعقيم|steril/i.test(t)) return 'تعقيم';
+  if(/طبيب|doctor|dentist|physician/i.test(t)) return 'أطباء';
+  return '';
+}
 function drawNurRegister(){
-  var flags = MED.map(medFlags);
+  var LIST = MED.filter(function(d){
+    if(!state.nurCat) return true;
+    var c = medCatOf(d);
+    return state.nurCat === '__none' ? MED_CATS.indexOf(c) < 0 : c === state.nurCat;
+  });
+  var flags = LIST.map(medFlags);
   var cnt = {
-    all: MED.length,
+    all: LIST.length,
     unlic: flags.filter(function(f){ return !f.licensed; }).length,
     soon: flags.filter(function(f){ return f.licSoon || f.clsSoon; }).length
   };
-  var rows = MED.filter(function(d){
+  var rows = LIST.filter(function(d){
     var f = medFlags(d);
     if(state.nurFilter === 'unlic') return !f.licensed;
     if(state.nurFilter === 'soon') return f.licSoon || f.clsSoon;
@@ -3167,7 +3158,7 @@ function drawNurRegister(){
     { id:'all', label:'الكل', n:cnt.all }, { id:'unlic', label:'غير مرخّصين', n:cnt.unlic }, { id:'soon', label:'ترخيص أو تصنيف يحتاج متابعة', n:cnt.soon }
   ], state.nurFilter, 'الحالة');
   wireChips('nurFilter', function(v){ state.nurFilter = v; drawNurRegister(); });
-  $('#nurCount').textContent = 'عرض ' + fmtNum(rows.length) + ' من ' + fmtNum(MED.length) + ' — مرتبون حسب أقرب انتهاء ترخيص (يشمل التمريض والصحة العامة والمعمل)';
+  $('#nurCount').textContent = 'عرض ' + fmtNum(rows.length) + ' من ' + fmtNum(LIST.length) + (state.nurCat ? ' — مرتبون حسب أقرب انتهاء ترخيص، مع التصنيف المهني والمرفقات' : '') + (state.nurCat ? '' : ' — مرتبون حسب أقرب انتهاء ترخيص (يشمل التمريض والصحة العامة والمعمل)');
   $('#nurRows').innerHTML = rows.length ?
     '<div class="table-wrap panel-scroll" style="max-height:560px"><table><thead><tr>' +
       '<th>الاسم</th><th>الفئة</th><th>الفرع</th><th>التصنيف المهني</th><th>الترخيص</th><th>الحالة</th><th>المرفقات</th>' +
@@ -3180,32 +3171,6 @@ function drawNurRegister(){
     }).join('') + '</tbody></table></div>'
   : '<div class="empty-state">لا توجد نتائج مطابقة 👍</div>';
 }
-function renderNursingPart(){
-  var flags = MED.map(medFlags);
-  var validN = flags.filter(function(f){ return f.licensed; }).length;
-  $('#licBody').innerHTML =
-    '<div class="kpi-row">' +
-      '<div class="kpi"><div class="kpi-label">عدد السجلات</div><div class="kpi-value">' + fmtNum(MED.length) + '</div></div>' +
-      '<div class="kpi c-ok"><div class="kpi-label">مرخّصون (ساري حاليًا)</div><div class="kpi-value">' + fmtNum(validN) + '</div></div>' +
-      '<div class="kpi c-danger"><div class="kpi-label">غير مرخّصين</div><div class="kpi-value">' + fmtNum(MED.length - validN) + '</div><div class="kpi-note">INVALID أو منتهي التاريخ</div></div>' +
-      '<div class="kpi c-danger"><div class="kpi-label">تنبيهات ترخيص (أقل من 60 يومًا)</div><div class="kpi-value">' + fmtNum(flags.filter(function(f){ return f.licSoon; }).length) + '</div></div>' +
-      '<div class="kpi c-warn"><div class="kpi-label">تنبيهات تصنيف (أقل من 60 يومًا)</div><div class="kpi-value">' + fmtNum(flags.filter(function(f){ return f.clsSoon; }).length) + '</div></div>' +
-    '</div>' +
-    '<div class="panel"><h3>الكوادر حسب الفرع</h3><div class="panel-sub">الأعداد وحالة الترخيص في كل فرع</div>' +
-      branchSummaryHTML(MED, function(d){ return medFlags(d).licensed; }, function(d){ var f = medFlags(d); return f.licSoon || f.clsSoon || !f.licensed; }, 'السجلات') + '</div>' +
-    '<div class="panel"><h3>سجل تراخيص وتصنيفات التمريض والكوادر الطبية</h3>' +
-      '<div class="panel-sub" id="nurCount"></div><div id="nurChips"></div><div id="nurRows"></div></div>';
-  drawNurRegister();
-}
-
-RENDERERS.licenses = function(){
-  if(state.licSub !== 'nursing') state.licSub = 'doctors';
-  $('#view').innerHTML =
-    chipsHTML('licTabs', [{ id:'doctors', label:'الأطباء' }, { id:'nursing', label:'التمريض وباقي الكوادر' }], state.licSub).replace('subtabs chips', 'subtabs') +
-    '<div id="licBody"></div>';
-  wireChips('licTabs', function(v){ state.licSub = v; RENDERERS.licenses(); });
-  if(state.licSub === 'nursing') renderNursingPart(); else renderDoctorsPart();
-};
 
 /* ============================================================
    Pages: medical staff (open to every visitor, reads PUB) and the monthly
@@ -3879,37 +3844,39 @@ function reportRange(){
   if(st.ym !== state.ym){ var b = monthBounds(state.ym); st.from = b.from; st.to = b.to; st.ym = state.ym; st.custom = false; }
   return st;
 }
-function periodBarHTML(st){
+function periodBarHTML(st, px){
+  px = px || 'pr';
   var pre = periodPresets(), hit = null;
   pre.forEach(function(p){ if(p.from === st.from && p.to === st.to) hit = p.id; });
-  return '<div class="pr-bar" id="prBar">' +
+  return '<div class="pr-bar" id="' + px + 'Bar">' +
     '<span class="pr-lbl">فترة التقرير</span>' +
-    '<input type="date" id="prFrom" value="' + esc(st.from) + '" aria-label="من تاريخ">' +
+    '<input type="date" id="' + px + 'From" value="' + esc(st.from) + '" aria-label="من تاريخ">' +
     '<span class="pr-sep">إلى</span>' +
-    '<input type="date" id="prTo" value="' + esc(st.to) + '" aria-label="إلى تاريخ">' +
-    '<select id="prPre" aria-label="فترة سريعة"><option value="">' + (st.custom && !hit ? 'فترة مخصصة' : 'الشهر المحدد') + '</option>' +
+    '<input type="date" id="' + px + 'To" value="' + esc(st.to) + '" aria-label="إلى تاريخ">' +
+    '<select id="' + px + 'Pre" aria-label="فترة سريعة"><option value="">' + (st.custom && !hit ? 'فترة مخصصة' : 'الشهر المحدد') + '</option>' +
       pre.map(function(p){ return '<option value="' + p.id + '"' + (p.id === hit ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') + '</select>' +
     '<span class="pr-gap"></span>' +
-    '<button class="btn ghost sm" id="prXl">تصدير Excel</button>' +
-    '<button class="btn ghost sm" id="prPdf">PDF / طباعة</button>' +
+    '<button class="btn ghost sm" id="' + px + 'Xl">تصدير Excel</button>' +
+    '<button class="btn ghost sm" id="' + px + 'Pdf">PDF / طباعة</button>' +
   '</div>';
 }
-function wirePeriodBar(st){
+function wirePeriodBar(st, px, redraw, model){
+  px = px || 'pr'; redraw = redraw || function(){ RENDERERS.monthly(); }; model = model || periodReportModel;
   var set = function(f, t){
     if(!parseISO(f) || !parseISO(t)) return;
     if(f > t){ var x = f; f = t; t = x; }
     st.from = f; st.to = t; st.custom = true;
-    RENDERERS.monthly();
+    redraw();
   };
-  $('#prFrom').addEventListener('change', function(){ set($('#prFrom').value, $('#prTo').value); });
-  $('#prTo').addEventListener('change', function(){ set($('#prFrom').value, $('#prTo').value); });
-  $('#prPre').addEventListener('change', function(){
-    var v = $('#prPre').value;
-    if(!v){ st.ym = null; RENDERERS.monthly(); return; }
+  $('#' + px + 'From').addEventListener('change', function(){ set($('#' + px + 'From').value, $('#' + px + 'To').value); });
+  $('#' + px + 'To').addEventListener('change', function(){ set($('#' + px + 'From').value, $('#' + px + 'To').value); });
+  $('#' + px + 'Pre').addEventListener('change', function(){
+    var v = $('#' + px + 'Pre').value;
+    if(!v){ st.ym = null; redraw(); return; }
     periodPresets().forEach(function(p){ if(p.id === v) set(p.from, p.to); });
   });
-  $('#prXl').addEventListener('click', function(){ exportModel(periodReportModel(st), 'xlsx'); });
-  $('#prPdf').addEventListener('click', function(){ exportModel(periodReportModel(st), 'pdf'); });
+  $('#' + px + 'Xl').addEventListener('click', function(){ exportModel(model(st), 'xlsx'); });
+  $('#' + px + 'Pdf').addEventListener('click', function(){ exportModel(model(st), 'pdf'); });
 }
 
 /* turnover for the report period, with the 12 months up to its end for context */
@@ -4075,7 +4042,22 @@ function renderMedical(mode){
 
   var cat = state.medCat;
   if(cat !== 'all' && MED_CATS.indexOf(cat) < 0) cat = state.medCat = 'all';
-  html += '<div class="cat-tabs" id="catTabs"><div class="cat-tab' + (cat === 'all' ? ' active' : '') + '" data-cat="all">الكل <span class="n">' + fmtNum(M.total) + '</span></div>' +
+  /* HR and admin get the licence registers (numbers, insurance, pay type, attachments) in the same page */
+  var hrMed = (S.role === 'hr' || S.role === 'admin') && HR_STATE === 'ready';
+  var tabsHTML = function(){ return '<div class="cat-tabs" id="catTabs"><div class="cat-tab' + (cat === 'all' ? ' active' : '') + '" data-cat="all">الكل <span class="n">' + fmtNum(M.total) + '</span></div>' +
+    MED_CATS.map(function(c){ return '<div class="cat-tab' + (cat === c ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + ' <span class="n">' + fmtNum(M.byCat[c].length) + '</span></div>'; }).join('') + '</div>'; };
+  var wireTabs = function(){
+    $all('#catTabs .cat-tab, .summary-card').forEach(function(t){
+      t.addEventListener('click', function(){ state.medCat = t.getAttribute('data-cat'); renderMedical(mode); window.scrollTo(0, 0); });
+    });
+  };
+  if(hrMed && cat === 'أطباء'){
+    $('#view').innerHTML = tabsHTML() + '<div id="licBody"></div>';
+    wireTabs();
+    renderDoctorsPart();
+    return;
+  }
+  html += tabsHTML();
     MED_CATS.map(function(c){ return '<div class="cat-tab' + (cat === c ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + ' <span class="n">' + fmtNum(M.byCat[c].length) + '</span></div>'; }).join('') + '</div>';
 
   if(cat === 'all'){
@@ -4095,6 +4077,10 @@ function renderMedical(mode){
     if(mode === 'all'){
       html += '<div class="panel"><h3>حالة الترخيص حسب الفئة</h3><div class="panel-sub">مرخّصون مقابل غير مرخّصين</div>' + chartBox('chMedStat', 'short') + '</div>';
     }
+    if(hrMed){
+      var orphan = MED.filter(function(d){ return MED_CATS.indexOf(medCatOf(d)) < 0; }).length;
+      if(orphan) html += '<div class="panel"><h3>سجلات تراخيص خارج الفئات الخمس</h3><div class="panel-sub" id="nurCount"></div><div id="nurChips"></div><div id="nurRows"></div></div>';
+    }
   } else {
     var list2 = M.byCat[cat], lic2 = list2.filter(clinLicensedNow), unlic2 = list2.filter(function(c){ return !clinLicensedNow(c); });
     var byBranch = sortedEntries(groupCount(list2, function(c){ return c.branch; }));
@@ -4106,12 +4092,16 @@ function renderMedical(mode){
       '<div class="panel"><h3>فرع الترخيص (بين المرخّصين)</h3>' + barListHTML(byLic, { showShare: true, color: 'var(--accent)' }) + '</div></div>';
     html += '<div class="panel"><h3>تراخيص ' + esc(cat) + ' التي تنتهي خلال ١٢ شهرًا</h3><div class="panel-sub">للمرخّصين حاليًا فقط</div>' + chartBox('chMedExp', 'short') + '</div>';
     var rows = list2.slice().sort(function(a, b){ return (a.name || '').localeCompare(b.name || '', 'ar'); });
-    html += '<div class="panel"><h3>التفاصيل</h3><div class="panel-sub">' + fmtNum(rows.length) + ' — ' + esc(cat) + '</div><div class="table-wrap panel-scroll"><table><thead><tr>' +
-      '<th>الاسم</th><th>المسمى / التخصص</th><th>فرع العمل</th><th>حالة الترخيص</th><th>فرع الترخيص</th>' + (cat === 'أطباء' ? '<th>الجهة</th>' : '') + '<th>المرفقات</th></tr></thead><tbody>' +
-      rows.map(function(c, ri){
-        return '<tr><td class="name-cell">' + esc(c.name) + (c.name_match ? '<span class="sub" title="' + esc(c.name_match) + '">مطابقة تقريبية</span>' : '') + (cat === 'أطباء' ? xpBtnHTML(c, ri) : '') + '</td><td>' + esc(c.job_title || '—') + '</td><td>' + esc(c.branch || '—') + '</td>' +
-          '<td>' + clinBadge(c) + '</td><td>' + esc(c.license_branch || '—') + '</td>' + (cat === 'أطباء' ? '<td>' + esc(c.employer || '—') + '</td>' : '') + '<td>' + clinLinks(c) + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+    if(hrMed){
+      html += '<div class="panel"><h3>سجل تراخيص وتصنيفات ' + esc(cat) + '</h3><div class="panel-sub" id="nurCount"></div><div id="nurChips"></div><div id="nurRows"></div></div>';
+    } else {
+      html += '<div class="panel"><h3>التفاصيل</h3><div class="panel-sub">' + fmtNum(rows.length) + ' — ' + esc(cat) + '</div><div class="table-wrap panel-scroll"><table><thead><tr>' +
+        '<th>الاسم</th><th>المسمى / التخصص</th><th>فرع العمل</th><th>حالة الترخيص</th><th>فرع الترخيص</th>' + (cat === 'أطباء' ? '<th>الجهة</th>' : '') + '<th>المرفقات</th></tr></thead><tbody>' +
+        rows.map(function(c, ri){
+          return '<tr><td class="name-cell">' + esc(c.name) + (c.name_match ? '<span class="sub" title="' + esc(c.name_match) + '">مطابقة تقريبية</span>' : '') + (cat === 'أطباء' ? xpBtnHTML(c, ri) : '') + '</td><td>' + esc(c.job_title || '—') + '</td><td>' + esc(c.branch || '—') + '</td>' +
+            '<td>' + clinBadge(c) + '</td><td>' + esc(c.license_branch || '—') + '</td>' + (cat === 'أطباء' ? '<td>' + esc(c.employer || '—') + '</td>' : '') + '<td>' + clinLinks(c) + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
   }
 
   var out = M.unlinked.filter(function(u){ return u.job_title; }), unk = M.unlinked.filter(function(u){ return !u.job_title; });
@@ -4123,9 +4113,9 @@ function renderMedical(mode){
   }
   $('#view').innerHTML = html;
 
-  $all('#catTabs .cat-tab, .summary-card').forEach(function(t){
-    t.addEventListener('click', function(){ state.medCat = t.getAttribute('data-cat'); renderMedical(mode); window.scrollTo(0, 0); });
-  });
+  wireTabs();
+  if(hrMed && cat !== 'all'){ state.nurCat = cat; drawNurRegister(); }
+  if(hrMed && cat === 'all' && $('#nurRows')){ state.nurCat = '__none'; drawNurRegister(); }
   if(cat === 'all'){
     expiryChart('chMedExp', M.list, true);
     if(mode === 'all'){
@@ -4139,8 +4129,9 @@ function renderMedical(mode){
     if(cat === 'أطباء') wireXp($('#view'), rows, 7);
   }
 }
-RENDERERS.medlic = function(){ renderMedical('lic'); };
-RENDERERS.medall = function(){ renderMedical('all'); };
+RENDERERS.medlic = function(){ renderMedical('all'); };
+RENDERERS.medall = RENDERERS.medlic;
+RENDERERS.licenses = RENDERERS.medlic;
 
 /* ============================================================
    Admin pages: monthly finance tab and the data manager.
@@ -4159,6 +4150,55 @@ async function writeDatasets(map, source){
 }
 
 /* ---------------- Monthly finance tab ---------------- */
+/* the finance report period follows the selected month until dates are picked by hand */
+function finRange(){
+  var st = state.finSt || (state.finSt = {});
+  if(st.ym !== state.finYm){ var b = monthBounds(state.finYm); st.from = b.from; st.to = b.to; st.ym = state.finYm; st.custom = false; }
+  return st;
+}
+function finReportModel(st){
+  var D = DATA || {}, f = st.from, t = st.to;
+  var inR = function(iso){ return !!(iso && parseISO(iso) && iso >= f && iso <= t); };
+  var F = SR.buildFinance(D, todayISO()), a = f.slice(0, 7), b = t.slice(0, 7);
+  var months = F.filter(function(x){ return x.ym >= a && x.ym <= b && !x.future; });
+  var sum = function(k){ return months.reduce(function(s, x){ return s + (x[k] || 0); }, 0); };
+  var inc = (D.salary_increases || []).filter(function(s){ return inR(s.end_contract); });
+  var eos = (D.end_contracts || []).filter(function(e){ return inR(e.end_date); });
+  var last = months.length ? months[months.length - 1] : null;
+  var PT = payrollTotals();
+  var incAmt = inc.reduce(function(s, x){ return s + (increaseStatus(x.notes).cls === 'danger' ? 0 : (x.increase_amount || 0)); }, 0);
+  var monthRows = months.map(function(x){ return [SR.ymLabel(x.ym), Math.round(x.payroll || 0), Math.round(x.hire_pay || 0), Math.round(x.exit_pay || 0), Math.round(x.eos || 0), x.incr_count, x.incr_amount]; });
+  if(monthRows.length > 1){ var tr = ['الإجمالي', null, Math.round(sum('hire_pay')), Math.round(sum('exit_pay')), Math.round(sum('eos')), sum('incr_count'), sum('incr_amount')]; tr.cls = 'total'; monthRows.push(tr); }
+  var snap = [['الرواتب الثابتة (عقود أساسية)', PT.fixed], ['رواتب العقود الأخرى', PT.other]];
+  PT.invRows.forEach(function(x){ snap.push(['فاتورة ' + x.company + ' (رواتب ' + fmtNum(x.salary, 2) + ')', x.amount]); });
+  if(PT.MI.length) snap.push(['ناقص رواتب موظفي الفواتير (محسوبة ضمن العقود الأخرى)', -PT.invSal]);
+  var g = ['الإجمالي الكلي الشهري', PT.grand]; g.cls = 'total'; snap.push(g);
+  snap.push(['التأمينات الاجتماعية GOSI (ضمن الرواتب الأساسية)', PT.gosi]);
+  return {
+    title: 'التقرير المالي لفترة محددة', file: 'Dentera_Finance_Report_' + f + '_' + t,
+    sub: 'الفترة من ' + isoTxt(f) + ' إلى ' + isoTxt(t),
+    kpis: [
+      ['إجمالي الرواتب آخر الفترة', last ? fmtNum(last.payroll) : '—', last ? SR.ymLabel(last.ym) : 'لا توجد أشهر منتهية في الفترة', null, 'c-accent'],
+      ['رواتب التعيينات الجديدة', fmtNum(sum('hire_pay')), 'مجموع رواتب من انضموا في الفترة', null, 'c-ok'],
+      ['رواتب المغادرين', fmtNum(sum('exit_pay')), 'كانت تُصرف قبل المغادرة', null, ''],
+      ['مستحقات نهاية الخدمة', fmtNum(eos.reduce(function(s, e){ return s + (e.amount || 0); }, 0)), eos.length + ' عقدًا منتهيًا في الفترة', null, eos.length ? 'c-warn' : ''],
+      ['الزيادات المستحقة', fmtNum(incAmt), inc.length + ' زيادة عند تجديد العقد في الفترة', null, inc.length ? 'c-warn' : ''],
+      ['الإجمالي الكلي الشهري الحالي', fmtNum(PT.grand, 2), 'حسب آخر تحديث لبيانات الموظفين، والفواتير بإجمالي مبلغها', null, '']
+    ],
+    notes: ['أرقام الأشهر السابقة تقديرية: تُحسب بالرواتب المسجلة حاليًا لكل موظف ولمن غادروا.'],
+    tables: [
+      { title: 'الحركة المالية شهريًا', sheet: 'شهريًا', head: ['الشهر', 'إجمالي الرواتب', 'رواتب التعيينات', 'رواتب المغادرين', 'نهاية الخدمة', 'عدد الزيادات', 'قيمة الزيادات'],
+        rows: monthRows, num: [1, 2, 3, 4, 5, 6], widths: [16, 16, 16, 16, 15, 12, 14] },
+      { title: 'الزيادات المستحقة في الفترة', sheet: 'الزيادات', head: ['الاسم', 'المسمى', 'الراتب قبل', 'النسبة', 'قيمة الزيادة', 'الراتب بعد', 'تاريخ التجديد', 'الحالة'],
+        rows: inc.slice().sort(function(x, y){ return x.end_contract < y.end_contract ? -1 : 1; }).map(function(s){ return [s.name, s.job_title, s.total, Math.round((s.increase_pct || 0) * 1000) / 10, s.increase_amount, s.new_total, isoTxt(s.end_contract), increaseStatus(s.notes).text]; }),
+        num: [2, 3, 4, 5], pct: [3], dec: { 3: 1 }, widths: [28, 24, 12, 9, 12, 12, 15, 14] },
+      { title: 'مستحقات نهاية الخدمة في الفترة', sheet: 'نهاية الخدمة', head: ['الاسم', 'المسمى', 'الجنسية', 'تاريخ الانتهاء', 'السبب', 'المستحقات'],
+        rows: eos.slice().sort(function(x, y){ return x.end_date < y.end_date ? -1 : 1; }).map(function(e){ return [e.name, e.job_title, e.nationality, isoTxt(e.end_date), e.reason, e.amount]; }),
+        num: [5], widths: [28, 22, 12, 15, 34, 12] },
+      { title: 'ملخص الرواتب الشهرية الحالي', sheet: 'ملخص الرواتب', head: ['البند', 'المبلغ (ر.س)'], rows: snap, num: [1], dec: { 1: 2 }, widths: [52, 16] }
+    ]
+  };
+}
 RENDERERS.hrfin = function(){
   var F = SR.buildFinance(DATA, todayISO()), cur = todayISO().slice(0, 7);
   var hist = F.filter(function(f){ return !f.future; }), byYm = {};
@@ -4176,8 +4216,28 @@ RENDERERS.hrfin = function(){
   }
   chips += '</div>';
   var fut = F.filter(function(x){ return x.ym >= cur; }).slice(0, 13);
+  var fst = finRange();
+  /* salary increases (moved here from the old growth page) */
+  var iSt = INCR.map(function(x){ return increaseStatus(x.notes); });
+  var iTot = sumBy(INCR, function(x){ return x.increase_amount; });
+  var iRows = INCR.slice().sort(function(a, b){ var da = a.end_contract || '', db = b.end_contract || ''; return da > db ? -1 : da < db ? 1 : b.increase_amount - a.increase_amount; });
+  var incHTML =
+    '<div class="sec-row"><div class="sec-title">الزيادات</div><span class="sec-sub">' + fmtNum(INCR.length) + ' زيادة مسجلة · نُفذت ' + fmtNum(iSt.filter(function(s){ return s.cls === 'ok'; }).length) +
+      ' · قيد التنفيذ ' + fmtNum(iSt.filter(function(s){ return s.cls === 'warn'; }).length) + ' · أُلغيت ' + fmtNum(iSt.filter(function(s){ return s.cls === 'danger'; }).length) + ' · الإجمالي ' + fmtNum(iTot) + ' ر.س</span></div>' +
+    '<div class="grid-ov">' +
+      '<div class="panel"><h3>سجل الزيادات</h3><div class="panel-sub">الأحدث تجديدًا أولًا</div>' +
+        '<div class="table-wrap panel-scroll" style="max-height:420px"><table><thead><tr><th>الاسم</th><th class="num">قبل</th><th class="num">الزيادة</th><th class="num">بعد</th><th>التجديد</th><th>الحالة</th></tr></thead><tbody>' +
+        (iRows.length ? iRows.map(function(x){
+          var s = increaseStatus(x.notes);
+          return '<tr><td class="name-cell">' + esc(x.name) + (x.job_title ? '<div class="cell-sub">' + esc(x.job_title) + '</div>' : '') + '</td>' +
+            '<td class="num">' + fmtNum(x.total) + '</td><td class="num">' + fmtNum(x.increase_amount) + (x.increase_pct ? '<div class="cell-sub">' + fmtNum(x.increase_pct * 100, 1) + '%</div>' : '') + '</td>' +
+            '<td class="num">' + fmtNum(x.new_total) + '</td><td>' + (x.end_contract ? fmtDate(x.end_contract) : '—') + '</td><td><span class="badge ' + s.cls + '">' + esc(s.text) + '</span></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="empty-state">لا توجد زيادات مسجلة</td></tr>') +
+        '</tbody></table></div></div>' +
+      '<div class="panel"><h3>الزيادات المستحقة في الأشهر القادمة</h3><div class="panel-sub">قيمة الزيادات المرتبطة بتجديد العقود، من ' + esc(SR.ymLabel(cur)) + '</div>' + chartBox('chIncr') + '</div>' +
+    '</div>';
   $('#view').innerHTML =
-    chips +
+    chips + periodBarHTML(fst, 'fr') +
     '<div class="note-box">تُحسب الأرقام بالرواتب المسجلة حاليًا لكل موظف ولمن غادروا، لذلك تعدّ تقديرية للأشهر السابقة. تعويضات نهاية الخدمة تؤخذ من المبلغ المسجل في ورقة العقود المنتهية.</div>' +
     '<div class="kpi-row">' +
       kpi('إجمالي رواتب الموظفين', fmtNum(f.payroll), deltaHTML(p ? f.payroll - p.payroll : null, '') + ' عن الشهر السابق', 'c-accent', 'ر.س') +
@@ -4191,7 +4251,8 @@ RENDERERS.hrfin = function(){
       '<div class="panel"><h3>إجمالي رواتب الموظفين</h3><div class="panel-sub">نهاية كل شهر، ريال سعودي</div>' + chartBox('chPay') + '</div>' +
       '<div class="panel"><h3>مستحقات نهاية الخدمة</h3><div class="panel-sub">المبالغ المسجلة في شهر انتهاء العقد</div>' + chartBox('chEos') + '</div>' +
     '</div>' +
-    '<div class="panel"><h3>الزيادات المستحقة في الأشهر القادمة</h3><div class="panel-sub">قيمة الزيادات المرتبطة بتجديد العقود، من ' + esc(SR.ymLabel(cur)) + '</div>' + chartBox('chIncr', 'short') + '</div>';
+    incHTML;
+  wirePeriodBar(fst, 'fr', function(){ RENDERERS.hrfin(); }, finReportModel);
   $all('#finTabs .subtab:not(.off)').forEach(function(el){ el.addEventListener('click', function(){ state.finYm = el.getAttribute('data-ym'); RENDERERS.hrfin(); }); });
   $all('#finYears .subtab').forEach(function(el){
     el.addEventListener('click', function(){
@@ -5115,15 +5176,14 @@ var ROUTES = [
   { id:'overview',  group:'home', tier:'hr',          hash:'hr-overview',  label:'نظرة عامة',              sub:'أعداد الموظفين والتوطين والتصنيفات والتنبيهات، ودليل الموظفين للأدمن',
     alias:{ 'hr-workforce':{ ov:'summary' }, 'hr-directory':{ ov:'directory' } } },
   { id:'monthly',   group:'home', tier:'hr',     hash:'monthly',         label:'التقارير الشهرية',      sub:'كل شهر على حدة، وتقارير لأي فترة مع التصدير، والدوران الوظيفي، والانحراف مع التأمينات' },
-  { id:'licenses',  group:'medical', tier:'hr',          hash:'hr-licenses',  label:'الأطباء والتراخيص',      sub:'الأطباء والتمريض والكوادر: التراخيص وتأمين الأخطاء الطبية وطريقة الصرف والتنبيهات',
-    alias:{ 'hr-doctors':{ lic:'doctors' } } },
-  { id:'medlic',    group:'medical', tier:'public', hash:'medical',         label:'الكوادر المرخّصة',       sub:'الأطباء والتمريض والصحة العامة والأشعة والتعقيم — المرخّصون فقط' },
-  { id:'medall',    group:'medical', tier:'public', hash:'medical-all',     label:'كل الكوادر الطبية',      sub:'المرخّصون وغير المرخّصين: الأعداد والفروع وحالة الترخيص' },
+  { id:'medlic',    group:'medical', tier:'public', hash:'medical',         label:'الكوادر الطبية',         sub:'الأطباء والتمريض والصحة العامة والأشعة والتعقيم: الأعداد والفروع والتراخيص، وسجلات التراخيص والتأمين لمستخدمي الموارد البشرية' },
+  { id:'licenses',  group:'medical', tier:'hr',     hash:'hr-licenses',     label:'الكوادر الطبية', redirect:'medlic', cat:'أطباء', alias:{ 'hr-doctors':{} } },
+  { id:'medall',    group:'medical', tier:'public', hash:'medical-all',     label:'الكوادر الطبية', redirect:'medlic' },
   { id:'contracts', group:'staff', tier:'admin',       hash:'hr-contracts', label:'العقود',                 sub:'العقود القريبة الانتهاء والمنتهية والمتدربون' },
   { id:'attendance',group:'staff', tier:'hr',          hash:'hr-attendance',label:'الحضور والإجازات',       sub:'الحضور اليومي والالتزام الشهري والإجازات والغياب' },
-  { id:'growth',    group:'staff', tier:'admin',       hash:'hr-growth',    label:'الزيادات والدورات',      sub:'سجل الزيادات الشهرية والدورات التدريبية' },
+  { id:'growth',    group:'staff', tier:'admin',       hash:'hr-growth',    label:'الدورات التدريبية',      sub:'الدورات التدريبية وساعات التدريب لكل موظف' },
   { id:'payroll',   group:'money', tier:'admin',       hash:'hr-payroll',   label:'الرواتب',               sub:'إجمالي الرواتب وتفاصيلها حسب البند والفرع' },
-  { id:'hrfin',     group:'money', tier:'admin',       hash:'hr-finance',   label:'التقرير المالي الشهري',  sub:'رواتب كل شهر ومستحقات نهاية الخدمة والزيادات' },
+  { id:'hrfin',     group:'money', tier:'admin',       hash:'hr-finance',   label:'التقرير المالي',  sub:'الرواتب الشهرية والزيادات ومستحقات نهاية الخدمة، مع تقارير لأي فترة وتصديرها' },
   { id:'docs',      group:'docs', tier:'admin',       hash:'docs',         label:'المستندات الرسمية',       sub:'نماذج الموارد البشرية: تعبئة وتوقيع وتصدير PDF وWord' },
   { id:'data',      group:'admin', tier:'admin',    hash:'data',         label:'إدارة البيانات',          sub:'رفع ملف الإكسل وتعديل البيانات — يتحدّث الموقع للجميع فورًا' },
   { id:'users',     group:'admin', tier:'admin',    hash:'users',        label:'المستخدمون',              sub:'إضافة مستخدمين وتحديد صلاحياتهم' },
@@ -5132,7 +5192,7 @@ var ROUTES = [
 ];
 var GROUPS = { home:'الرئيسية', medical:'الكوادر الطبية', staff:'الموظفون والعقود', money:'المالية', docs:'المستندات', admin:'الإدارة', me:'الحساب', auth:'الموارد البشرية' };
 /* pages whose top-bar search looks people up in the staff directory (admin) */
-var DIR_SEARCH = { overview:1, licenses:1, payroll:1, contracts:1, growth:1, hrfin:1, docs:1 };
+var DIR_SEARCH = { overview:1, payroll:1, contracts:1, growth:1, hrfin:1, docs:1 };
 function routeById(id){ return ROUTES.filter(function(r){ return r.id === id; })[0]; }
 function routeByHash(h){
   return ROUTES.filter(function(r){ return r.hash === h; })[0] ||
@@ -5144,7 +5204,7 @@ function applyHashAlias(h){
   if(!r || r.hash === h || !r.alias) return false;
   var a = r.alias[h] || {};
   if(a.ov) state.ovSub = a.ov;
-  if(a.lic) state.licSub = a.lic;
+  if(a.lic) state.medCat = 'أطباء';
   return true;
 }
 function signedIn(){ return !!(S.user && (S.role === 'hr' || S.role === 'admin')); }
@@ -5160,6 +5220,7 @@ function needsHrData(r){ return (r.tier === 'hr' || r.tier === 'admin') && r.id 
 function renderNav(){
   var html = '', last = '';
   ROUTES.forEach(function(r){
+    if(r.redirect) return;
     if(r.id === 'login'){ if(S.user) return; }
     else if(!canSee(r)) return;
     if(r.group !== last){
@@ -5168,7 +5229,7 @@ function renderNav(){
     }
     var count = null;
     if(S.role === 'admin' && HR_STATE === 'ready'){
-      if(r.id === 'licenses') count = ALERTS.filter(function(a){ return a.tab === 'licenses'; }).length;
+      if(r.id === 'medlic') count = ALERTS.filter(function(a){ return a.tab === 'licenses'; }).length;
       if(r.id === 'contracts') count = ALERTS.filter(function(a){ return a.tab === 'contracts'; }).length;
     }
     html += '<button class="nav-item' + (r.id === state.tab ? ' active' : '') + (count ? ' has-alert' : '') + (r.id === 'login' ? ' locked' : '') + '" data-tab="' + r.id + '">' +
@@ -5233,6 +5294,10 @@ function deniedHTML(adminOnly){
 
 function goTab(id, fromHash){
   var r = routeById(id) || routeById('medlic');
+  if(r.redirect){                       // old pages (#hr-licenses, #medical-all) now live inside the medical page
+    if(r.cat) state.medCat = r.cat;
+    r = routeById(r.redirect); fromHash = false;
+  }
   if(state.tab !== r.id && ED && edChanges() && r.id !== 'data'){ ED = null; }
   if(r.tier !== 'public' && !S.user && r.id !== 'login'){ state.wanted = r.id; state.loginNote = 'سجّل الدخول لفتح «' + r.label + '».'; }
   else if(r.id === 'login' && !state.wanted){ state.loginNote = ''; }
