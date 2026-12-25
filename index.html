@@ -351,6 +351,13 @@ details.panel.pr-more{margin:0 0 10px}
 .pr-alert>.panel{border:1.5px solid var(--danger);box-shadow:none}
 .pr-alert>.panel h3{color:var(--danger)}
 tr.total td{font-weight:700;background:var(--surface-alt)}
+.grid-ov{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+.grid-ov>.panel{margin-bottom:0}
+@media (max-width:1100px){.grid-ov{grid-template-columns:1fr}}
+.cell-sub{font-size:11.5px;font-weight:400;color:var(--ink-faint);margin-top:2px;white-space:normal}
+.al-types{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.al-type{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--grid);color:var(--ink-soft)}
+.al-type b{color:var(--ink);margin-inline-start:2px}
 .ent-list{margin:0;padding-inline-start:22px;font-size:13px}
 .ent-list li{padding:6px 0;border-bottom:1px solid var(--grid)}
 .ent-list li:last-child{border-bottom:0}
@@ -417,6 +424,12 @@ tr.total td{font-weight:700;background:var(--surface-alt)}
   .footer-credit{padding-inline:max(16px,env(safe-area-inset-right,0px))}
   .search-wrap{width:100%;order:9}
   .kpi-value{font-size:21px}
+}
+@media (max-width:620px){
+  .kpi-row,.kpi-row.k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 13px}
+  .kpi-note{font-size:11px}
+  .kpi-value{font-size:19px}
 }
 .scrim{display:none}
 @media (max-width:860px){ .scrim.show{display:block;position:fixed;inset:0;background:var(--overlay);z-index:15} }
@@ -2329,18 +2342,18 @@ RENDERERS.payroll = function(){
     '</div>'+
     '<div class="grid-2">'+
       '<div class="panel"><h3>الرواتب التي تُصرف نقدًا</h3><div class="panel-sub">'+fmtNum(OC_CASH.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_CASH_SALARY)+' ر.س</div>'+
-        '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
+        '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>نوع العقد</th><th>الفرع</th><th class="num">الراتب</th></tr></thead><tbody>'+
         OC_CASH.slice().sort(function(a,b){return b.salary-a.salary;}).map(function(o){
-          return '<tr><td class="name-cell">'+esc(o.name)+'</td><td>'+esc(o.job_title||'—')+'</td>'+
+          return '<tr><td class="name-cell">'+esc(o.name)+(o.job_title ? '<div class="cell-sub">'+esc(o.job_title)+'</div>' : '')+'</td>'+
             '<td><span class="badge warn">'+esc(o.contract_type||'—')+'</span></td><td>'+esc(o.branch||'—')+'</td>'+
             '<td class="num">'+fmtNum(o.salary)+'</td></tr>';
         }).join('')+'</tbody></table></div>'+
       '</div>'+
-      '<div class="panel"><h3>الفواتير الشهرية</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا — رواتب '+fmtNum(TOTAL_INVOICE_SALARY, 2)+' ر.س'+(MI.length ? ' · إجمالي الفواتير '+fmtNum(invTotal, 2)+' ر.س' : '')+'</div>'+
+      '<div class="panel"><h3>موظفو شركات التوظيف</h3><div class="panel-sub">'+fmtNum(OC_INVOICE.length)+' موظفًا تُدفع رواتبهم عبر الفواتير الشهرية — رواتب '+fmtNum(TOTAL_INVOICE_SALARY, 2)+' ر.س</div>'+
 
-        '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المسمى</th><th>نوع العقد</th><th>الفرع</th><th>الراتب</th></tr></thead><tbody>'+
+        '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>نوع العقد</th><th>الفرع</th><th class="num">الراتب</th></tr></thead><tbody>'+
         OC_INVOICE.slice().sort(function(a,b){return b.salary-a.salary;}).map(function(o){
-          return '<tr><td class="name-cell">'+esc(o.name)+'</td><td>'+esc(o.job_title||'—')+'</td>'+
+          return '<tr><td class="name-cell">'+esc(o.name)+(o.job_title ? '<div class="cell-sub">'+esc(o.job_title)+'</div>' : '')+'</td>'+
             '<td><span class="badge muted">'+esc(o.contract_type||'—')+'</span></td><td>'+esc(o.branch||'—')+'</td>'+
             '<td class="num">'+fmtNum(o.salary)+'</td></tr>';
         }).join('')+'</tbody></table></div>'+
@@ -2687,23 +2700,24 @@ function renderOverviewSummary(){
         '<div class="kpi-note">' + (admin ? 'تراخيص وتأمين وعقود قريبة الانتهاء' : 'تراخيص وتأمين وتصنيفات مهنية') + '</div></div>' +
     '</div>' +
 
+    '<div class="grid-ov">' +
     '<div class="panel" id="clsPanel"><h3>التصنيفات</h3><div class="panel-sub" id="clsSub"></div>' +
       chipsHTML('clsTabs', CLS_SUBS.map(function(s){ return { id:s.id, label:s.label }; }), state.wfSub) +
       '<div id="clsBody"></div>' +
     '</div>' +
 
     '<div class="panel" id="alertsPanel">' +
-      '<h3>تنبيهات تحتاج متابعة</h3><div class="panel-sub">أقرب ' + fmtNum(top.length) + ' تنبيهًا من أصل ' + fmtNum(vis.length) + ' — مرتبة حسب الأقرب انتهاءً، والضغط على أي سطر يفتح صفحته</div>' +
-      (top.length ? '<div class="table-wrap"><table><thead><tr><th>النوع</th><th>الاسم</th><th>التفاصيل</th><th>الحالة</th></tr></thead><tbody>' +
+      '<h3>تنبيهات تحتاج متابعة</h3>' + alertTypesHTML(vis) + '<div class="panel-sub">أقرب ' + fmtNum(top.length) + ' تنبيهًا من أصل ' + fmtNum(vis.length) + ' — مرتبة حسب الأقرب انتهاءً، والضغط على أي سطر يفتح صفحته</div>' +
+      (top.length ? '<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>' +
         top.map(function(a){
           var s = expiryStatus(a.days);
           return '<tr class="alert-row" data-idx="' + ALERTS.indexOf(a) + '" style="cursor:pointer">' +
+            '<td class="name-cell">' + esc(a.name) + (a.detail ? '<div class="cell-sub">' + esc(a.detail) + '</div>' : '') + '</td>' +
             '<td><span class="badge accent">' + esc(a.cat) + '</span></td>' +
-            '<td class="name-cell">' + esc(a.name) + '</td>' +
-            '<td>' + esc(a.detail || '—') + '</td>' +
             '<td><span class="badge ' + s.cls + '"><i class="dot"></i>' + (a.days === -999 ? 'غير ساري' : s.text) + '</span></td></tr>';
         }).join('') + '</tbody></table></div>'
       : '<div class="empty-state">لا توجد تنبيهات حالية 👍</div>') +
+    '</div>' +
     '</div>';
 
   wireChips('clsTabs', function(v){ state.wfSub = v; renderClassification(); });
@@ -2713,6 +2727,13 @@ function renderOverviewSummary(){
   });
 }
 
+/* one chip per alert type: how many, worst first */
+function alertTypesHTML(vis){
+  var m = {}, order = [];
+  vis.forEach(function(a){ if(!m[a.cat]){ m[a.cat] = 0; order.push(a.cat); } m[a.cat]++; });
+  if(!order.length) return '';
+  return '<div class="al-types">' + order.map(function(c){ return '<span class="al-type">' + esc(c) + ' <b class="num">' + fmtNum(m[c]) + '</b></span>'; }).join('') + '</div>';
+}
 function renderOverviewDirectory(){
   var branches = Array.from(new Set(DIR_ALL.map(function(p){ return p.branch; }).filter(Boolean))).sort();
   var depts = Array.from(new Set(DIR_ALL.map(function(p){ return p.department; }).filter(Boolean))).sort();
@@ -4144,12 +4165,19 @@ RENDERERS.hrfin = function(){
   F.forEach(function(f){ byYm[f.ym] = f; });
   if(!state.finYm || !byYm[state.finYm] || byYm[state.finYm].future) state.finYm = byYm[SR.ymAdd(cur, -1)] ? SR.ymAdd(cur, -1) : cur;
   var f = byYm[state.finYm], p = byYm[SR.ymAdd(state.finYm, -1)];
-  var chips = hist.slice(-18).map(function(h){
-    return '<div class="subtab' + (h.ym === state.finYm ? ' active' : '') + '" data-ym="' + h.ym + '">' + esc(ymShort(h.ym)) + '</div>';
-  }).join('');
+  var fyr = state.finYm.slice(0, 4), fyears = [];
+  hist.forEach(function(h){ var y = h.ym.slice(0, 4); if(fyears.indexOf(y) < 0) fyears.push(y); });
+  var chips = '<div class="subtabs" id="finYears">' + fyears.map(function(y){
+    return '<div class="subtab' + (y === fyr ? ' active' : '') + '" data-year="' + y + '"><span class="num">' + y + '</span></div>';
+  }).join('') + '</div><div class="month-strip" id="finTabs">';
+  for(var fi = 1; fi <= 12; fi++){
+    var fym = fyr + '-' + String(fi).padStart(2, '0'), fe = byYm[fym], fok = fe && !fe.future;
+    chips += '<div class="subtab' + (fym === state.finYm ? ' active' : '') + (fok ? '' : ' off') + '" data-ym="' + fym + '"' + (fok ? '' : ' aria-disabled="true"') + '>' + AR_MONTHS[fi - 1] + '</div>';
+  }
+  chips += '</div>';
   var fut = F.filter(function(x){ return x.ym >= cur; }).slice(0, 13);
   $('#view').innerHTML =
-    '<div class="subtabs" id="finTabs">' + chips + '</div>' +
+    chips +
     '<div class="note-box">تُحسب الأرقام بالرواتب المسجلة حاليًا لكل موظف ولمن غادروا، لذلك تعدّ تقديرية للأشهر السابقة. تعويضات نهاية الخدمة تؤخذ من المبلغ المسجل في ورقة العقود المنتهية.</div>' +
     '<div class="kpi-row">' +
       kpi('إجمالي رواتب الموظفين', fmtNum(f.payroll), deltaHTML(p ? f.payroll - p.payroll : null, '') + ' عن الشهر السابق', 'c-accent', 'ر.س') +
@@ -4164,7 +4192,14 @@ RENDERERS.hrfin = function(){
       '<div class="panel"><h3>مستحقات نهاية الخدمة</h3><div class="panel-sub">المبالغ المسجلة في شهر انتهاء العقد</div>' + chartBox('chEos') + '</div>' +
     '</div>' +
     '<div class="panel"><h3>الزيادات المستحقة في الأشهر القادمة</h3><div class="panel-sub">قيمة الزيادات المرتبطة بتجديد العقود، من ' + esc(SR.ymLabel(cur)) + '</div>' + chartBox('chIncr', 'short') + '</div>';
-  $all('#finTabs .subtab').forEach(function(el){ el.addEventListener('click', function(){ state.finYm = el.getAttribute('data-ym'); RENDERERS.hrfin(); }); });
+  $all('#finTabs .subtab:not(.off)').forEach(function(el){ el.addEventListener('click', function(){ state.finYm = el.getAttribute('data-ym'); RENDERERS.hrfin(); }); });
+  $all('#finYears .subtab').forEach(function(el){
+    el.addEventListener('click', function(){
+      var y = el.getAttribute('data-year'), inY = hist.filter(function(x){ return x.ym.slice(0, 4) === y; });
+      if(inY.length){ state.finYm = inY[inY.length - 1].ym; if(state.finYm === cur && inY.length > 1) state.finYm = inY[inY.length - 2].ym; }
+      RENDERERS.hrfin();
+    });
+  });
   var labels = hist.map(function(h){ return ymShort(h.ym); }), full = hist.map(function(h){ return SR.ymLabel(h.ym); });
   var sel = hist.map(function(h){ return h.ym; }).indexOf(state.finYm);
   var money = function(v){ return fmtNum(v / 1000) + 'k'; };
@@ -4934,7 +4969,7 @@ async function onAuth(u){
   state.wanted = null;
   var cur2 = routeById(state.tab);
   if(cur2 && cur2.id === 'login'){
-    var target = (want && canSee(want)) ? want : routeById('monthly');
+    var target = (want && canSee(want)) ? want : routeById('overview');
     if(S.role === 'none') goTab('account'); else goTab(target.id);
   } else refreshView();
 }
@@ -5077,25 +5112,27 @@ function saveAll(D, source){
    tier: public = anyone · user = any signed-in account · hr = HR login or admin · admin = admin only
    ============================================================ */
 var ROUTES = [
-  { id:'monthly',   group:'reports', tier:'hr',     hash:'monthly',         label:'التقارير الشهرية',      sub:'كل شهر على حدة، وتقارير لأي فترة مع التصدير، والدوران الوظيفي، والانحراف مع التأمينات' },
+  { id:'overview',  group:'home', tier:'hr',          hash:'hr-overview',  label:'نظرة عامة',              sub:'أعداد الموظفين والتوطين والتصنيفات والتنبيهات، ودليل الموظفين للأدمن',
+    alias:{ 'hr-workforce':{ ov:'summary' }, 'hr-directory':{ ov:'directory' } } },
+  { id:'monthly',   group:'home', tier:'hr',     hash:'monthly',         label:'التقارير الشهرية',      sub:'كل شهر على حدة، وتقارير لأي فترة مع التصدير، والدوران الوظيفي، والانحراف مع التأمينات' },
+  { id:'licenses',  group:'medical', tier:'hr',          hash:'hr-licenses',  label:'الأطباء والتراخيص',      sub:'الأطباء والتمريض والكوادر: التراخيص وتأمين الأخطاء الطبية وطريقة الصرف والتنبيهات',
+    alias:{ 'hr-doctors':{ lic:'doctors' } } },
   { id:'medlic',    group:'medical', tier:'public', hash:'medical',         label:'الكوادر المرخّصة',       sub:'الأطباء والتمريض والصحة العامة والأشعة والتعقيم — المرخّصون فقط' },
   { id:'medall',    group:'medical', tier:'public', hash:'medical-all',     label:'كل الكوادر الطبية',      sub:'المرخّصون وغير المرخّصين: الأعداد والفروع وحالة الترخيص' },
-  { id:'overview',  group:'hr', tier:'hr',          hash:'hr-overview',  label:'نظرة عامة',              sub:'أعداد الموظفين والتوطين والتصنيفات والتنبيهات، ودليل الموظفين للأدمن',
-    alias:{ 'hr-workforce':{ ov:'summary' }, 'hr-directory':{ ov:'directory' } } },
-  { id:'licenses',  group:'hr', tier:'hr',          hash:'hr-licenses',  label:'الأطباء والتراخيص',      sub:'الأطباء والتمريض والكوادر: التراخيص وتأمين الأخطاء الطبية وطريقة الصرف والتنبيهات',
-    alias:{ 'hr-doctors':{ lic:'doctors' } } },
-  { id:'attendance',group:'hr', tier:'hr',          hash:'hr-attendance',label:'الحضور والإجازات',       sub:'الحضور اليومي والالتزام الشهري والإجازات والغياب' },
-  { id:'payroll',   group:'hr', tier:'admin',       hash:'hr-payroll',   label:'الرواتب',               sub:'إجمالي الرواتب وتفاصيلها حسب البند والفرع' },
-  { id:'contracts', group:'hr', tier:'admin',       hash:'hr-contracts', label:'العقود',                 sub:'العقود القريبة الانتهاء والمنتهية والمتدربون' },
-  { id:'growth',    group:'hr', tier:'admin',       hash:'hr-growth',    label:'الزيادات والدورات',      sub:'سجل الزيادات الشهرية والدورات التدريبية' },
-  { id:'hrfin',     group:'hr', tier:'admin',       hash:'hr-finance',   label:'التقرير المالي الشهري',  sub:'رواتب كل شهر ومستحقات نهاية الخدمة والزيادات' },
-  { id:'docs',      group:'hr', tier:'admin',       hash:'docs',         label:'المستندات الرسمية',       sub:'نماذج الموارد البشرية: تعبئة وتوقيع وتصدير PDF وWord' },
+  { id:'contracts', group:'staff', tier:'admin',       hash:'hr-contracts', label:'العقود',                 sub:'العقود القريبة الانتهاء والمنتهية والمتدربون' },
+  { id:'attendance',group:'staff', tier:'hr',          hash:'hr-attendance',label:'الحضور والإجازات',       sub:'الحضور اليومي والالتزام الشهري والإجازات والغياب' },
+  { id:'growth',    group:'staff', tier:'admin',       hash:'hr-growth',    label:'الزيادات والدورات',      sub:'سجل الزيادات الشهرية والدورات التدريبية' },
+  { id:'payroll',   group:'money', tier:'admin',       hash:'hr-payroll',   label:'الرواتب',               sub:'إجمالي الرواتب وتفاصيلها حسب البند والفرع' },
+  { id:'hrfin',     group:'money', tier:'admin',       hash:'hr-finance',   label:'التقرير المالي الشهري',  sub:'رواتب كل شهر ومستحقات نهاية الخدمة والزيادات' },
+  { id:'docs',      group:'docs', tier:'admin',       hash:'docs',         label:'المستندات الرسمية',       sub:'نماذج الموارد البشرية: تعبئة وتوقيع وتصدير PDF وWord' },
   { id:'data',      group:'admin', tier:'admin',    hash:'data',         label:'إدارة البيانات',          sub:'رفع ملف الإكسل وتعديل البيانات — يتحدّث الموقع للجميع فورًا' },
   { id:'users',     group:'admin', tier:'admin',    hash:'users',        label:'المستخدمون',              sub:'إضافة مستخدمين وتحديد صلاحياتهم' },
   { id:'account',   group:'me', tier:'user',        hash:'account',      label:'حسابي',                  sub:'بيانات الدخول وتغيير كلمة المرور' },
   { id:'login',     group:'auth', tier:'public',    hash:'login',        label:'دخول الموارد البشرية',    sub:'التقارير الشهرية وبيانات الموارد البشرية للمستخدمين المصرّح لهم' }
 ];
-var GROUPS = { reports:'التقارير', medical:'الكوادر الطبية', hr:'الموارد البشرية', admin:'الإدارة', me:'الحساب', auth:'الموارد البشرية' };
+var GROUPS = { home:'الرئيسية', medical:'الكوادر الطبية', staff:'الموظفون والعقود', money:'المالية', docs:'المستندات', admin:'الإدارة', me:'الحساب', auth:'الموارد البشرية' };
+/* pages whose top-bar search looks people up in the staff directory (admin) */
+var DIR_SEARCH = { overview:1, licenses:1, payroll:1, contracts:1, growth:1, hrfin:1, docs:1 };
 function routeById(id){ return ROUTES.filter(function(r){ return r.id === id; })[0]; }
 function routeByHash(h){
   return ROUTES.filter(function(r){ return r.hash === h; })[0] ||
@@ -5153,8 +5190,8 @@ function updateTopbar(){
   var r = routeById(state.tab) || ROUTES[0];
   $('#viewTitle').textContent = r.label;
   $('#viewSub').textContent = r.sub;
-  var isHr = r.group === 'hr' && r.id !== 'attendance' && S.role === 'admin' && HR_STATE === 'ready';
-  var isMed = r.group === 'medical';
+  var isHr = !!DIR_SEARCH[r.id] && S.role === 'admin' && HR_STATE === 'ready';
+  var isMed = r.tier === 'public' && r.group === 'medical';
   var sw = $('#searchWrap');
   sw.hidden = !(isHr || isMed);
   $('#globalSearch').placeholder = isHr ? 'ابحث عن موظف بالاسم أو رقم الهوية…' : 'ابحث بالاسم…';
@@ -5232,7 +5269,7 @@ function renderView(){
         var gd = $('#gateData'); if(gd) gd.addEventListener('click', function(){ goTab('data'); });
         return;
       }
-    } else if(r.group === 'medical' && PUB_STATE !== 'ready'){
+    } else if(r.tier === 'public' && r.group === 'medical' && PUB_STATE !== 'ready'){
       v.innerHTML = pubStateHTML();
       var gd2 = $('#gateData'); if(gd2) gd2.addEventListener('click', function(){ goTab('data'); });
       return;
@@ -5281,8 +5318,8 @@ function renderShell(){
   $('#alertPill').addEventListener('click', openAlertsPanel);
   $('#globalSearch').addEventListener('input', function(){
     var r = routeById(state.tab);
-    if(r.group === 'medical'){ state.medQuery = this.value; RENDERERS[r.id](); }
-    else if(r.group === 'hr' && S.role === 'admin'){
+    if(r.tier === 'public' && r.group === 'medical'){ state.medQuery = this.value; RENDERERS[r.id](); }
+    else if(DIR_SEARCH[r.id] && S.role === 'admin'){
       state.dirQuery = this.value;
       openDirectorySearch();
     }
