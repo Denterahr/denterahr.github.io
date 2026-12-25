@@ -747,7 +747,7 @@ function extractAll(wb){
     var irow = rows[ir-1] || [];
     for(var ic=0; ic<irow.length; ic++){
       var hv = irow[ic];
-      if(typeof hv !== 'string' || !/^\s*(monthly invoices?|الفواتير الشهرية|فواتير شهرية|فواتير الشهرية)\s*$/i.test(hv)) continue;
+      if(typeof hv !== 'string' || !/^\s*(monthly\s+invoices?|الفواتير\s+الشهري[ةه]|فواتير\s+(ال)?شهري[ةه])\s*$/i.test(hv)) continue;
       for(var jr=ir+1; jr<=rows.length; jr++){
         var co = cell(rows, jr, ic), amt = cell(rows, jr, ic+1);
         if(co===null && amt===null) break;
@@ -2306,15 +2306,24 @@ RENDERERS.payroll = function(){
     ['بدل الطعام', sumFood], ['بدلات إضافية', sumAdditional], ['التأمينات الاجتماعية GOSI', sumGosi]
   ];
   var byBranch = sortedEntries(groupSum(EMP, function(e){return e.branch;}, function(e){return e.total;}));
-  var byOcType = sortedEntries(groupSum(OC_REAL, function(o){return contractTypeLabel(o,'oc');}, function(o){return o.salary;}));
+  /* companies that bill a monthly invoice count at the invoice amount, not their workers' salaries */
+  var invBy = {}; invRows.forEach(function(x){ invBy[String(x.company).trim().toLowerCase()] = x; });
+  var ocKey = function(o){ return String(o.contract_type || '').trim().toLowerCase(); };
+  var byOcType = sortedEntries(groupSum(OC_REAL.filter(function(o){ return !invBy[ocKey(o)]; }), function(o){return contractTypeLabel(o,'oc');}, function(o){return o.salary;}));
+  invRows.forEach(function(x){ byOcType.push([x.company + ' — فاتورة', x.amount]); });
+  byOcType.sort(function(a, b){ return b[1] - a[1]; });
+  var otherWithInv = TOTAL_OTHER_SALARY - invSalCovered + invTotal;
 
   var pctDocs = DOCM.filter(function(d){return d.pay_type==='نسبة شهرية';}).sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
 
   $('#view').innerHTML =
+    (MI.length ? '' : '<div class="status error" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:240px"><b>إجماليات فواتير SMASCO وABDAL غير محفوظة في الموقع بعد</b>، لذلك تظهر رواتب موظفيهم بدلها. ارفع ملف «بيانات جميع الموظفين» مرة أخرى من إدارة البيانات ليقرأ جدول «Monthly Invoices».</span><button class="btn sm" id="payGoData">فتح إدارة البيانات</button></div>')+
     '<div class="kpi-row">'+
       '<div class="kpi c-accent"><div class="kpi-label">إجمالي الرواتب الثابتة (عقود أساسية)</div><div class="kpi-value">'+fmtNum(TOTAL_PAYROLL_FIXED)+'<small>ر.س</small></div><div class="kpi-note">'+fmtNum(EMP.length)+' موظفًا</div></div>'+
-      '<div class="kpi"><div class="kpi-label">إجمالي رواتب العقود الأخرى</div><div class="kpi-value">'+fmtNum(TOTAL_OTHER_SALARY)+'<small>ر.س</small></div><div class="kpi-note">ABDAL / SMASCO / Ajeer / دوام جزئي (فواتير شهرية)</div></div>'+
-      (MI.length ? '<div class="kpi c-warn"><div class="kpi-label">الفواتير الشهرية (إجمالي المبلغ)</div><div class="kpi-value">'+fmtNum(invTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+invRows.map(function(x){ return esc(x.company); }).join(' + ')+' · رواتبهم '+fmtNum(invSalCovered, 2)+'</div></div>' : '')+
+      (MI.length
+        ? '<div class="kpi"><div class="kpi-label">العقود الأخرى</div><div class="kpi-value">'+fmtNum(otherWithInv, 2)+'<small>ر.س</small></div><div class="kpi-note">Ajeer ودوام جزئي برواتبهم، و'+invRows.map(function(x){ return esc(x.company); }).join(' و')+' بإجمالي الفاتورة</div></div>'+
+          '<div class="kpi c-warn"><div class="kpi-label">إجمالي الفواتير الشهرية</div><div class="kpi-value">'+fmtNum(invTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+invRows.map(function(x){ return esc(x.company)+' '+fmtNum(x.amount, 2); }).join(' · ')+'</div></div>'
+        : '<div class="kpi"><div class="kpi-label">إجمالي رواتب العقود الأخرى</div><div class="kpi-value">'+fmtNum(TOTAL_OTHER_SALARY)+'<small>ر.س</small></div><div class="kpi-note">ABDAL / SMASCO / Ajeer / دوام جزئي</div></div>')+
       '<div class="kpi c-ok"><div class="kpi-label">الإجمالي الكلي الشهري</div><div class="kpi-value">'+fmtNum(grandTotal, 2)+'<small>ر.س</small></div><div class="kpi-note">'+(MI.length ? 'الرواتب الثابتة + العقود الأخرى، والفواتير بإجمالي مبلغها' : 'مجموع الرواتب الثابتة + العقود الأخرى')+'</div></div>'+
       '<div class="kpi"><div class="kpi-label">التأمينات الاجتماعية GOSI</div><div class="kpi-value">'+fmtNum(sumGosi)+'<small>ر.س</small></div><div class="kpi-note">ضمن الرواتب الأساسية أعلاه</div></div>'+
     '</div>'+
@@ -2330,7 +2339,7 @@ RENDERERS.payroll = function(){
       '</div>'+
     '</div>'+
 
-    '<div class="panel" style="margin-bottom:16px"><h3>رواتب العقود الأخرى حسب النوع</h3><div class="panel-sub">فواتير شهرية + نقدي — لا تشمل الأطباء (نسبة)</div>'+
+    '<div class="panel" style="margin-bottom:16px"><h3>العقود الأخرى حسب النوع</h3><div class="panel-sub">'+(MI.length ? 'شركات التوظيف بإجمالي فاتورتها، والباقي برواتبه' : 'برواتب الموظفين')+' — لا تشمل الأطباء (نسبة)</div>'+
       barListHTML(byOcType, {color:'var(--s3)', showShare:true})+
     '</div>'+
 
@@ -2364,6 +2373,7 @@ RENDERERS.payroll = function(){
     '</div>'+
 
     '';
+  var pgd = $('#payGoData'); if(pgd) pgd.addEventListener('click', function(){ goTab('data'); });
 };
 
 /* ============================================================
