@@ -2317,7 +2317,7 @@ RENDERERS.payroll = function(){
   var pctDocs = DOCM.filter(function(d){return d.pay_type==='نسبة شهرية';}).sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
 
   $('#view').innerHTML =
-    (MI.length ? '' : '<div class="status error" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:240px"><b>إجماليات فواتير SMASCO وABDAL غير محفوظة في الموقع بعد</b>، لذلك تظهر رواتب موظفيهم بدلها. ارفع ملف «بيانات جميع الموظفين» مرة أخرى من إدارة البيانات ليقرأ جدول «Monthly Invoices».</span><button class="btn sm" id="payGoData">فتح إدارة البيانات</button></div>')+
+    (MI.length ? '' : '<div class="status error" style="margin-bottom:14px"><b>إجماليات فواتير SMASCO وABDAL لم تصل للموقع بعد</b>، لذلك تظهر رواتب موظفيهم بدلها. تصل مع المزامنة التالية من ملف «بيانات جميع الموظفين» بعد تحديث سكربت المزامنة.</div>')+
     '<div class="kpi-row">'+
       '<div class="kpi c-accent"><div class="kpi-label">إجمالي الرواتب الثابتة (عقود أساسية)</div><div class="kpi-value">'+fmtNum(TOTAL_PAYROLL_FIXED)+'<small>ر.س</small></div><div class="kpi-note">'+fmtNum(EMP.length)+' موظفًا</div></div>'+
       (MI.length
@@ -2350,7 +2350,7 @@ RENDERERS.payroll = function(){
               '<td class="num"><b>'+fmtNum(x.amount, 2)+'</b></td><td class="num">'+fmtNum(x.amount - x.salary, 2)+'</td></tr>';
           }).join('')+
           '<tr class="total"><td>الإجمالي</td><td class="num">'+fmtNum(sumBy(invRows, function(x){ return x.n; }))+'</td><td class="num">'+fmtNum(invSalCovered, 2)+'</td><td class="num">'+fmtNum(invTotal, 2)+'</td><td class="num">'+fmtNum(invTotal - invSalCovered, 2)+'</td></tr>'+
-          '</tbody></table></div>' : '<div class="note-box" style="margin:0">لم يُعثر على جدول «Monthly Invoices» في شيت Sheet1 — تُعرض الرواتب فقط.</div>')+
+          '</tbody></table></div>' : '<div class="note-box" style="margin:0">لم تصل إجماليات جدول «Monthly Invoices» من المزامنة بعد — تُعرض الرواتب فقط.</div>')+
     '</div>'+
     '<div class="grid-2">'+
       '<div class="panel"><h3>الرواتب التي تُصرف نقدًا</h3><div class="panel-sub">'+fmtNum(OC_CASH.length)+' موظفًا — إجمالي '+fmtNum(TOTAL_CASH_SALARY)+' ر.س</div>'+
@@ -2373,7 +2373,7 @@ RENDERERS.payroll = function(){
     '</div>'+
 
     '';
-  var pgd = $('#payGoData'); if(pgd) pgd.addEventListener('click', function(){ goTab('data'); });
+
 };
 
 /* ============================================================
@@ -3071,7 +3071,7 @@ function xpPanelData(){
     '<div class="status info">' + st + '</div>' + rules +
     (XP.rows && DATA ? (function(){ var l = xpLinkHTML(XP.rows); return l ? '<div id="xpSavedLinks">' + l + '<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="xpLinkSave">حفظ الربط</button></div></div>' : ''; })() : '') +
     '<div class="xp-imp"><input type="url" id="xpUrl" dir="ltr" placeholder="رابط ملف Google Sheets «خبرات الأطباء»" value="' + esc(localStorage.getItem('dnt_xp_url') || 'https://docs.google.com/spreadsheets/d/1eVT8zNmUWBuHZvPBzgvEjzc52sDQnquBYNflH4zs7O8/edit') + '"><button class="btn sm" id="xpGet">جلب من الرابط</button>' +
-    '<label class="btn ghost sm" style="cursor:pointer">رفع ملف Excel / CSV<input type="file" id="xpFile" accept=".xlsx,.xls,.csv" hidden></label></div><div id="xpPrev"></div></div>';
+    '</div><div id="xpPrev"></div></div>';
 }
 function wireXpPanel(){
   var prev = $('#xpPrev'); if(!prev) return;
@@ -3096,7 +3096,7 @@ function wireXpPanel(){
     catch(e){ prev.innerHTML = '<div class="status error" style="margin-top:10px">' + esc(e.message || e) + '</div>'; }
     b.disabled = false; b.textContent = 'جلب من الرابط';
   };
-  $('#xpFile').onchange = async function(){
+  if($('#xpFile')) $('#xpFile').onchange = async function(){
     var f = this.files && this.files[0]; this.value = ''; if(!f) return;
     try{ await loadXLSX(); var wb = /\.csv$/i.test(f.name) ? XLSX.read((await f.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true }) : XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }); show(xpParse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: null })), 'ملف — ' + f.name); }
     catch(e){ prev.innerHTML = '<div class="status error" style="margin-top:10px">تعذّرت قراءة الملف: ' + esc(e.message || e) + '</div>'; }
@@ -4610,10 +4610,7 @@ async function saveAttPolicy(){
 function attPanelHTML(){
   return '<div class="panel" id="attPanel"><h3>الحضور والإجازات</h3><div class="panel-sub">' + attStatusHTML() + '</div>' +
     '<div id="attMsg"></div>' +
-    '<label class="file-drop" id="attDrop"><input type="file" id="attFile" accept=".xlsx,.xlsm,.xls,.html,.htm">' + icon('upload').replace('<svg ', '<svg width="26" height="26" ') +
-      '<div style="margin-top:6px">ارفع ملف الحضور (إكسل) أو ملف لوحة الحضور القديمة (HTML)</div>' +
-      '<div class="xl-note">يُقرأ الملف داخل المتصفح. يضيف الأيام الجديدة فقط ولا يمسّ الأيام المحفوظة. تظهر الصفحة للموارد البشرية والأدمن فقط.</div></label>' +
-    '<div id="attPreview" style="margin-top:12px"></div>' + attPolicyHTML() + '</div>';
+    '<div class="panel-sub">تصل بيانات الحضور تلقائيًا من شيت «تقارير متابعة الحضور».</div>' + attPolicyHTML() + '</div>';
 }
 function wireAttPanel(){
   var fsv = $('#attFlexSave'); if(fsv) fsv.addEventListener('click', saveAttPolicy);
@@ -4635,6 +4632,8 @@ function syncCardHTML(){
     body = '<div class="status ' + (s.ok ? 'success' : 'error') + '">' + (s.ok ? 'آخر مزامنة ناجحة: ' : 'آخر محاولة لم تكتمل: ') + fmtStamp(s.at) + '</div>' +
       '<div class="panel-sub" style="margin-top:10px">' + lines + '</div>';
   }
+  var meta = HRMETA;
+  if(meta && meta.updated_at) body += '<div class="panel-sub" style="margin-top:8px">آخر تحديث للبيانات في الموقع: ' + fmtStamp(meta.updated_at) + (meta.source ? ' · ' + esc(meta.source) : '') + '</div>';
   return '<div class="panel"><h3>المزامنة التلقائية مع Google Sheets</h3>' +
     '<div class="panel-sub">أي تعديل تحفظه في ملف «بيانات جميع الموظفين» أو شيت الحضور يصل هنا خلال دقيقة أو دقيقتين، بدون رفع.</div>' + body + '</div>';
 }
@@ -4651,16 +4650,13 @@ RENDERERS.data = function(){
   var meta = HRMETA;
   var st = HR_STATE === 'ready'
     ? 'آخر تحديث: ' + fmtStamp(meta && meta.updated_at) + (meta && meta.source ? ' · ' + esc(meta.source) : '')
-    : 'لا توجد بيانات محفوظة بعد. ارفع ملف الإكسل الرئيسي للبدء.';
+    : 'لا توجد بيانات محفوظة بعد — تصل مع أول مزامنة من Google Sheets.';
   $('#view').innerHTML =
     '<div id="dmMsg">' + msgHTML() + '</div>' +
     '<div class="grid-2e">' +
-      '<div class="panel"><h3>تحديث كامل من ملف إكسل</h3><div class="panel-sub">' + st + '</div>' +
-        '<label class="file-drop" id="drop"><input type="file" id="xlFile" accept=".xlsx,.xlsm,.xls">' + icon('upload').replace('<svg ', '<svg width="26" height="26" ') + '<div style="margin-top:6px">اضغط لاختيار الملف أو اسحبه هنا</div><div class="xl-note">يُقرأ الملف داخل المتصفح ولا يُرفع إلى أي جهة</div></label>' +
-        '<div id="upPreview" style="margin-top:12px"></div></div>' +
+      syncCardHTML() +
       accessCard() +
     '</div>' +
-    syncCardHTML() +
     attPanelHTML() +
     xpPanelData() +
     '<div class="sec-title">تعديل البيانات الرئيسية</div>' +
@@ -4668,19 +4664,11 @@ RENDERERS.data = function(){
       : '<div class="empty-state">ستظهر جداول التعديل بعد حفظ أول ملف.</div>') +
     '<div class="sec-title">طريقة العمل</div>' +
     '<div class="panel"><ol class="steps">' +
-      '<li>عدّل خلية أو أضف صفًا من الجداول أعلاه، أو ارفع ملف الإكسل المحدّث ليحل محل كل البيانات.</li>' +
-      '<li>بعد الحفظ تتحدّث الصفحات المفتوحة عند الجميع تلقائيًا خلال ثوانٍ، دون إعادة تحميل.</li>' +
-      '<li>مع تفعيل المزامنة التلقائية تصبح ملفات Google هي الأصل: أي رفع أو تعديل يدوي هنا يُستبدل عند أول تعديل لاحق في الملف.</li>' +
+      '<li>عدّل ملف «بيانات جميع الموظفين» أو شيت الحضور في Google كالمعتاد.</li>' +
+      '<li>خلال دقيقة أو دقيقتين تنقل المزامنة التعديل إلى الموقع، وتتحدّث الصفحات المفتوحة عند الجميع تلقائيًا.</li>' +
+      '<li>ملفات Google هي الأصل: أي تعديل يدوي من الجداول أعلاه يُستبدل عند أول تعديل لاحق في الملف.</li>' +
     '</ol></div>';
 
-  var f = $('#xlFile');
-  if(f){
-    f.addEventListener('change', function(){ handleFile(f.files && f.files[0]); f.value = ''; });
-    var drop = $('#drop');
-    ['dragenter', 'dragover'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
-    ['dragleave', 'drop'].forEach(function(n){ drop.addEventListener(n, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
-    drop.addEventListener('drop', function(e){ var fl = e.dataTransfer && e.dataTransfer.files; if(fl && fl[0]) handleFile(fl[0]); });
-  }
   wireAttPanel(); wireXpPanel();
   if(HR_STATE === 'ready'){ renderDsList(); if(ED) renderEditor(); }
 };
@@ -4728,7 +4716,7 @@ RENDERERS.attendance = function(){
     ATT.frame = null; ATT.ready = false; ATT.ver = '';
     var admin = S.role === 'admin';
     v.innerHTML = '<div class="gate">' + icon('attendance') + '<h2>لا توجد بيانات حضور بعد</h2><p>' +
-      (admin ? 'ارفع ملف الحضور من «إدارة البيانات» لتظهر هذه الصفحة للموارد البشرية.' : 'سيرفع الأدمن بيانات الحضور قريبًا.') + '</p>' +
+      'تظهر هنا مع المزامنة التالية من شيت الحضور في Google.' + '</p>' +
       (admin ? '<div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" id="gateData">فتح إدارة البيانات</button></div>' : '') + '</div>';
     var g = $('#gateData'); if(g) g.addEventListener('click', function(){ goTab('data'); });
     return;
@@ -5080,7 +5068,7 @@ function startPrivateTier(tier){
     var a = assemble(docs);
     if(a.state === 'partial') return;
     if(a.state === 'empty'){ DATA = null; HRMETA = null; REPORT = null; HR_STATE = 'empty'; refreshView(); return; }
-    if(a.state === 'error'){ HR_STATE = 'error'; HR_ERR = 'البيانات المحفوظة تالفة. ارفع ملف الإكسل من جديد.'; refreshView(); return; }
+    if(a.state === 'error'){ HR_STATE = 'error'; HR_ERR = 'البيانات المحفوظة تالفة. عدّل أي خلية في ملف «بيانات جميع الموظفين» لتعيد المزامنة كتابتها.'; refreshView(); return; }
     setData(a.value, a.meta);
   }, function(e){
     clearTimeout(t);
@@ -5195,7 +5183,7 @@ var ROUTES = [
   { id:'payroll',   group:'money', tier:'admin',       hash:'hr-payroll',   label:'الرواتب',               sub:'إجمالي الرواتب وتفاصيلها حسب البند والفرع' },
   { id:'hrfin',     group:'money', tier:'admin',       hash:'hr-finance',   label:'التقرير المالي',  sub:'الرواتب الشهرية والزيادات ومستحقات نهاية الخدمة، مع تقارير لأي فترة وتصديرها' },
   { id:'docs',      group:'docs', tier:'admin',       hash:'docs',         label:'المستندات الرسمية',       sub:'نماذج الموارد البشرية: تعبئة وتوقيع وتصدير PDF وWord' },
-  { id:'data',      group:'admin', tier:'admin',    hash:'data',         label:'إدارة البيانات',          sub:'رفع ملف الإكسل وتعديل البيانات — يتحدّث الموقع للجميع فورًا' },
+  { id:'data',      group:'admin', tier:'admin',    hash:'data',         label:'إدارة البيانات',          sub:'حالة المزامنة مع Google Sheets، والصلاحيات، وتعديل الجداول' },
   { id:'users',     group:'admin', tier:'admin',    hash:'users',        label:'المستخدمون',              sub:'إضافة مستخدمين وتحديد صلاحياتهم' },
   { id:'account',   group:'me', tier:'user',        hash:'account',      label:'حسابي',                  sub:'بيانات الدخول وتغيير كلمة المرور' },
   { id:'login',     group:'auth', tier:'public',    hash:'login',        label:'دخول الموارد البشرية',    sub:'التقارير الشهرية وبيانات الموارد البشرية للمستخدمين المصرّح لهم' }
@@ -5281,7 +5269,7 @@ function pubStateHTML(){
   if(PUB_STATE === 'empty'){
     var admin = S.role === 'admin';
     return '<div class="gate">' + icon('data') + '<h2>لا توجد بيانات منشورة بعد</h2><p>' +
-      (admin ? 'ارفع ملف الإكسل الرئيسي من «إدارة البيانات» لتظهر الصفحات للجميع.' : 'ستظهر هنا بمجرد رفع البيانات.') + '</p>' +
+      'ستظهر هنا مع أول مزامنة من Google Sheets.' + '</p>' +
       (admin ? '<div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" id="gateData">فتح إدارة البيانات</button></div>' : '') + '</div>';
   }
   return '<div class="gate">' + icon('alert') + '<h2>تعذّر تحميل البيانات</h2><p>تحقق من الاتصال بالإنترنت ثم أعد فتح الصفحة.</p></div>';
@@ -5291,7 +5279,7 @@ function hrStateHTML(){
   if(HR_STATE === 'empty'){
     var admin = S.role === 'admin';
     return '<div class="gate">' + icon('data') + '<h2>لا توجد بيانات محفوظة بعد</h2><p>' +
-      (admin ? 'ارفع ملف الإكسل الرئيسي من شاشة إدارة البيانات لتظهر الصفحات.' : 'سيرفع الأدمن البيانات قريبًا.') + '</p>' +
+      'ستظهر هنا مع أول مزامنة من Google Sheets.' + '</p>' +
       (admin ? '<div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" id="gateData">فتح إدارة البيانات</button></div>' : '') + '</div>';
   }
   return '<div class="gate">' + icon('alert') + '<h2>تعذّر تحميل البيانات</h2><p>' + esc(HR_ERR || 'حدث خطأ غير متوقع.') + '</p></div>';
