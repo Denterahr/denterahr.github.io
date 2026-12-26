@@ -28,7 +28,7 @@ window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:
 ".dx-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:12px}.dx-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font-weight:700;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit}.dx-tabs button.on{color:var(--brand-ink);border-bottom-color:var(--accent)}" +
 ".dx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.dx-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:inherit}.dx-chip i{font-style:normal;background:var(--surface-alt);border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:11px}.dx-chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}.dx-chip.on i{background:rgba(255,255,255,.2)}.dx-bt2{display:flex;gap:6px;margin-bottom:8px}.dx-bt2 input{flex:1;min-width:0}.dx-bl{border:1px solid var(--border);border-radius:10px;max-height:300px;overflow:auto;background:var(--surface-alt)}.dx-bi{display:flex;gap:10px;align-items:center;padding:7px 11px;border-bottom:1px solid var(--border);cursor:pointer}.dx-bi:last-child{border-bottom:0}.dx-bi span{display:flex;flex-direction:column;line-height:1.4}.dx-bi small{color:var(--ink-soft);font-size:11.5px}.dx-bman{margin-top:10px}.dx-bman summary{cursor:pointer;font-size:13px;font-weight:600}.dx-bman textarea{width:100%;margin-top:6px;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}.dx-bout{display:grid;gap:5px;margin-top:12px;font-size:13px}.dx-bout label{display:flex;gap:8px;align-items:center;cursor:pointer}.dx-gdn{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--danger-solid,#B4423C);color:#fff;font-size:11px;line-height:18px;text-align:center}.dx-gdn.ok{background:var(--ok,#25735E)}.dx-chip.soon{border-style:dashed}.dx-chip.soon i{background:var(--surface-alt);color:var(--ink-faint,var(--ink-soft))}.dx-soon{border:1px dashed var(--border);border-radius:14px;padding:36px 20px;text-align:center;background:var(--surface);color:var(--ink-soft)}.dx-soon b{display:block;font-size:17px;color:var(--ink);margin-bottom:8px}.dx-soon span{display:inline-block;background:var(--primary);color:var(--on-primary,#fff);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700}.dx-soon p{margin:12px 0 0;font-size:13.5px}" +
 ".dx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.dx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);min-width:0}" +
-".dx-card{display:grid;grid-template-columns:40px 1fr}.dx-ci{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}.dx-cb{min-width:0;padding-inline-start:10px}.dx-cb h4{margin:0 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}.dx-en{font-size:11.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}.dx-ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}" +
+".dx-card{display:grid;grid-template-columns:40px 1fr}.dx-ci{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}.dx-cb{min-width:0;padding-inline-start:10px}.dx-cb h4{margin:0 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}.dx-en{font-size:11.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}.dx-ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.dx-move{font:inherit;font-size:12px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink-soft);max-width:170px;cursor:pointer}" +
 ".dx-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.dx-tags span{background:var(--surface-alt);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--ink-soft)}.dx-tags .mod{background:var(--warn-soft);color:var(--warn)}.dx-empty{padding:28px;text-align:center;color:var(--ink-soft);background:var(--surface);border:1px dashed var(--border);border-radius:10px;font-size:13px}.dx-note{margin-top:16px;font-size:12px;color:var(--ink-faint)}.danger-txt{color:var(--danger)!important}" +
 ".dx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}.dx-bt{font-size:14px;flex:1;min-width:160px}.dx-bt em{font-style:normal;background:var(--warn-soft);color:var(--warn);font-size:11px;border-radius:999px;padding:2px 9px;margin-inline-start:8px}" +
 ".dx-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.dx-seg button{border:0;background:var(--surface);padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-soft);font-family:inherit}.dx-seg button.on{background:var(--primary);color:var(--on-primary,#fff)}.dx-acts{margin-inline-start:auto}.dx-lhc{font-size:12.5px;color:var(--ink-soft);display:inline-flex;gap:6px;align-items:center}.dx-lhc select{padding:6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px}" +
@@ -190,6 +190,8 @@ function tplHtml(id){
   return expand(BUILTIN[id].h);
 }
 function isMine(id){ return !!DB.custom[id]; }
+/* the section a template is listed in: a template you made stays in «قوالبي» until you move it to a section */
+function catOf(id){ var t = getTpl(id); if(!t) return 'mine'; if(!isMine(id)) return t.cat; return (t.cat && t.cat !== 'mine' && CATS[t.cat]) ? t.cat : 'mine'; }
 function varsOf(html){
   var d = document.createElement('div'); d.innerHTML = html; var seen = {}, out = [];
   $$('.v', d).forEach(function(e){ var n = e.getAttribute('data-v'); if(!seen[n]){ seen[n] = 1; out.push({ n:n, t:e.getAttribute('data-t') || '' }); } });
@@ -253,23 +255,25 @@ function render(){
   var v = $('#view'); if(!v) return;
   if(ST.cur) return renderWS();
   var ids = allIds(), q = ST.q.trim();
-  var cnt = {}; ids.forEach(function(id){ var c = isMine(id) ? 'mine' : getTpl(id).cat; cnt[c] = (cnt[c] || 0) + 1; });
+  var cnt = {}; ids.forEach(function(id){ var c = catOf(id); cnt[c] = (cnt[c] || 0) + 1; });
   var cats = Object.keys(CATS).filter(function(c){ return cnt[c]; });
   if(!(CATS[ST.cat] && cnt[ST.cat]) && !SOON[ST.cat] && ST.cat !== 'card') ST.cat = cats[0] || 'emp';
   function navBtn(c, soon){ var m = CMETA[c] || CMETA.mine; return '<button class="dx-ni' + (ST.cat === c && !q ? ' on' : '') + (soon ? ' soon' : '') + '" data-cat="' + c + '" style="--cc:' + m.c + '"><span class="dx-nic">' + cIco(c) + '</span><span class="dx-nt">' + (soon ? SOON[c] : c === 'card' ? 'البطاقة الوظيفية' : CATS[c]) + '</span><i>' + (soon ? 'قريبًا' : c === 'card' ? 'جديد' : cnt[c]) + '</i></button>'; }
   var chips = '<nav class="dx-nav"><div class="dx-nh">أقسام المستندات</div>' + cats.map(function(c){ return navBtn(c); }).join('') + (window.IDCARD ? '<div class="dx-nh">أدوات</div>' + navBtn('card') : '') + '<div class="dx-nh">قريبًا</div>' + Object.keys(SOON).map(function(c){ return navBtn(c, true); }).join('') + '</nav>';
   var list = ids.filter(function(id){
-    var t = getTpl(id), c = isMine(id) ? 'mine' : t.cat;
+    var t = getTpl(id), c = catOf(id);
     if(q) return (t.t + ' ' + (t.en || '')).toLowerCase().indexOf(q.toLowerCase()) >= 0;
     return c === ST.cat;
   });
   var cards = list.map(function(id){
-    var t = getTpl(id), info = varsOf(tplHtml(id)), mod = DB.over[id] != null && !isMine(id), cc = isMine(id) ? 'mine' : t.cat, cm = CMETA[cc] || CMETA.mine;
+    var t = getTpl(id), info = varsOf(tplHtml(id)), mod = DB.over[id] != null && !isMine(id), cc = catOf(id), cm = CMETA[cc] || CMETA.mine;
     return '<div class="dx-card" style="--cc:' + cm.c + '"><div class="dx-ci">' + cIco(cc) + '</div><div class="dx-cb"><h4>' + esc(t.t) + '</h4><div class="dx-en" dir="ltr">' + esc(t.en || '') + '</div>' +
-      '<div class="dx-tags">' + (q ? '<span>' + esc(isMine(id) ? CATS.mine : CATS[t.cat]) + '</span>' : '') + '<span>' + info.vars.length + ' متغيّر</span><span>' + info.sigs + ' توقيع</span>' + (mod ? '<span class="mod">معدّل</span>' : '') + '</div></div>' +
+      '<div class="dx-tags">' + (q || (isMine(id) && cc !== 'mine') ? '<span>' + esc(q ? CATS[cc] : 'من قوالبي') + '</span>' : '') + '<span>' + info.vars.length + ' متغيّر</span><span>' + info.sigs + ' توقيع</span>' + (mod ? '<span class="mod">معدّل</span>' : '') + '</div></div>' +
       '<div class="dx-ca"><button class="btn sm" data-a="fill" data-id="' + id + '">تعبئة وتصدير</button><button class="btn ghost sm" data-a="edit" data-id="' + id + '">تعديل القالب</button>' +
       '<button class="btn ghost sm" data-a="blank" data-id="' + id + '" title="تحميل نسخة فارغة بصيغة Word">Word</button>' +
-      (isMine(id) ? '<button class="btn ghost sm danger-txt" data-a="del" data-id="' + id + '" title="حذف القالب">حذف</button>' : (mod ? '<button class="btn ghost sm" data-a="reset" data-id="' + id + '" title="استعادة النسخة الأصلية">استعادة</button>' : '')) + '</div></div>';
+      (isMine(id) ? '<select class="dx-move" data-id="' + id + '" aria-label="نقل القالب إلى قسم" title="نقل القالب إلى القسم المناسب"><option value="">نقل إلى قسم…</option>' +
+        Object.keys(CATS).filter(function(k){ return k !== cc; }).map(function(k){ return '<option value="' + k + '">' + esc(k === 'mine' ? 'قوالبي (بدون قسم)' : CATS[k]) + '</option>'; }).join('') + '</select>' +
+        '<button class="btn ghost sm danger-txt" data-a="del" data-id="' + id + '" title="حذف القالب">حذف</button>' : (mod ? '<button class="btn ghost sm" data-a="reset" data-id="' + id + '" title="استعادة النسخة الأصلية">استعادة</button>' : '')) + '</div></div>';
   }).join('');
   var saved = DB.saved.slice().reverse().map(function(s){
     var t = getTpl(s.tpl);
@@ -287,6 +291,7 @@ function render(){
   $$('.dx-ni').forEach(function(b){ b.onclick = function(){ ST.cat = b.getAttribute('data-cat'); ST.q = ''; render(); }; });
   $$('.dx-tabs button').forEach(function(b){ b.onclick = function(){ ST.tab = b.getAttribute('data-tab'); render(); }; });
   $$('[data-a]', v).forEach(function(b){ b.onclick = function(){ libAct(b.getAttribute('data-a'), b.getAttribute('data-id')); }; });
+  $$('.dx-move', v).forEach(function(sel){ sel.onchange = function(){ moveTpl(sel.getAttribute('data-id'), sel.value); }; });
   if(ST.tab === 'req'){ REQ.signedNew = 0; wireReqList(v); }
   if($('#dxCard') && window.IDCARD){ window.IDCARD.mount($('#dxCard'), { emps:empList(), emp:ST.cardEmp || null }); ST.cardEmp = null; }
   reqWatch();
@@ -305,9 +310,14 @@ function libAct(a, id){
   if(a === 'rm'){ if(confirm('حذف هذه النسخة المحفوظة؟')){ DB.saved = DB.saved.filter(function(s){ return s.id !== id; }); save(); render(); } return; }
   if(a === 'open'){ var s = DB.saved.filter(function(x){ return x.id === id; })[0]; if(!s) return; if(!getTpl(s.tpl)) return toast('القالب الأصلي لهذه النسخة محذوف', 'err'); openTpl(s.tpl, 'fill', s); }
 }
+function moveTpl(id, cat){
+  var t = DB.custom[id]; if(!t || !cat || !CATS[cat]) return;
+  t.cat = cat; save(); render();
+  toast('نُقل «' + t.t + '» إلى ' + (cat === 'mine' ? 'قوالبي' : '«' + CATS[cat] + '»'));
+}
 function newTpl(){
   var name = window.prompt('اسم القالب الجديد:', 'قالب جديد'); if(!name) return;
-  var id = uid(); DB.custom[id] = { id:id, cat:'mine', t:name.trim(), en:'', dir:'rtl', html:'<h2 style="text-align:center">' + esc(name.trim()) + '</h2><p>اكتب نص المستند هنا، ثم أدرج المتغيرات ومربعات التوقيع من الشريط أعلاه.</p><p>الاسم: ' + chip('الاسم') + '</p><p>التاريخ: ' + chip('التاريخ', 'd') + '</p>' };
+  var id = uid(); DB.custom[id] = { id:id, cat:(CATS[ST.cat] ? ST.cat : 'mine'), t:name.trim(), en:'', dir:'rtl', html:'<h2 style="text-align:center">' + esc(name.trim()) + '</h2><p>اكتب نص المستند هنا، ثم أدرج المتغيرات ومربعات التوقيع من الشريط أعلاه.</p><p>الاسم: ' + chip('الاسم') + '</p><p>التاريخ: ' + chip('التاريخ', 'd') + '</p>' };
   save(); openTpl(id, 'edit');
 }
 
@@ -1356,7 +1366,7 @@ function gdRec(it){
   var r = (REQ.list || []).filter(function(x){ return x.id === it.id; })[0]; if(!r) return null;
   return { tpl:r.tpl, title:r.title, who:r.signerName || (r.to && r.to.name) || '', at:tsMs(r.signedAt) || Date.now(), html:r.html, vals:r.vals || {}, cbs:r.cbs || {}, sig:Object.assign({}, r.sig || {}, r.signed || {}), lh:r.lh !== false, dir:r.dir };
 }
-function gdCatName(rec){ var t = getTpl(rec.tpl); return t ? (isMine(rec.tpl) ? CATS.mine : (CATS[t.cat] || 'مستندات أخرى')) : 'مستندات أخرى'; }
+function gdCatName(rec){ var t = getTpl(rec.tpl); return t ? (CATS[catOf(rec.tpl)] || 'مستندات أخرى') : 'مستندات أخرى'; }
 function gdUpload(it){
   var c = gdCfg(), rec = gdRec(it); if(!rec) return Promise.resolve(it.kind === 'req' && !REQ.list ? 'wait' : 'gone');
   var who = rec.who || rec.vals['الاسم'] || 'بدون اسم', d = new Date(rec.at || Date.now());
@@ -1455,7 +1465,7 @@ function dotsToVars(root){
   });
 }
 function addCustom(name, html, dir){
-  var id = uid(); DB.custom[id] = { id:id, cat:'mine', t:name, en:'', dir:dir || 'rtl', html:html }; save(); return id;
+  var id = uid(); DB.custom[id] = { id:id, cat:(CATS[ST.cat] ? ST.cat : 'mine'), t:name, en:'', dir:dir || 'rtl', html:html }; save(); return id;
 }
 function uploadDlg(){
   var m = modal('رفع قالب جديد', '<label class="file-drop" id="dxDrop"><input type="file" id="dxFile" accept=".docx,.html,.htm,.json" hidden>اسحب الملف هنا أو اضغط للاختيار<br><small>Word (.docx) · HTML · نسخة احتياطية (.json)</small></label>' +
@@ -1508,7 +1518,7 @@ function helpDlg(){
 
 /* ---------- commands from the SHAMIND assistant: open a document, fill it for an employee, export it ---------- */
 window.DOCS_API = {
-  list: function(){ if(!ORDER.length) reg(); load(); return allIds().map(function(id){ var t = getTpl(id); return { id:id, t:t.t, en:t.en || '', cat:isMine(id) ? 'mine' : t.cat }; }); },
+  list: function(){ if(!ORDER.length) reg(); load(); return allIds().map(function(id){ var t = getTpl(id); return { id:id, t:t.t, en:t.en || '', cat:catOf(id) }; }); },
   soon: function(){ return SOON; },
   emps: function(){ return empList(); },
   current: function(){ return ST.cur && getTpl(ST.cur) ? { id:ST.cur, t:getTpl(ST.cur).t, mode:ST.mode, emp:ST.emp } : null; },
