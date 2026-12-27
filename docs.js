@@ -30,7 +30,7 @@ window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:
 ".dx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.dx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);min-width:0}" +
 ".dx-card{display:grid;grid-template-columns:40px 1fr}.dx-ci{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}.dx-cb{min-width:0;padding-inline-start:10px}.dx-cb h4{margin:0 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}.dx-en{font-size:11.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}.dx-ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.dx-move{font:inherit;font-size:12px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink-soft);max-width:170px;cursor:pointer}" +
 ".dx-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.dx-tags span{background:var(--surface-alt);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--ink-soft)}.dx-tags .mod{background:var(--warn-soft);color:var(--warn)}.dx-empty{padding:28px;text-align:center;color:var(--ink-soft);background:var(--surface);border:1px dashed var(--border);border-radius:10px;font-size:13px}.dx-note{margin-top:16px;font-size:12px;color:var(--ink-faint)}.danger-txt{color:var(--danger)!important}" +
-".dx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}.dx-bt{font-size:14px;flex:1;min-width:160px}.dx-bt em{font-style:normal;background:var(--warn-soft);color:var(--warn);font-size:11px;border-radius:999px;padding:2px 9px;margin-inline-start:8px}" +
+".dx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}.dx-bt{font-size:14px;flex:1;min-width:160px}.dx-nm{display:flex;align-items:center;gap:8px;min-width:0}.dx-nm span{font-size:12px;color:var(--ink-faint);white-space:nowrap}.dx-nm input{flex:1;min-width:120px;max-width:420px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600}.dx-nm input:focus{outline:2px solid var(--accent);outline-offset:1px}.dx-bt em{font-style:normal;background:var(--warn-soft);color:var(--warn);font-size:11px;border-radius:999px;padding:2px 9px;margin-inline-start:8px}" +
 ".dx-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.dx-seg button{border:0;background:var(--surface);padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-soft);font-family:inherit}.dx-seg button.on{background:var(--primary);color:var(--on-primary,#fff)}.dx-acts{margin-inline-start:auto}.dx-lhc{font-size:12.5px;color:var(--ink-soft);display:inline-flex;gap:6px;align-items:center}.dx-lhc select{padding:6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px}" +
 ".dx-main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.dx-side{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:12px}.dx-sp{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 13px}.dx-sp h5,.dx-h5{margin:0 0 8px;font-size:13px;color:var(--brand-ink)}.dx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.dx-row h5{margin:0}" +
 ".dx-sp input,.dx-sp textarea,.dx-sp select,.dx-mc input[type=text],.dx-mc input:not([type]),.dx-mc select,.dx-pc input,.dx-pc select,.dx-meta input:not([type=checkbox]),.dx-meta select,.dx-f input,.dx-f select{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit}" +
@@ -160,6 +160,10 @@ function fmtDate(s, f){ /* f: 'h' force Hijri digits only, 'g' force Gregorian d
   return p2(h.d) + '/' + p2(h.m) + '/' + h.y + (ltr ? ' AH' : ' هـ');
 }
 function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function docName(){ var t = getTpl(ST.cur); return String(ST.name || '').trim() || (t ? t.t : 'مستند'); }
+/* file name of a single export: a name you typed is used as it is; else the template title and the person's name */
+function outName(blankSuffix){ var own = String(ST.name || '').trim(); if(own) return fname(own); var t = getTpl(ST.cur); return fname(t.t + (blankSuffix || (ST.vals['الاسم'] ? ' - ' + ST.vals['الاسم'] : ''))); }
+function savedTitle(sv){ var t = getTpl(sv.tpl); return sv.name || sv.title || (t && t.t) || '—'; }
 function fname(s){ return String(s || 'document').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80); }
 
 /* ---------- macros: {{name|t}} [[sig role]] [[stamp]] [[cb text]] [[sigrow a|b|c]] ---------- */
@@ -277,7 +281,7 @@ function render(){
   }).join('');
   var saved = DB.saved.slice().reverse().map(function(s){
     var t = getTpl(s.tpl);
-    return '<div class="dx-card"><div class="dx-ci">' + icoDoc() + '</div><div class="dx-cb"><h4>' + esc(s.title || (t && t.t) || '—') + '</h4><div class="dx-en">' + esc(s.who || '') + '</div><div class="dx-tags"><span>' + esc(new Date(s.at).toLocaleString('ar-SA-u-nu-latn', { dateStyle:'medium', timeStyle:'short' })) + '</span></div></div><div class="dx-ca"><button class="btn sm" data-a="open" data-id="' + s.id + '">فتح</button><button class="btn ghost sm danger-txt" data-a="rm" data-id="' + s.id + '">حذف</button></div></div>';
+    return '<div class="dx-card"><div class="dx-ci">' + icoDoc() + '</div><div class="dx-cb"><h4>' + esc(savedTitle(s)) + '</h4><div class="dx-en">' + esc(s.who || '') + '</div><div class="dx-tags"><span>' + esc(new Date(s.at).toLocaleString('ar-SA-u-nu-latn', { dateStyle:'medium', timeStyle:'short' })) + '</span></div></div><div class="dx-ca"><button class="btn sm" data-a="open" data-id="' + s.id + '">فتح</button><button class="btn ghost sm" data-a="ren" data-id="' + s.id + '" title="تغيير اسم هذه النسخة">إعادة تسمية</button><button class="btn ghost sm danger-txt" data-a="rm" data-id="' + s.id + '">حذف</button></div></div>';
   }).join('');
   v.innerHTML = '<div class="dx">' +
     '<div class="dx-top"><div class="dx-search"><input id="dxQ" type="search" placeholder="ابحث عن مستند…" value="' + esc(ST.q) + '"></div><div class="btn-row">' +
@@ -307,6 +311,10 @@ function libAct(a, id){
   if(a === 'blank') return exportWord(id, true);
   if(a === 'del'){ if(confirm('حذف هذا القالب نهائيًا؟')){ delete DB.custom[id]; delete DB.over[id]; save(); render(); } return; }
   if(a === 'reset'){ if(confirm('استعادة النسخة الأصلية؟ سيُحذف تعديلك على هذا القالب.')){ delete DB.over[id]; save(); render(); toast('تمت استعادة الأصل'); } return; }
+  if(a === 'ren'){ var sv = DB.saved.filter(function(x){ return x.id === id; })[0]; if(!sv) return;
+    var nn = window.prompt('الاسم الجديد لهذه النسخة (اتركه فارغًا للرجوع لاسم القالب):', savedTitle(sv)); if(nn === null) return;
+    nn = nn.trim(); var tt = getTpl(sv.tpl); if(nn && !(tt && nn === tt.t && !sv.name)) sv.name = nn.slice(0, 80); else delete sv.name;
+    save(); render(); toast('تمت إعادة التسمية'); return; }
   if(a === 'rm'){ if(confirm('حذف هذه النسخة المحفوظة؟')){ DB.saved = DB.saved.filter(function(s){ return s.id !== id; }); save(); render(); } return; }
   if(a === 'open'){ var s = DB.saved.filter(function(x){ return x.id === id; })[0]; if(!s) return; if(!getTpl(s.tpl)) return toast('القالب الأصلي لهذه النسخة محذوف', 'err'); openTpl(s.tpl, 'fill', s); }
 }
@@ -326,7 +334,7 @@ function logoSrc(){ var i = $('.brand-card img'); return i ? i.src : ''; }
 function openTpl(id, mode, sv){
   ST.cur = id; ST.mode = mode; ST.dirty = false; ST.emp = '';
   ST.html = sv ? sv.html : tplHtml(id); ST.vals = sv ? JSON.parse(JSON.stringify(sv.vals || {})) : {}; ST.cbs = sv ? JSON.parse(JSON.stringify(sv.cbs || {})) : {}; ST.sig = sv ? JSON.parse(JSON.stringify(sv.sig || {})) : {};
-  ST.savedId = sv ? sv.id : null; ST.free = false; ST.lh = sv && sv.lh === false ? false : true;
+  ST.savedId = sv ? sv.id : null; ST.name = sv && sv.name ? sv.name : ''; ST.free = false; ST.lh = sv && sv.lh === false ? false : true;
   if(!sv) autoSigs();
   render(); window.scrollTo(0, 0);
 }
@@ -342,7 +350,7 @@ function pageHTML(inner, edit){
 }
 function renderWS(){
   var v = $('#view'), t = getTpl(ST.cur), edit = ST.mode === 'edit';
-  v.innerHTML = '<div class="dx dx-ws"><div class="dx-bar"><button class="btn ghost sm" id="dxBack">← المستندات</button><div class="dx-bt"><b>' + esc(t.t) + '</b>' + (ST.dirty ? '<em>غير محفوظ</em>' : '') + '</div>' +
+  v.innerHTML = '<div class="dx dx-ws"><div class="dx-bar"><button class="btn ghost sm" id="dxBack">← المستندات</button><div class="dx-bt">' + (edit ? '<b>' + esc(t.t) + '</b>' : '<label class="dx-nm" title="اسم هذه النسخة عند الحفظ والتصدير والإرسال، ولا يغيّر القالب"><span>اسم المستند</span><input id="dxName" maxlength="80" value="' + esc(ST.name || '') + '" placeholder="' + esc(t.t) + '"></label>') + (ST.dirty ? '<em>غير محفوظ</em>' : '') + '</div>' +
     '<div class="dx-seg"><button class="' + (!edit ? 'on' : '') + '" data-m="fill">تعبئة وتصدير</button><button class="' + (edit ? 'on' : '') + '" data-m="edit">تعديل القالب</button></div>' +
     '<div class="btn-row dx-acts">' + (edit
       ? '<button class="btn sm" id="dxSaveT">حفظ القالب</button>' + (isMine(ST.cur) ? '' : '<button class="btn ghost sm" id="dxRst">استعادة الأصل</button>') + '<label class="dx-lhc"><select id="dxDir"><option value="rtl">اتجاه: عربي (يمين ← يسار)</option><option value="ltr">اتجاه: English (LTR)</option></select></label>'
@@ -352,6 +360,7 @@ function renderWS(){
   $('#dxBack').onclick = function(){ if(edit && ST.dirty && !confirm('لديك تعديلات غير محفوظة على القالب. هل تريد تجاهلها؟')) return; ST.cur = null; ST.dirty = false; render(); window.scrollTo(0, 0); };
   $$('.dx-seg button').forEach(function(b){ b.onclick = function(){ var m = b.getAttribute('data-m'); if(m === ST.mode) return; if(edit || ST.free) ST.html = serialize(); ST.free = false; ST.mode = m; ST.sig = ST.sig || {}; renderWS(); }; });
   $('#dxLh').onchange = function(e){ if(edit || ST.free) ST.html = serialize(); ST.lh = e.target.checked; renderWS(); };
+  var nmI = $('#dxName'); if(nmI) nmI.addEventListener('input', function(){ ST.name = nmI.value; });
   fit(); if(edit) wireEdit(); else { wireFill(); if(ST.free) wireFree(); var fr = $('#dxFree'); if(fr) fr.onclick = function(){ if(ST.free) ST.html = serialize(); ST.free = !ST.free; renderWS(); if(ST.free) toast('اكتب وعدّل في الصفحة مباشرة. التعديل لهذه النسخة فقط، والقالب يبقى كما هو.'); }; }
   var dd = $('#dxDir'); if(dd){ dd.value = dirOf(ST.cur); dd.onchange = function(){ DB.dirs = DB.dirs || {}; DB.dirs[ST.cur] = dd.value; $('#dxPage').setAttribute('dir', dd.value); ST.dirty = true; }; }
 }
@@ -468,7 +477,8 @@ function wireFill(){
 function syncFree(){ if(ST.free && ST.mode !== 'edit' && $('#dxBody')) ST.html = serialize(); }
 function saveInstance(){ syncFree();
   var t = getTpl(ST.cur), who = ST.vals['الاسم'] || ST.vals['اسم الموظف'] || ST.emp.split(' — ')[0] || '';
-  var rec = { id:ST.savedId || uid(), tpl:ST.cur, title:t.t, who:who, at:Date.now(), html:ST.html, vals:ST.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh };
+  var rec = { id:ST.savedId || uid(), tpl:ST.cur, title:t.t, name:String(ST.name || '').trim(), who:who, at:Date.now(), html:ST.html, vals:ST.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh };
+  if(!rec.name) delete rec.name;
   var i = DB.saved.map(function(s){ return s.id; }).indexOf(rec.id); if(i >= 0) DB.saved[i] = rec; else DB.saved.push(rec);
   ST.savedId = rec.id; if(save()) toast('تم حفظ النسخة في «النسخ المحفوظة»');
   var ns = Object.keys(rec.sig || {}).filter(function(k){ return rec.sig[k]; }).length;
@@ -532,11 +542,11 @@ function batchDlg(){ syncFree();
     var ppl = picked(); if(!ppl.length) return toast('اختر شخصاً واحداً على الأقل', 'err');
     var out = ($('input[name="bxO"]:checked', m) || {}).value || 'pdf1', go = $('#bxGo', m);
     var items = ppl.map(function(e){ var v = valsFor(ST.vals, e); return { who:e.name, vals:v, body:docBody(ST.html, v, ST.cbs, ST.sig, false, false) }; });
-    var dir = dirOf(ST.cur), base = t.t;
+    var dir = dirOf(ST.cur), base = docName();
     function busy(on, txt){ go.disabled = on; go.textContent = on ? (txt || 'جاري التجهيز…') : 'إنشاء النسخ'; }
     function fail(e){ busy(false); toast((e && e.message) || 'تعذّر إنشاء النسخ', 'err'); }
     if(out === 'save'){
-      items.forEach(function(it){ DB.saved.push({ id:uid(), tpl:ST.cur, title:t.t, who:it.who, at:Date.now(), html:ST.html, vals:it.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh }); });
+      var bn = String(ST.name || '').trim(); items.forEach(function(it){ DB.saved.push({ id:uid(), tpl:ST.cur, title:t.t, name:bn ? bn + ' - ' + it.who : undefined, who:it.who, at:Date.now(), html:ST.html, vals:it.vals, cbs:ST.cbs, sig:ST.sig, lh:ST.lh }); });
       if(save()){ toast('تم حفظ ' + items.length + ' نسخة في «النسخ المحفوظة»'); m.close(); } return;
     }
     if(out === 'print'){ printDoc(items.map(function(it){ return it.body; })); m.close(); return; }
@@ -963,7 +973,7 @@ function exportWord(id, blank){
   var body = blank ? docBody(html, {}, {}, {}, true, false) : docBody(html, ST.vals, ST.cbs, ST.sig, false, false);
   logoData(function(logo){
     buildDocx(body, dir, t.t, lh, logo).then(function(blob){
-      download(fname(t.t + (blank ? ' - نموذج فارغ' : (ST.vals['الاسم'] ? ' - ' + ST.vals['الاسم'] : ''))) + '.docx', blob);
+      download((blank ? fname(t.t + ' - نموذج فارغ') : outName()) + '.docx', blob);
       toast('تم تحميل ملف Word (.docx)');
     }).catch(function(e){ toast((e && e.message) || 'تعذّر إنشاء ملف Word', 'err'); });
   });
@@ -1216,7 +1226,7 @@ function exportPdf(){
   var btn = $('#dxPdf'); if(btn){ btn.disabled = true; btn.textContent = 'جاري التجهيز…'; }
   var t = getTpl(ST.cur);
   pdfMake([curBody()], dirOf(ST.cur), ST.lh).then(function(pdf){
-    pdf.save(fname(t.t + (ST.vals['الاسم'] ? ' - ' + ST.vals['الاسم'] : '')) + '.pdf');
+    pdf.save(outName() + '.pdf');
     toast('تم تحميل ملف PDF');
   }).catch(function(e){ toast(e && e.message ? e.message : 'تعذّر إنشاء PDF', 'err'); })
     .then(function(){ var b = $('#dxPdf'); if(b){ b.disabled = false; b.textContent = 'تحميل PDF'; } });
@@ -1232,7 +1242,7 @@ function printDoc(bodies){
   if(!Array.isArray(bodies)) bodies = [curBody()];
   logoData(function(logo){
     var t = getTpl(ST.cur), f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-    document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(fullHTML(bodies.join('<div class="pgb"></div>'), dirOf(ST.cur), t.t, ST.lh, logo, true).replace('</style>', '.pgb{break-after:page;page-break-after:always;height:0}</style>')); d.close();
+    document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(fullHTML(bodies.join('<div class="pgb"></div>'), dirOf(ST.cur), docName(), ST.lh, logo, true).replace('</style>', '.pgb{break-after:page;page-break-after:always;height:0}</style>')); d.close();
     f.onload = null;
     var ready = Promise.race([new Promise(function(r){ setTimeout(r, 2500); }), (d.fonts && d.fonts.ready) || Promise.resolve()]);
     ready.then(function(){ setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('تعذّرت الطباعة', 'err'); } setTimeout(function(){ f.remove(); }, 4000); }, 300); });
@@ -1290,16 +1300,16 @@ function sendDlg(){ syncFree();
     if(!ST.savedId) saveInstance();
     var tk = token(), exp = Date.now() + days * 864e5, sigKeep = {};
     Object.keys(ST.sig).forEach(function(k){ if(ST.sig[k] && slots.indexOf(+k) < 0) sigKeep[k] = ST.sig[k]; });
-    var rec = { v:1, tpl:ST.cur, title:t.t, dir:dirOf(ST.cur), lh:!!ST.lh, foot:FOOT,
+    var rec = { v:1, tpl:ST.cur, title:docName(), dir:dirOf(ST.cur), lh:!!ST.lh, foot:FOOT,
       body:docBody(ST.html, ST.vals, ST.cbs, sigKeep, false, false), html:ST.html, vals:ST.vals, cbs:ST.cbs, sig:sigKeep,
       slotKeys:slots.map(String), roles:slots.map(function(i){ return boxes[i].getAttribute('data-role'); }), to:{ name:to, phone:num },
       status:'pending', createdAt:firebase.firestore.FieldValue.serverTimestamp(), expiresAt:firebase.firestore.Timestamp.fromMillis(exp), createdBy:u.uid, savedId:ST.savedId || '' };
     db.collection('sign').doc(tk).set(rec).then(function(){
-      var url = signUrl(tk), msg = reqMsg(to, t.t, url, exp);
+      var url = signUrl(tk), msg = reqMsg(to, docName(), url, exp);
       $('#dxRqOut', m).innerHTML = '<div class="status success">تم إنشاء رابط التوقيع.</div><div class="dx-link" style="margin-top:8px"><input type="text" readonly value="' + esc(url) + '"><button type="button" class="btn ghost sm" id="dxRqC">نسخ الرابط</button></div>' +
         '<div class="btn-row" style="margin-top:8px"><a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(waLink(num, msg)) + '">' + (num ? 'إرسال عبر واتساب إلى ' + esc(ph) : 'مشاركة عبر واتساب') + '</a>' + (navigator.share ? '<button type="button" class="btn ghost sm" id="dxRqS">مشاركة…</button>' : '') + '</div>';
       $('#dxRqC', m).onclick = function(){ copyTxt(url); };
-      var sh = $('#dxRqS', m); if(sh) sh.onclick = function(){ navigator.share({ title:t.t, text:msg }).catch(function(){}); };
+      var sh = $('#dxRqS', m); if(sh) sh.onclick = function(){ navigator.share({ title:docName(), text:msg }).catch(function(){}); };
       go.hidden = true;
     }).catch(function(e){
       go.disabled = false; go.textContent = 'إنشاء رابط التوقيع';
@@ -1410,7 +1420,7 @@ function gdCatName(rec){ var t = getTpl(rec.tpl); return t ? (CATS[catOf(rec.tpl
 function gdUpload(it){
   var c = gdCfg(), rec = gdRec(it); if(!rec) return Promise.resolve(it.kind === 'req' && !REQ.list ? 'wait' : 'gone');
   var who = rec.who || rec.vals['الاسم'] || 'بدون اسم', d = new Date(rec.at || Date.now());
-  var name = fname((rec.title || 'مستند') + ' - ' + who + ' - ' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate())) + '.pdf';
+  var name = fname((rec.name || rec.title || 'مستند') + ' - ' + who + ' - ' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate())) + '.pdf';
   var body = docBody(rec.html, rec.vals || {}, rec.cbs || {}, rec.sig || {}, false, false), dir = rec.dir || (getTpl(rec.tpl) ? dirOf(rec.tpl) : 'rtl');
   return Promise.all([pdfMake([body], dir, rec.lh !== false), gdFolder([c.root, gdCatName(rec), fname(who)])]).then(function(a){
     var fd = new FormData();
