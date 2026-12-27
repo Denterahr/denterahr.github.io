@@ -662,7 +662,8 @@ function cleanPaste(html){
 var TSTATE = ['bold', 'italic', 'underline', 'strikeThrough', 'justifyRight', 'justifyCenter', 'justifyLeft', 'justifyFull', 'insertUnorderedList', 'insertOrderedList'];
 function toolState(){
   var body = $('#dxBody'), s = window.getSelection(); if(!body || !$('.dx-tools') || !s.rangeCount || !body.contains(s.anchorNode)) return;
-  TSTATE.forEach(function(c){ var b = $('.dx-tb[data-c="' + c + '"]'); if(b) try{ b.classList.toggle('on', document.queryCommandState(c)); }catch(e){} });
+  var ch = selChips(), only = ch.length && !selTxt();
+  TSTATE.forEach(function(c){ var b = $('.dx-tb[data-c="' + c + '"]'); if(!b) return; if(only && /^(bold|italic|underline|strikeThrough)$/.test(c)) return b.classList.toggle('on', !willOn(c, ch)); try{ b.classList.toggle('on', document.queryCommandState(c)); }catch(e){} });
   var n = s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode, cs = getComputedStyle(n), sz = $('#dxSize'), bl = $('#dxBlock');
   if(sz){ var px_ = Math.round(parseFloat(cs.fontSize)); sz.value = SIZES.indexOf(px_) > -1 ? String(px_) : ''; }
   if(bl){ var h = n.closest('h1,h2,h3,p'); bl.value = h && body.contains(h) ? h.tagName.toLowerCase() : ''; }
@@ -673,6 +674,7 @@ function wireTools(onChange){
   try{ document.execCommand('styleWithCSS', false, true); document.execCommand('defaultParagraphSeparator', false, 'p'); }catch(e){}
   $$('.dx-tb[data-c]').forEach(function(b){ b.addEventListener('mousedown', function(e){ e.preventDefault(); }); b.onclick = function(){ editCmd(b.getAttribute('data-c')); toolState(); }; });
   body.addEventListener('input', onChange);
+  body.addEventListener('keydown', function(e){ if(!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return; var m = { b:'bold', i:'italic', u:'underline' }[String(e.key).toLowerCase()] || { KeyB:'bold', KeyI:'italic', KeyU:'underline' }[e.code]; if(!m) return; e.preventDefault(); fmtToggle(m); toolState(); onChange(); });
   body.addEventListener('keyup', function(){ tblShow(); toolState(); }); body.addEventListener('mouseup', function(){ tblShow(); toolState(); });
   body.addEventListener('paste', function(e){
     e.preventDefault(); var cd = e.clipboardData || window.clipboardData, h = cd.getData('text/html'), t = cd.getData('text/plain');
@@ -684,8 +686,8 @@ function wireTools(onChange){
   z.onchange = function(){ if(z.value) styleSel('fontSize', z.value + 'px'); onChange(); };
   bk.onchange = function(){ if(bk.value){ restoreSel(); document.execCommand('formatBlock', false, '<' + bk.value + '>'); mark(); } onChange(); };
   ln.onchange = function(){ if(ln.value){ restoreSel(); blocks().forEach(function(b){ b.style.lineHeight = ln.value; }); mark(); } ln.value = ''; onChange(); };
-  $('#dxFg').onchange = function(e){ restoreSel(); document.execCommand('foreColor', false, e.target.value); mark(); onChange(); };
-  $('#dxBg').onchange = function(e){ restoreSel(); if(!document.execCommand('hiliteColor', false, e.target.value)) document.execCommand('backColor', false, e.target.value); mark(); onChange(); };
+  $('#dxFg').onchange = function(e){ restoreSel(); var ch = selChips(); if(selTxt()) document.execCommand('foreColor', false, e.target.value); chipFmt(ch, 'color', true, e.target.value); mark(); onChange(); };
+  $('#dxBg').onchange = function(e){ restoreSel(); var ch = selChips(); if(selTxt() && !document.execCommand('hiliteColor', false, e.target.value)) document.execCommand('backColor', false, e.target.value); chipFmt(ch, 'bg', true, e.target.value); mark(); onChange(); };
   $('#dxCell').onchange = function(e){ restoreSel(); var td = inCell(); if(!td) return toast('ضع المؤشر داخل خلية جدول أولًا', 'err'); td.style.background = e.target.value; mark(); onChange(); };
   $('#dxVarB').onmousedown = function(e){ e.preventDefault(); }; $('#dxSrB').onmousedown = function(e){ e.preventDefault(); }; $('#dxTbB').onmousedown = function(e){ e.preventDefault(); };
   var vp = $('#dxVarP');
@@ -717,16 +719,54 @@ function wireFree(){
   wireTools(function(){ clearTimeout(freeT); freeT = setTimeout(function(){ ST.html = serialize(); }, 250); });
   $('#dxBody').addEventListener('blur', function(){ ST.html = serialize(); });
 }
+/* filled-in fields are locked spans (contenteditable=false) with their own weight and colour, so the browser's
+   formatting cannot reach them: the format is written on the field itself, and kept with the copy or the template */
+function selChips(){
+  var body = $('#dxBody'), s = window.getSelection(); if(!body || !s.rangeCount) return [];
+  var r = s.getRangeAt(0), n = r.startContainer.nodeType === 3 ? r.startContainer.parentNode : r.startContainer, own = n.closest ? n.closest('.v') : null;
+  var out = $$('.v', body).filter(function(e){ return r.intersectsNode(e) && (!r.collapsed || e === own); });
+  if(own && body.contains(own) && out.indexOf(own) < 0) out.push(own);
+  return out;
+}
+/* the selected text outside the fields */
+function selTxt(){ var s = window.getSelection(); if(!s.rangeCount) return 0; var f = s.getRangeAt(0).cloneContents(); $$('.v', f).forEach(function(e){ e.remove(); }); return f.textContent.replace(/\s/g, '').length; }
+function decoOf(e){ return (e.style.textDecorationLine || e.style.textDecoration || '').split(/\s+/).filter(function(x){ return x === 'underline' || x === 'line-through'; }); }
+function chipFmt(ch, c, on, val){
+  ch.forEach(function(e){
+    if(c === 'bold') e.style.fontWeight = on ? '700' : '400';
+    else if(c === 'italic') e.style.fontStyle = on ? 'italic' : 'normal';
+    else if(c === 'underline' || c === 'strikeThrough'){
+      var t = c === 'underline' ? 'underline' : 'line-through', d = decoOf(e).filter(function(x){ return x !== t; });
+      if(on) d.push(t); e.style.textDecoration = ''; e.style.textDecorationLine = d.length ? d.join(' ') : 'none';
+    }
+    else if(c === 'color') e.style.color = val;
+    else if(c === 'bg') e.style.backgroundColor = val;
+    else if(c === 'clear') ['fontWeight', 'fontStyle', 'textDecoration', 'textDecorationLine', 'color', 'backgroundColor', 'fontSize', 'fontFamily'].forEach(function(k){ e.style[k] = ''; });
+    if(!e.getAttribute('style')) e.removeAttribute('style');
+  });
+}
+/* the state a toggle button leads to: a selection made only of fields reads its state from the fields */
+function willOn(c, ch){
+  var only = ch.length && !selTxt();
+  if(!only){ try{ return !document.queryCommandState(c); }catch(e){ return true; } }
+  return !ch.every(function(e){ var cs = getComputedStyle(e); return c === 'bold' ? (+cs.fontWeight >= 700 || cs.fontWeight === 'bold') : c === 'italic' ? cs.fontStyle === 'italic' : decoOf(e).indexOf(c === 'underline' ? 'underline' : 'line-through') > -1; });
+}
+function fmtToggle(c){
+  restoreSel(); var ch = selChips(), on = willOn(c, ch), txt = selTxt();
+  if(txt){ var st; try{ st = document.queryCommandState(c); }catch(e){ st = !on; } if(st !== on) document.execCommand(c, false, null); }
+  chipFmt(ch, c, on); mark();
+}
 function selCh(){
   if(!$('#dxBody')) return;
   var s = window.getSelection(); if(s.rangeCount && $('#dxBody').contains(s.anchorNode)) rng = s.getRangeAt(0).cloneRange();
 }
 function tblShow(){ var o = $('#dxTblOps'); if(o) o.hidden = !inCell(); }
 function editCmd(c){
-  if(c === 'undo' || c === 'redo' || c === 'bold' || c === 'italic' || c === 'underline' || /^justify/.test(c) || /^insert/.test(c)){ restoreSel(); document.execCommand(c, false, null); mark(); return; }
+  if(c === 'bold' || c === 'italic' || c === 'underline' || c === 'strikeThrough') return fmtToggle(c);
+  if(c === 'undo' || c === 'redo' || /^justify/.test(c) || /^insert/.test(c)){ restoreSel(); document.execCommand(c, false, null); mark(); return; }
   if(c === 'p' || c === 'h1' || c === 'h2' || c === 'h3'){ restoreSel(); document.execCommand('formatBlock', false, '<' + c + '>'); mark(); return; }
-  if(c === 'strikeThrough' || c === 'indent' || c === 'outdent'){ restoreSel(); document.execCommand(c, false, null); mark(); return; }
-  if(c === 'removeFormat'){ restoreSel(); document.execCommand('removeFormat', false, null); blocks().forEach(function(b){ ['lineHeight', 'fontSize', 'fontFamily', 'color', 'backgroundColor'].forEach(function(p){ b.style[p] = ''; }); if(!b.getAttribute('style')) b.removeAttribute('style'); }); mark(); return; }
+  if(c === 'indent' || c === 'outdent'){ restoreSel(); document.execCommand(c, false, null); mark(); return; }
+  if(c === 'removeFormat'){ restoreSel(); chipFmt(selChips(), 'clear'); document.execCommand('removeFormat', false, null); blocks().forEach(function(b){ ['lineHeight', 'fontSize', 'fontFamily', 'color', 'backgroundColor'].forEach(function(p){ b.style[p] = ''; }); if(!b.getAttribute('style')) b.removeAttribute('style'); }); mark(); return; }
   if(c === 'dirRtl' || c === 'dirLtr'){ restoreSel(); blocks().forEach(function(b){ b.setAttribute('dir', c === 'dirRtl' ? 'rtl' : 'ltr'); b.style.textAlign = c === 'dirRtl' ? 'right' : 'left'; }); mark(); return; }
   if(c === 'pgbr') return ins('<div class="pgb" style="break-after:page;page-break-after:always"></div>');
   if(c === 'merge' || c === 'cellClr' || c === 'tblBd' || c === 'tblDel') return tblOp(c);
