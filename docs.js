@@ -71,7 +71,7 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 ".dx-tabs button i{font-style:normal;background:var(--warn);color:var(--surface,#fff);border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
 ".dx-rq{display:grid;gap:10px}.dx-rq label.dx-l{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}.dx-rq input[type=text],.dx-rq input[type=tel],.dx-rq select,.dx-rq textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}" +
 ".dx-rq .dx-ck{display:flex;flex-wrap:wrap;gap:6px}.dx-rq .dx-ck label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}.dx-rq .dx-ck label.done{opacity:.55}" +
-".dx-body .sig.stamp.on img{height:132px;max-width:150px}.dx-body td.ctr>.sig{width:120px;height:46px;line-height:44px}.dx-body td.ctr>.sig.on{width:auto;height:auto;min-height:46px;line-height:1}.dx-body td.ctr>.sig img{height:46px;max-width:150px}.dx-body td.ctr>.sgw img.sg{height:46px;max-width:150px}.dx-body td.ctr>.sgw .sgb{width:120px;height:46px}.dx-body td.ctr>.sig.stamp{width:80px;height:80px;line-height:78px}.dx-body td.ctr>.sig.stamp.on img{height:80px;max-width:130px}.dx-body td.ctr>.sgw img.sg.st{height:80px;max-width:130px}.dx-body td.ctr>.sgw .sgb.stamp{width:80px;height:70px}.dx-body .sst .sig.stamp{margin-inline-start:6px}.dx-body .sst .sig.stamp.on{position:relative;margin-inline-start:-72px;background:none;border-color:transparent;overflow:visible;mix-blend-mode:multiply}.dx-body .sst .sig.stamp.on img{transform:rotate(-9deg);opacity:.92}" +
+".dx-body .sig.stamp.on img{height:132px;max-width:150px}.dx-body .sig.stamp[style*='--st']{width:var(--st);height:var(--st);line-height:var(--st)}.dx-body .sig.stamp.on[style*='--st']{width:auto;height:auto}.dx-body .sig.stamp.on[style*='--st'] img{height:var(--st);max-width:calc(var(--st) * 1.15)}.dx-body .sig.stamp[data-al]{display:block;margin-top:6px;margin-bottom:6px;width:var(--st,124px)}.dx-body .sig.stamp.on[data-al]{width:max-content}.dx-body .sig.stamp[data-al=r]{margin-left:auto;margin-right:0}.dx-body .sig.stamp[data-al=l]{margin-right:auto;margin-left:0}.dx-body .sig.stamp[data-al=c]{margin-left:auto;margin-right:auto}.dx-body .sig.stamp[data-ov]{position:relative;z-index:2;margin-top:calc(var(--st,132px) * -.55)}.dx-body .sig.stamp.on[data-ov]{mix-blend-mode:multiply;overflow:visible}.dx-body .sig.stamp.on[data-ov] img{transform:rotate(-9deg);opacity:.92}.dx-body .sig.stamp.sel{outline:2px solid #0CB8CD;outline-offset:3px}.dx-body .sgw.sgst[style*='--st'] img.sg.st{height:var(--st);max-width:calc(var(--st) * 1.15)}.dx-body .sgw.sgst[style*='--st'] .sgb.stamp{width:var(--st);height:var(--st)}.dx-body .sgw.sgst[data-al]{display:table;margin-top:6px;margin-bottom:6px}.dx-body .sgw.sgst[data-al=r]{margin-left:auto;margin-right:0}.dx-body .sgw.sgst[data-al=l]{margin-right:auto;margin-left:0}.dx-body .sgw.sgst[data-al=c]{margin-left:auto;margin-right:auto}.dx-body .sgw.sgst[data-ov]{position:relative;z-index:2;margin-top:calc(var(--st,132px) * -.55)}.dx-body .sgw.sgst.on[data-ov]{mix-blend-mode:multiply}.dx-body .sgw.sgst.on[data-ov] img.sg.st{transform:rotate(-9deg);opacity:.92}.dx-stc .dx-stl{display:block;font-size:12.5px;color:var(--ink-soft);margin:8px 0 4px}.dx-stc .dx-stl b{color:var(--ink)}.dx-stc input[type=range]{width:100%;accent-color:#0CB8CD}.dx-stc select{width:100%}.dx-stk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;margin-top:10px;line-height:1.6;cursor:pointer}.dx-body td.ctr>.sig{width:120px;height:46px;line-height:44px}.dx-body td.ctr>.sig.on{width:auto;height:auto;min-height:46px;line-height:1}.dx-body td.ctr>.sig img{height:46px;max-width:150px}.dx-body td.ctr>.sgw img.sg{height:46px;max-width:150px}.dx-body td.ctr>.sgw .sgb{width:120px;height:46px}.dx-body td.ctr>.sig.stamp{width:80px;height:80px;line-height:78px}.dx-body td.ctr>.sig.stamp.on img{height:80px;max-width:130px}.dx-body td.ctr>.sgw img.sg.st{height:80px;max-width:130px}.dx-body td.ctr>.sgw .sgb.stamp{width:80px;height:70px}.dx-body .sst .sig.stamp{margin-inline-start:6px}.dx-body .sst .sig.stamp.on{position:relative;margin-inline-start:-72px;background:none;border-color:transparent;overflow:visible;mix-blend-mode:multiply}.dx-body .sst .sig.stamp.on img{transform:rotate(-9deg);opacity:.92}" +
 ".dx-dt{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit;text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}.dx-dt em{font-style:normal;color:var(--ink-faint)}.dx-dt svg{flex:none;opacity:.7}" +
 ".dx-cal{position:fixed;z-index:420;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.28);padding:10px;width:300px;font-size:13px}" +
 ".dx-cal .dx-st{margin-bottom:8px}.dx-cal .ch{display:flex;gap:4px;align-items:center;margin-bottom:6px}.dx-cal .ch select{flex:1;font-family:inherit;font-size:12.5px;padding:5px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink)}" +
@@ -168,6 +168,26 @@ function fname(s){ return String(s || 'document').replace(/[\\/:*?"<>|]+/g, ' ')
 
 /* ---------- macros: {{name|t}} [[sig role]] [[stamp]] [[cb text]] [[sigrow a|b|c]] ---------- */
 function chip(n, t){ return '<span class="v" data-v="' + esc(n) + '"' + (t ? ' data-t="' + t + '"' : '') + ' contenteditable="false">' + esc(n) + '</span>'; }
+/* one stamp box: size in mm (--st on the box), alignment on its own line (data-al r/c/l), lifted over the signature above (data-ov) */
+var MMPX = 96 / 25.4, ST_MM = 35;
+function stMM(el){ var v = parseFloat((el.style.getPropertyValue('--st') || '').trim()); return v ? Math.round(v / MMPX) : ST_MM; }
+function stampCtlHTML(el, title){
+  var mm = stMM(el), al = el.getAttribute('data-al') || '', inRow = !!el.closest('.sst');
+  return '<div class="dx-sp dx-stc"><h5>' + esc(title) + '</h5>' +
+    '<label class="dx-stl">الحجم: <b class="dx-stv">' + mm + ' mm</b></label><input type="range" class="dx-str" min="20" max="60" step="1" value="' + mm + '">' +
+    (inRow ? '<div class="dx-h">هذا الختم بجانب توقيع ويتداخل معه تلقائيًا.</div>' :
+      '<label class="dx-stl">المحاذاة</label><select class="dx-sta"><option value="">مع السطر</option><option value="r"' + (al === 'r' ? ' selected' : '') + '>يمين</option><option value="c"' + (al === 'c' ? ' selected' : '') + '>وسط</option><option value="l"' + (al === 'l' ? ' selected' : '') + '>يسار</option></select>' +
+      '<label class="dx-stk"><input type="checkbox" class="dx-sto"' + (el.hasAttribute('data-ov') ? ' checked' : '') + '> رفعه ليتداخل مع التوقيع فوقه (كالختم الحقيقي)</label>') +
+    '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-st0>الحجم الافتراضي</button><button type="button" class="btn ghost sm danger-txt" data-stx>حذف المربع</button></div></div>';
+}
+function wireStampCtl(box, el, after, del){
+  var r = $('.dx-str', box), a = $('.dx-sta', box), o = $('.dx-sto', box), v = $('.dx-stv', box);
+  r.oninput = function(){ el.style.setProperty('--st', (r.value * MMPX).toFixed(1) + 'px'); v.textContent = r.value + ' mm'; after(); };
+  if(a) a.onchange = function(){ if(a.value) el.setAttribute('data-al', a.value); else el.removeAttribute('data-al'); after(); };
+  if(o) o.onchange = function(){ if(o.checked){ el.setAttribute('data-ov', '1'); if(!el.getAttribute('data-al')){ el.setAttribute('data-al', 'c'); if(a) a.value = 'c'; } } else el.removeAttribute('data-ov'); after(); };
+  $('[data-st0]', box).onclick = function(){ el.style.removeProperty('--st'); if(!el.getAttribute('style')) el.removeAttribute('style'); r.value = ST_MM; v.textContent = ST_MM + ' mm'; after(); };
+  $('[data-stx]', box).onclick = function(){ if(confirm('حذف مربع الختم من ' + (ST.mode === 'edit' ? 'القالب' : 'هذه النسخة') + '؟')) del(); };
+}
 function sigBox(role, stamp){ return '<span class="sig' + (stamp ? ' stamp' : '') + '" data-role="' + esc(role) + '" contenteditable="false"></span>'; }
 function sigOf(r){ r = r.trim(); return /\*$/.test(r) ? '<span class="sst" contenteditable="false">' + sigBox(r.replace(/\*$/, '').trim()) + sigBox('الختم', true) + '</span>' : sigBox(r); }
 function expand(h){
@@ -539,6 +559,7 @@ function wireFill(){
       '<div class="dx-h">يُعبّأ ما يطابق أسماء المتغيرات (الاسم، رقم الهوية، المسمى…). وتبقى جميع الحقول قابلة للتعديل.</div>' : '<div class="dx-h">بيانات الموظفين غير محمّلة؛ عبّئ الحقول يدويًا.</div>') + '</div>' +
     '<div class="dx-sp"><div class="dx-row"><h5>بيانات المستند (' + vs.length + ')</h5><button class="btn ghost sm" id="dxToday">تواريخ اليوم</button></div>' + (fields || '<div class="dx-h">لا توجد متغيرات في هذا القالب. يمكنك إضافتها من «تعديل القالب».</div>') + '</div>' +
     (sg ? '<div class="dx-sp"><h5>التواقيع والأختام (' + $$('#dxBody .sig').length + ')</h5><div class="dx-sgs">' + sg + '</div><div class="dx-h">اضغط على مربع التوقيع داخل الصفحة أو على الزر لاختيار توقيع محفوظ أو رسمه أو رفع صورته.</div></div>' : '') +
+    '<div id="dxStFill"></div>' +
     '<div class="dx-sp"><button class="btn ghost sm" id="dxAddSt">+ إضافة مربع ختم لهذا المستند</button><div class="dx-h">يُضاف في آخر المستند لهذه النسخة فقط، ثم اضغط عليه لاختيار الختم.</div></div>' +
     '<div class="dx-sp"><button class="btn ghost sm" id="dxClr">مسح البيانات المعبأة</button></div>';
   paint();
@@ -558,6 +579,16 @@ function wireFill(){
   $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(isD(x.t) && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); }); wireFill(); };
   $('#dxClr').onclick = function(){ if(confirm('مسح كل البيانات والتواقيع المعبأة في هذه الصفحة؟')){ ST.vals = {}; ST.cbs = {}; ST.sig = {}; ST.emp = ''; ST.empRec = null; wireFill(); } };
   $$('.dx-sg', side).forEach(function(b){ b.onclick = function(){ sigPick(+b.getAttribute('data-i')); }; });
+  var stf = $('#dxStFill'), sts = $$('#dxBody .sig.stamp');
+  if(stf) sts.forEach(function(el, k){
+    var i = $$('#dxBody .sig').indexOf(el), d = document.createElement('div');
+    d.innerHTML = stampCtlHTML(el, sts.length > 1 ? 'الختم ' + (k + 1) : 'حجم الختم ومكانه'); stf.appendChild(d);
+    wireStampCtl(d, el, function(){ ST.html = serialize(); paginateSoon(); }, function(){
+      var w = el.closest('.dx-stw'); (w && w.querySelectorAll('.sig').length === 1 ? w : el).remove();
+      var ns = {}; Object.keys(ST.sig || {}).forEach(function(x){ x = +x; if(x < i) ns[x] = ST.sig[x]; else if(x > i) ns[x - 1] = ST.sig[x]; }); ST.sig = ns;
+      ST.html = serialize(); wireFill(); toast('حُذف مربع الختم من هذه النسخة');
+    });
+  });
   $('#dxAddSt').onclick = function(){
     syncFree();
     ST.html += '<div class="dx-stw" style="text-align:' + (dirOf(ST.cur) === 'ltr' ? 'right' : 'left') + ';margin-top:12px">' + sigBox(STAMP, true) + '</div>';
@@ -711,7 +742,7 @@ function serialize(){
   var b = $('#dxBody'); if(!b) return ST.html;
   var c = b.cloneNode(true);
   $$('.dx-pgsp', c).forEach(function(e){ e.remove(); });
-  $$('.sig', c).forEach(function(e){ e.innerHTML = ''; e.className = e.className.replace(/\bon\b/, '').trim(); });
+  $$('.sig', c).forEach(function(e){ e.innerHTML = ''; e.className = e.className.replace(/\b(on|sel)\b/g, '').replace(/\s+/g, ' ').trim(); });
   $$('.v', c).forEach(function(e){ e.textContent = e.getAttribute('data-v'); e.className = 'v'; e.removeAttribute('title'); });
   $$('.cb', c).forEach(function(e){ e.textContent = '☐'; });
   return c.innerHTML;
@@ -821,6 +852,14 @@ function wireEdit(){
   body.addEventListener('input', paginateSoon);
   side.innerHTML = '<div class="dx-sp"><h5>كيف أعدّل القالب؟</h5><ol class="dx-ol"><li>اكتب أو عدّل النص مباشرة في الصفحة، واستخدم شريط الأدوات للتنسيق والجداول.</li><li><b>إدراج متغيّر</b>: ضع المؤشر حيث تريد خانة (مثل الاسم أو التاريخ) ثم اختر المتغيّر؛ سيظهر كشريحة زرقاء تُعبّأ لاحقًا.</li><li>حدّد نصًا ثم <b>تحويل المحدد إلى متغيّر</b> لتحويل أي خانة نقطية إلى حقل قابل للتعبئة.</li><li><b>مربع توقيع / سطر توقيعات / مربع ختم</b>: اختر الدور أولًا (الموظف، المدير العام…).</li><li>اضغط <b>حفظ القالب</b>. ثم افتح «تعبئة وتصدير» لتعبئة البيانات وتحميل PDF أو Word.</li></ol></div><div class="dx-sp"><h5>لرفع قالب جديد</h5><div class="dx-h">من صفحة المستندات اضغط «رفع قالب (Word / HTML)»، ثم عدّله هنا وأدرج المتغيّرات.</div></div>';
   wireTools(mark);
+  side.insertAdjacentHTML('afterbegin', '<div id="dxStSel"></div>');
+  body.addEventListener('click', function(e){
+    var st = e.target.closest && e.target.closest('.sig.stamp'); if(!st || !body.contains(st)) return;
+    $$('.sig.sel', body).forEach(function(x){ x.classList.remove('sel'); }); st.classList.add('sel');
+    var box = $('#dxStSel'); box.innerHTML = stampCtlHTML(st, 'مربع الختم المحدد');
+    wireStampCtl(box, st, function(){ mark(); paginateSoon(); }, function(){ st.remove(); box.innerHTML = ''; mark(); paginateSoon(); });
+    box.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  });
   $('#dxSaveT').onclick = saveTpl; var rs = $('#dxRst'); if(rs) rs.onclick = function(){ if(confirm('استعادة النسخة الأصلية لهذا القالب؟ سيُفقد تعديلك.')){ delete DB.over[ST.cur]; if(DB.dirs) delete DB.dirs[ST.cur]; save(); ST.html = tplHtml(ST.cur); ST.dirty = false; renderWS(); toast('تمت استعادة الأصل'); } };
 }
 /* free editing of this filled copy only: the template stays as it is */
@@ -1253,7 +1292,8 @@ function docBody(html, vals, cbs, sig, blank, word){
   $$('.sig', d).forEach(function(el, i){
     var s = !blank && sig[i], st = el.classList.contains('stamp');
     var sp = document.createElement('span'); sp.className = 'sgw' + (st ? ' sgst' + (s ? ' on' : '') : ''); sp.setAttribute('data-si', i);
-    sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? 132 : 68) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 132 : 170) + '" height="' + (st ? 120 : 68) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
+    if(st){ var sv_ = el.style.getPropertyValue('--st'); if(sv_) sp.style.setProperty('--st', sv_); ['data-al', 'data-ov'].forEach(function(a){ if(el.hasAttribute(a)) sp.setAttribute(a, el.getAttribute(a)); }); }
+    sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? Math.round(stMM(el) * MMPX) : 68) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 132 : 170) + '" height="' + (st ? 120 : 68) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
     el.parentNode.replaceChild(sp, el);
   });
   return d.innerHTML;
