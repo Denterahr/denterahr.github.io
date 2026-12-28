@@ -20,7 +20,7 @@ window.DOC_CSS = "@page{size:A4;margin:0}html,body{margin:0;background:#fff;-web
 ".dx-body hr{border:0;border-top:1px solid #999;margin:10px 0}.dx-body img{max-width:100%}" +
 ".dx-body .vv.empty{display:inline-block;min-width:96px;border-bottom:1px dotted #555;vertical-align:baseline}.dx-body .vv.area{display:block;white-space:pre-wrap;min-height:62px;border-bottom:1px dotted #555}.dx-body .vv.area.empty{min-width:0}" +
 ".dx-body .vv{font-weight:600;color:#111}.dx-body .cb{font-size:16px;line-height:1}" +
-".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .sgw img.sg.st{height:80px;max-width:130px}.dx-body .sst{display:inline-flex;align-items:center;position:relative;vertical-align:middle}.dx-body .sst .sgst.on{position:relative;margin-inline-start:-48px;mix-blend-mode:multiply}.dx-body .sst img.sg.st{transform:rotate(-9deg);opacity:.92}.dx-body .sgb{display:inline-block;width:120px;height:46px}.dx-body .sgb.stamp{width:80px;height:70px}" +
+".dx-body table.sr td{text-align:center;width:33%;vertical-align:bottom}.dx-body .sgw{display:inline-block;vertical-align:middle}.dx-body .sgw img.sg{height:68px;width:auto;max-width:210px;vertical-align:middle}.dx-body .sgw img.sg.st{height:132px;max-width:150px}.dx-body .sst{display:inline-flex;align-items:center;position:relative;vertical-align:middle}.dx-body .sst .sgst.on{position:relative;margin-inline-start:-72px;mix-blend-mode:multiply}.dx-body .sst img.sg.st{transform:rotate(-9deg);opacity:.92}.dx-body .sgb{display:inline-block;width:170px;height:68px}.dx-body .sgb.stamp{width:132px;height:120px}" +
 ".pt{width:100%;border-collapse:collapse;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pt>tbody>tr>td,.pt>thead>tr>td,.pt>tfoot>tr>td{padding:0;border:0}.sph{height:180px}.spf{height:142px}.phx{position:fixed;top:0;left:0;width:210mm;height:297mm;z-index:0}.pt{position:relative;z-index:1}.phx img{width:210mm;height:297mm;display:block}.pfx{display:none}.dx-body table.t tr{page-break-inside:avoid}.dx-body .keep,.dx-body table.jds,.dx-body table.sr,.dx-body .jdb li{page-break-inside:avoid;break-inside:avoid}.dx-body .bar,.dx-body h1,.dx-body h2,.dx-body h3,.dx-body h4{page-break-after:avoid;break-after:avoid}";
 /* the document's own page/body rules are for the printed copy only, never the site */
 window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:(?:html,)?body\{[^}]*\})+/g, '$1') +
@@ -30,7 +30,7 @@ window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:
 ".dx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.dx-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);min-width:0}" +
 ".dx-card{display:grid;grid-template-columns:40px 1fr}.dx-ci{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}.dx-cb{min-width:0;padding-inline-start:10px}.dx-cb h4{margin:0 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}.dx-en{font-size:11.5px;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}.dx-ca{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.dx-move{font:inherit;font-size:12px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink-soft);max-width:170px;cursor:pointer}" +
 ".dx-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.dx-tags span{background:var(--surface-alt);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--ink-soft)}.dx-tags .mod{background:var(--warn-soft);color:var(--warn)}.dx-empty{padding:28px;text-align:center;color:var(--ink-soft);background:var(--surface);border:1px dashed var(--border);border-radius:10px;font-size:13px}.dx-note{margin-top:16px;font-size:12px;color:var(--ink-faint)}.danger-txt{color:var(--danger)!important}" +
-".dx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}.dx-bt{font-size:14px;flex:1;min-width:160px}.dx-nm{display:flex;align-items:center;gap:8px;min-width:0}.dx-nm span{font-size:12px;color:var(--ink-faint);white-space:nowrap}.dx-nm input{flex:1;min-width:120px;max-width:420px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600}.dx-nm input:focus{outline:2px solid var(--accent);outline-offset:1px}.dx-bt em{font-style:normal;background:var(--warn-soft);color:var(--warn);font-size:11px;border-radius:999px;padding:2px 9px;margin-inline-start:8px}" +
+".dx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}.dx-bt{font-size:14px;flex:1;min-width:160px}.dx-nl{margin-top:8px;align-items:center}.dx-nl>span{font-size:12px;color:var(--ink-soft)}.dx-nl .dx-st{margin:0;flex:0 0 auto}.dx-nl .dx-st button{padding:5px 12px}.dx-arn{margin-top:8px}.dx-arn label i{font-style:normal;font-size:11px;color:var(--ink-faint);font-weight:400}.dx-arn .dx-row{gap:6px}.dx-arn input{flex:1;min-width:0}.dx-nm{display:flex;align-items:center;gap:8px;min-width:0}.dx-nm span{font-size:12px;color:var(--ink-faint);white-space:nowrap}.dx-nm input{flex:1;min-width:120px;max-width:420px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600}.dx-nm input:focus{outline:2px solid var(--accent);outline-offset:1px}.dx-bt em{font-style:normal;background:var(--warn-soft);color:var(--warn);font-size:11px;border-radius:999px;padding:2px 9px;margin-inline-start:8px}" +
 ".dx-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}.dx-seg button{border:0;background:var(--surface);padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-soft);font-family:inherit}.dx-seg button.on{background:var(--primary);color:var(--on-primary,#fff)}.dx-acts{margin-inline-start:auto}.dx-lhc{font-size:12.5px;color:var(--ink-soft);display:inline-flex;gap:6px;align-items:center}.dx-lhc select{padding:6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12px}" +
 ".dx-main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.dx-side{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:12px}.dx-sp{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 13px}.dx-sp h5,.dx-h5{margin:0 0 8px;font-size:13px;color:var(--brand-ink)}.dx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.dx-row h5{margin:0}" +
 ".dx-sp input,.dx-sp textarea,.dx-sp select,.dx-mc input[type=text],.dx-mc input:not([type]),.dx-mc select,.dx-pc input,.dx-pc select,.dx-meta input:not([type=checkbox]),.dx-meta select,.dx-f input,.dx-f select{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit}" +
@@ -41,7 +41,7 @@ window.DX_CSS = window.DOC_CSS.replace(/@page\{[^}]*\}/g, '').replace(/(^|\})(?:
 ".dx-tb{min-width:32px;height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px;font-family:inherit}.dx-tb:hover{border-color:var(--accent);background:var(--accent-soft)}.dx-tb.wide{font-weight:600;font-size:12.5px}.dx-tr select{height:32px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:12.5px;padding:0 6px;font-family:inherit}.dx-tbt{display:inline-flex;gap:4px;margin-inline-start:6px}.dx-tbt[hidden]{display:none}" +
 ".dx-pw{position:relative}.dx-pop{position:absolute;top:36px;inset-inline-start:0;z-index:20;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:10px;width:330px;max-width:80vw}.dx-pop[hidden]{display:none}.dx-pg{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:230px;overflow:auto;margin-bottom:8px}.dx-pg.c1{grid-template-columns:1fr}.dx-pg button{padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-alt);cursor:pointer;font-size:12px;color:var(--ink);font-family:inherit;text-align:start}.dx-pg button:hover{border-color:var(--accent)}.dx-pg label{font-size:12.5px;display:flex;gap:6px;align-items:center}.dx-pc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dx-pc label{font-size:12px;display:flex;gap:4px;align-items:center}.dx-pc input[type=number]{width:60px}" +
 ".dx-body .v:not(.vv){display:inline-block;background:#E4F0FF;color:#0B4FB3;border:1px solid #9CC4F5;border-radius:6px;padding:0 8px;font-size:12px;line-height:1.7;cursor:pointer;user-select:all}.dx-body .v:not(.vv)[data-t=d]::before{content:'📅 '}.dx-body .vv{cursor:pointer}.dx-body .vv.empty{background:rgba(12,184,205,.09)}" +
-".dx-body .sig{display:inline-block;width:120px;height:46px;vertical-align:middle;border:1.5px dashed #0CB8CD;border-radius:6px;background:rgba(12,184,205,.07);position:relative;cursor:pointer;text-align:center;line-height:44px;font-size:10px;color:#0A6F7A;overflow:hidden}.dx-body .sig:empty::before{content:attr(data-role)}.dx-body .sig.stamp{width:80px;height:80px;border-radius:50%}.dx-body .sig.on{border-color:transparent;background:none;width:auto;min-width:60px;height:auto;min-height:46px;line-height:1}.dx-body .sig img{height:46px;width:auto;max-width:150px;vertical-align:middle}.dx-body .cb{cursor:pointer}" +
+".dx-body .sig{display:inline-block;width:170px;height:68px;vertical-align:middle;border:1.5px dashed #0CB8CD;border-radius:6px;background:rgba(12,184,205,.07);position:relative;cursor:pointer;text-align:center;line-height:66px;font-size:10px;color:#0A6F7A;overflow:hidden}.dx-body .sig:empty::before{content:attr(data-role)}.dx-body .sig.stamp{width:124px;height:124px;line-height:122px;border-radius:50%}.dx-body .sig.on{border-color:transparent;background:none;width:auto;min-width:60px;height:auto;min-height:68px;line-height:1}.dx-body .sig img{height:68px;width:auto;max-width:210px;vertical-align:middle}.dx-body .cb{cursor:pointer}" +
 ".dx-exp .dx-body .sig,.dx-exp .dx-body .v{all:unset}.dx-exp.dx-page{min-height:0;box-shadow:none}.dx-exp .dx-body .vv.empty{display:inline-block;min-width:96px;border-bottom:1px dotted #555}.dx-exp .dx-body .vv{font-weight:600}.dx-exp .dx-body .vv.area{display:block;white-space:pre-wrap}" +
 ".dx-modal{position:fixed;inset:0;background:var(--overlay,rgba(15,20,25,.55));z-index:300;display:flex;align-items:center;justify-content:center;padding:14px}.dx-mb{background:var(--surface);color:var(--ink);border-radius:12px;width:480px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}.dx-mb.wide{width:720px}.dx-mh{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border)}.dx-x{border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink-soft);line-height:1}.dx-mc{padding:14px 16px;overflow:auto}" +
 ".dx-st{display:flex;gap:6px;margin-bottom:12px}.dx-st button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-soft);font-family:inherit}.dx-st button.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}.dx-cv{width:100%;height:auto;border:1.5px dashed var(--accent);border-radius:8px;background:#fff;touch-action:none;cursor:crosshair;margin-bottom:8px;aspect-ratio:640/220}" +
@@ -71,7 +71,7 @@ window.DX_CSS += ".dx-tags span.st-p{background:var(--warn-soft);color:var(--war
 ".dx-tabs button i{font-style:normal;background:var(--warn);color:var(--surface,#fff);border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px}" +
 ".dx-rq{display:grid;gap:10px}.dx-rq label.dx-l{font-size:12.5px;font-weight:600;display:block;margin-bottom:4px}.dx-rq input[type=text],.dx-rq input[type=tel],.dx-rq select,.dx-rq textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink)}" +
 ".dx-rq .dx-ck{display:flex;flex-wrap:wrap;gap:6px}.dx-rq .dx-ck label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}.dx-rq .dx-ck label.done{opacity:.55}" +
-".dx-body .sig.stamp.on img{height:80px;max-width:130px}.dx-body .sst .sig.stamp{margin-inline-start:6px}.dx-body .sst .sig.stamp.on{position:relative;margin-inline-start:-48px;background:none;border-color:transparent;overflow:visible;mix-blend-mode:multiply}.dx-body .sst .sig.stamp.on img{transform:rotate(-9deg);opacity:.92}" +
+".dx-body .sig.stamp.on img{height:132px;max-width:150px}.dx-body td.ctr>.sig{width:120px;height:46px;line-height:44px}.dx-body td.ctr>.sig.on{width:auto;height:auto;min-height:46px;line-height:1}.dx-body td.ctr>.sig img{height:46px;max-width:150px}.dx-body td.ctr>.sgw img.sg{height:46px;max-width:150px}.dx-body td.ctr>.sgw .sgb{width:120px;height:46px}.dx-body td.ctr>.sig.stamp{width:80px;height:80px;line-height:78px}.dx-body td.ctr>.sig.stamp.on img{height:80px;max-width:130px}.dx-body td.ctr>.sgw img.sg.st{height:80px;max-width:130px}.dx-body td.ctr>.sgw .sgb.stamp{width:80px;height:70px}.dx-body .sst .sig.stamp{margin-inline-start:6px}.dx-body .sst .sig.stamp.on{position:relative;margin-inline-start:-72px;background:none;border-color:transparent;overflow:visible;mix-blend-mode:multiply}.dx-body .sst .sig.stamp.on img{transform:rotate(-9deg);opacity:.92}" +
 ".dx-dt{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-family:inherit;text-align:start;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}.dx-dt em{font-style:normal;color:var(--ink-faint)}.dx-dt svg{flex:none;opacity:.7}" +
 ".dx-cal{position:fixed;z-index:420;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.28);padding:10px;width:300px;font-size:13px}" +
 ".dx-cal .dx-st{margin-bottom:8px}.dx-cal .ch{display:flex;gap:4px;align-items:center;margin-bottom:6px}.dx-cal .ch select{flex:1;font-family:inherit;font-size:12.5px;padding:5px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--ink)}" +
@@ -117,7 +117,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function uid(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function load(){
   if(LOADED) return; LOADED = true;
-  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); if(j.cal) DB.cal = j.cal; if(j.drive) DB.drive = j.drive; }catch(e){}
+  try{ var j = JSON.parse(localStorage.getItem(LSK) || '{}'); ['over','custom'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); ['sigs','saved'].forEach(function(k){ if(j[k]) DB[k] = j[k]; }); if(j.cal) DB.cal = j.cal; if(j.dirs) DB.dirs = j.dirs; if(j.arNames) DB.arNames = j.arNames; if(j.nameLang) DB.nameLang = j.nameLang; if(j.drive) DB.drive = j.drive; }catch(e){}
 }
 function save(){
   try{ localStorage.setItem(LSK, JSON.stringify(DB)); return true; }
@@ -210,6 +210,97 @@ var MAP = [
   [/^(الراتب الأساسي|الحالي - أساسي)$/, 'basic'], [/^(بدل السكن|الحالي - سكن)$/, 'housing'], [/^(بدل النقل|الحالي - مواصلات)$/, 'transport'], [/^بدل الإعاشة$/, 'food'], [/^(الراتب الإجمالي|الحالي - إجمالي)$/, 'total'],
   [/^(اسم البنك|البنك)$/, 'bank'], [/^(رقم الحساب|رقم الآيبان|الآيبان)$/, 'account']
 ];
+/* ---------- Arabic names for autofill: a saved correction, else a dictionary of Arabic names, else a phonetic spelling ---------- */
+var AR_DICT = (function(){
+  var src =
+    'mohammed,mohammad,muhammad,mohamed,muhammed,muhammd,mohamad,mohd,md=محمد|ahmed,ahmad=أحمد|ali=علي|omar,umar=عمر|othman,osman,uthman=عثمان|' +
+    'abdullah,abdallah=عبدالله|abdulrahman,abdulrhman,abdelrahman,abdurrahman=عبدالرحمن|abdulaziz,abdelaziz=عبدالعزيز|abdulmajeed,abdulmajid=عبدالمجيد|' +
+    'abdulkarim,abdulkareem=عبدالكريم|abdulhamid,abdulhameed=عبدالحميد|abdulatif,abdullatif,abdulateef=عبداللطيف|abdulelah,abdulilah=عبدالإله|' +
+    'abdulrahim,abdulraheem=عبدالرحيم|abdulsttar,abdulsattar=عبدالستار|abdulhade,abdulhadi,abduhadi=عبدالهادي|abdulmalik=عبدالملك|abdulmohsen,abdulmuhsin=عبدالمحسن|' +
+    'abdulwahab=عبدالوهاب|abdulkhaliq=عبدالخالق|abdulqader,abdulkader=عبدالقادر|abdulsalam=عبدالسلام|abdulhakim=عبدالحكيم|abdulghani=عبدالغني|abdulbari=عبدالباري|' +
+    'abdo,abdu=عبده|abdul=عبد|abd=عبد|allah=الله|' +
+    'saeed,said,saed=سعيد|saad,sa\'ad=سعد|saud,saood=سعود|salem,salim=سالم|saleh,salih=صالح|sultan=سلطان|sulaiman,sulaiman,suliman,sulayman=سليمان|' +
+    'yahya,yhya,yahyah=يحيى|ibrahim,ebrahim=إبراهيم|ismail,esmail=إسماعيل|ishaq=إسحاق|yousif,yousef,yusuf,youssef=يوسف|musa,mousa=موسى|issa,eisa,isa=عيسى|' +
+    'khalid,khaled=خالد|faisal,faysal=فيصل|fahad,fahd=فهد|nasser,nasir,naser=ناصر|waleed,walid=وليد|amer,amir,ameer=عامر|ayed=عايض|awad,awadh=عوض|' +
+    'mushabbab,mushabab=مشبب|mesfer,misfer=مسفر|mubark,mubarak=مبارك|mansour,mansoor=منصور|mahmood,mahmoud,mahmud=محمود|mostafa,mustafa,moustafa=مصطفى|' +
+    'hussein,hussain,husain,hussen,hossain=حسين|hasan,hassan=حسن|hamid,hamed=حامد|hamad=حمد|hamdan=حمدان|majed,majid=ماجد|nawaf=نواف|turki=تركي|' +
+    'bandar,bander=بندر|thamer,thamir=ثامر|dhafer,dhafir,zafer=ظافر|qassim,qasim,gassim=قاسم|jabir,jaber=جابر|jalal=جلال|habib=حبيب|adel,adil=عادل|' +
+    'ammar=عمار|yasser,yasir,yaser=ياسر|yasin,yaseen,yassin=ياسين|ziad,ziyad=زياد|ayman=أيمن|tawfiq,tawfeeq,tawfik=توفيق|amin,ameen=أمين|aslam=أسلم|' +
+    'assad,asaad,asad=أسعد|abbas=عباس|fikri=فكري|ghaith,ghaeth=غيث|imran,emran=عمران|ridwan,redwan=رضوان|tahseen,taseen=تحسين|diaa,diya=ضياء|' +
+    'raid,raed=رائد|ganem,ghanem,ghanim=غانم|manea,mnea,mane=مانع|nahar=نهار|shaiban,shayban=شيبان|ghalfan=غلفان|marhanja=مرحنجة|dawod,dawood,dawud=داود|' +
+    'malik,malek=مالك|karim,kareem=كريم|rakib=رقيب|basha,pasha=باشا|fawas,fawaz=فواز|awn,aoun=عون|dheer=ظهير|shuwa=شوعة|mejbah=مصباح|' +
+    'mushaer,mshaer=مشاعر|murae=مرعي|delem,dalaim=دليم|shulayyil,shuwayl=شويل|' +
+    'gamal,jamal=جمال|magdy,majdi=مجدي|amr=عمرو|elsayed,alsayed,sayed=السيد|islam=إسلام|din,deen,eldin,aldein=الدين|el=ال|' +
+    'norah,noura,nora,nourah=نورة|nouf,nuf=نوف|nada=ندى|reem,rim=ريم|rima,reema=ريما|rahaf=رهف|remas,rimas=ريماس|salma=سلمى|shahad=شهد|shams=شمس|' +
+    'sara,sarah=سارة|asmaa,asma=أسماء|amal=أمل|maha=مها|hind=هند|haya=هيا|hams=همس|ghada=غادة|ghadeer,ghadir=غدير|ghaday=غدي|najwa=نجوى|wejdan,wijdan=وجدان|' +
+    'wasan,wasn=وسن|wajan,wajn=وجن|rowida,rowaida,ruwaida=رويدة|lujani,lujain,lujayn=لجين|alhanoof,hanoof,alhanouf,hanouf=الهنوف|ferdoas,ferdous,firdaws=فردوس|' +
+    'saja=سجى|shumukh,shumookh=شموخ|shouq,shoug=شوق|atheer,athir=أثير|ruba=ربى|rasha=رشا|rawan=روان|sawsan=سوسن|shaden=شادن|rand=رند|dhuha,doha,duha=ضحى|' +
+    'melaf=ملاف|aber,abeer=عبير|fifi=فيفي|naseem,nasim=نسيم|manasik=مناسك|sabrah,sabra=صبرة|morsalien=مرسلين|anita=أنيتا|' +
+    'bin,ben,ibn=بن|bint=بنت|abu,abou=أبو|um,umm=أم|' +
+    'asiri,aseri,alasiri=عسيري|shahrani=شهراني|qahtani=قحطاني|maliki=مالكي|masri=مصري|daghriri=دغريري|abumelha=أبوملحة|jahid=جاهد|ullah=الله|' +
+    'alqahtani,alqhtani,algahtani=القحطاني|alshahrani,alsharani=الشهراني|alshehri,alshehry,alshihri=الشهري|alahmari,alahmary=الأحمري|alqarni,algarni=القرني|' +
+    'alwadai,alwadi,alwadaee=الوادعي|alamri,alamry=العمري|aljarie,aljari=الجارعي|almoghamer=المغامر|alotaibi,alotaiby,alutaibi=العتيبي|alzaedi,alzaidi=الزائدي|' +
+    'alghamdi,alghamdy=الغامدي|aldahmsh=الدهمش|alsumran=السمران|almuzher=المزهر|albishri,albeshri=البشري|alhifthi=الحفظي|almathami=المثامي|alomar=العمر|' +
+    'almaqbol,almaqbool=المقبول|alhaizaey,alhaizai=الحيزعي|alhendi,alhindi=الهندي|alalyani=العلياني|alshareef,alsharif=الشريف|alhogban=الحقبان|alamoudi,alamodi=العمودي|' +
+    'alzaydani,alzaidani=الزيداني|almalki=المالكي|alharbi=الحربي|aldosari,aldossary=الدوسري|alzahrani=الزهراني|alasmari=الأسمري|alshamrani=الشمراني|alyami=اليامي|' +
+    'almutairi=المطيري|alanazi=العنزي|alshammari=الشمري|alsubaie=السبيعي|alhamdan=الحمدان|algahtani=القحطاني|alkhaldi=الخالدي|alsaeed=السعيد|alali=العلي|' +
+    'alabdullah=العبدالله|alahmad=الأحمد|almohammed=المحمد|alhassan=الحسن|alhussain=الحسين|alfaifi=الفيفي|almadkhali=المدخلي|alnajjar=النجار|alzahrany=الزهراني|' +
+    'fadhli,alfadhli=فضلي|john=جون|matthew,mathew=ماثيو|dianne,diane=ديان|mary=ماري|maria=ماريا|joan=جوان|laurence,lawrence=لورنس|eden=إيدن|beatriz=بياتريس|abigail=أبيجيل|' +
+    'jennifer=جينيفر|jessica=جيسيكا|michael=مايكل|richard=ريتشارد|robin=روبن|rachel=راشيل|grace=جريس|rose=روز|joy=جوي|love=لوف|princess=برنسيس|melody=ميلودي|antonio=أنطونيو|' +
+    'hussam,husam,hosam=حسام|aboud,abboud=عبود|tajjar,tujjar=تجار|fadhillah,fadilah,fadhila=فضيلة|khatimah=خاتمة|awadah=عواضة|husnul=حسن|nurul=نور|' +
+    'al=ال';
+  var d = {};
+  src.split('|').forEach(function(p){ var kv = p.split('='); if(kv.length < 2) return; kv[0].split(',').forEach(function(k){ k = k.trim(); if(k) d[k] = kv[1]; }); });
+  return d;
+})();
+/* a name the dictionary does not know, spelled by sound */
+function arPhon(w){
+  w = w.toLowerCase().replace(/[^a-z']/g, ''); if(!w) return '';
+  if(w.length > 3 && /^(al|el)/.test(w) && !/^(ali|ale|alo|ala|ell|eli|ela)/.test(w)) return 'ال' + arWord(w.slice(2));
+  var DI = [['sh','ش'],['kh','خ'],['gh','غ'],['th','ث'],['dh','ذ'],['ch','تش'],['ph','ف'],['ck','ك'],['qu','كو'],['oo','و'],['ou','و'],['ee','ي'],['ie','ي'],['ei','ي'],['ay','اي'],['ai','اي'],['ey','ي'],['aa','ا'],['ll','ل'],['ss','س'],['nn','ن'],['mm','م'],['rr','ر'],['tt','ت'],['pp','ب'],['bb','ب'],['dd','د'],['ff','ف']];
+  var C = { b:'ب', c:'ك', d:'د', f:'ف', g:'ج', h:'ه', j:'ج', k:'ك', l:'ل', m:'م', n:'ن', p:'ب', q:'ق', r:'ر', s:'س', t:'ت', v:'ف', w:'و', x:'كس', y:'ي', z:'ز', "'":'ع' };
+  var out = '', i = 0, n = w.length;
+  if(/^[aeiou]/.test(w)){ var f = w.charAt(0); out = (f === 'o' || f === 'u') ? 'أو' : (f === 'i' || f === 'e') && /^(e[aeiou]|i)/.test(w) ? 'إ' : 'أ'; i = 1; }
+  while(i < n){
+    var two = w.substr(i, 2), hit = null;
+    for(var k = 0; k < DI.length; k++) if(DI[k][0] === two){ hit = DI[k][1]; break; }
+    if(hit){ out += hit; i += 2; continue; }
+    var ch = w.charAt(i), last = i === n - 1;
+    if(ch === 'c' && /[eiy]/.test(w.charAt(i + 1))) out += 'س';
+    else if(ch === 'a') out += last ? 'ا' : (/[aeiou]/.test(w.charAt(i - 1)) ? '' : 'ا');
+    else if(ch === 'e') out += last ? (n > 3 ? '' : 'ي') : 'ي';
+    else if(ch === 'i') out += 'ي';
+    else if(ch === 'o' || ch === 'u') out += 'و';
+    else if(ch === 'h' && i > 0 && !/[aeiou]/.test(w.charAt(i + 1) || '')) out += last ? 'ه' : '';
+    else out += C[ch] || '';
+    i++;
+  }
+  return out.replace(/(.)\1+/g, '$1');
+}
+function arWord(w){
+  var k = w.toLowerCase().replace(/[^a-z']/g, ''); if(!k) return '';
+  if(AR_DICT[k]) return AR_DICT[k];
+  var m = /^(abdul|abdel|abd)(.+)$/.exec(k); if(m && AR_DICT[m[2]]) return 'عبد' + AR_DICT[m[2]].replace(/^ال/, 'ال');
+  if(/^(al|el)/.test(k) && AR_DICT[k.slice(2)]){ var b = AR_DICT[k.slice(2)]; return /^ال/.test(b) ? b : 'ال' + b; }
+  return arPhon(k);
+}
+function arAuto(name){
+  var s = String(name || '').trim(); if(!s || /[\u0600-\u06FF]/.test(s)) return s;
+  s = s.replace(/([a-z])al[\s\-]+(din|deen)\b/ig, '$1 aldin');
+  var parts = s.split(/[\s\-]+/).filter(function(t){ return t && !/^[a-z]\.?$/i.test(t) && !/^(jr|sr)\.?$/i.test(t); }), out = [];
+  for(var i = 0; i < parts.length; i++){
+    var t = parts[i].toLowerCase().replace(/\./g, '');
+    if((t === 'al' || t === 'el') && parts[i + 1]){ var nx = arWord(parts[i + 1]); out.push(/^ال/.test(nx) ? nx : 'ال' + nx); i++; continue; }
+    if((t === 'abdul' || t === 'abd' || t === 'abdel') && parts[i + 1]){ var jn = 'abdul' + parts[i + 1].toLowerCase().replace(/[^a-z]/g, ''); if(AR_DICT[jn]){ out.push(AR_DICT[jn]); i++; continue; } var nn = arWord(parts[i + 1]); out.push('عبد' + (/^ال/.test(nn) || nn === 'الله' ? nn : 'ال' + nn)); i++; continue; }
+    if(t === 'abu' && parts[i + 1]){ out.push('أبو' + arWord(parts[i + 1])); i++; continue; }
+    var a = arWord(t); if(a) out.push(a);
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim();
+}
+function arKey(e){ return String(e.national_id || '').trim() || nmKey(e.name); }
+function arName(e){ var c = (DB.arNames || {})[arKey(e)]; return c || arAuto(e.name); }
+/* the language of names in autofill: your choice, else the document's direction */
+function nameLang(){ return DB.nameLang || (dirOf(ST.cur) === 'ltr' ? 'en' : 'ar'); }
 function empList(){
   var D = null; try{ D = SITE && SITE.getDATA && SITE.getDATA(); }catch(e){}
   if(!D) return [];
@@ -230,8 +321,9 @@ function scfhsOf(e){
   });
   return hit;
 }
-function empVal(e, f){
+function empVal(e, f, vn){
   if(f === 'scfhs') return scfhsOf(e);
+  if(f === 'name' && e.name && nameLang() === 'ar' && !/^[A-Za-z\s]+$/.test(vn || '')) return arName(e);
   var v = e[f]; if(v == null && f === 'basic' && e.salary != null) v = e.salary;
   if(v == null || v === '') return '';
   if(f === 'start' || f === 'dob') return /^\d{4}-/.test(v) ? v : '';
@@ -240,7 +332,7 @@ function empVal(e, f){
 function fillFromEmp(e){
   $$('#dxBody .v').forEach(function(el){
     var n = el.getAttribute('data-v'), t = el.getAttribute('data-t');
-    for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)){ var v = empVal(e, MAP[i][1]); if(v !== '' || !ST.vals[n]) ST.vals[n] = v; break; }
+    for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)){ var v = empVal(e, MAP[i][1], n); if(v !== '' || !ST.vals[n]) ST.vals[n] = v; break; }
   });
 }
 
@@ -332,7 +424,7 @@ function newTpl(){
 /* ---------- workspace ---------- */
 function logoSrc(){ var i = $('.brand-card img'); return i ? i.src : ''; }
 function openTpl(id, mode, sv){
-  ST.cur = id; ST.mode = mode; ST.dirty = false; ST.emp = '';
+  ST.cur = id; ST.mode = mode; ST.dirty = false; ST.emp = ''; ST.empRec = null;
   ST.html = sv ? sv.html : tplHtml(id); ST.vals = sv ? JSON.parse(JSON.stringify(sv.vals || {})) : {}; ST.cbs = sv ? JSON.parse(JSON.stringify(sv.cbs || {})) : {}; ST.sig = sv ? JSON.parse(JSON.stringify(sv.sig || {})) : {};
   ST.savedId = sv ? sv.id : null; ST.name = sv && sv.name ? sv.name : ''; ST.free = false; ST.lh = sv && sv.lh === false ? false : true;
   if(!sv) autoSigs();
@@ -434,14 +526,17 @@ function paint(){
 }
 function wireFill(){
   var vs = uniqueVars(), side = $('#dxSide'), emps = empList();
-  var ops = emps.map(function(e, i){ return '<option value="' + esc(e.name + ' — ' + (e.employee_id || '')) + '"></option>'; }).join('');
+  var ops = emps.map(function(e, i){ return '<option value="' + esc(e.name + ' — ' + (e.employee_id || '')) + '" label="' + esc(arName(e)) + '"></option>'; }).join('');
   var fields = vs.map(function(x, i){
     var val = ST.vals[x.n] || '';
     var inp = x.t === 'a' ? '<textarea rows="3" data-n="' + esc(x.n) + '">' + esc(val) + '</textarea>' : isD(x.t) ? '<button type="button" class="dx-dt" data-n="' + esc(x.n) + '">' + (val ? esc(fmtDate(val)) : '<em>اختر التاريخ</em>') + ICAL + '</button>' : '<input type="text" data-n="' + esc(x.n) + '" value="' + esc(val) + '">';
     return '<div class="dx-f"><label>' + esc(x.n) + '</label>' + inp + '</div>';
   }).join('');
   var sg = $$('#dxBody .sig').map(function(el, i){ return '<button class="dx-sg" data-i="' + i + '"><span>' + esc(el.getAttribute('data-role')) + '</span><i>' + (el.classList.contains('stamp') ? 'ختم' : 'توقيع') + '</i></button>'; }).join('');
-  side.innerHTML = '<div class="dx-sp"><h5>تعبئة تلقائية من بيانات الموظفين</h5>' + (emps.length ? '<input id="dxEmp" list="dxEmpL" placeholder="ابحث باسم الموظف أو رقمه…" value="' + esc(ST.emp) + '" autocomplete="off"><datalist id="dxEmpL">' + ops + '</datalist><div class="dx-h">يُعبّأ ما يطابق أسماء المتغيرات (الاسم، رقم الهوية، المسمى…). وتبقى جميع الحقول قابلة للتعديل.</div>' : '<div class="dx-h">بيانات الموظفين غير محمّلة؛ عبّئ الحقول يدويًا.</div>') + '</div>' +
+  side.innerHTML = '<div class="dx-sp"><h5>تعبئة تلقائية من بيانات الموظفين</h5>' + (emps.length ? '<input id="dxEmp" list="dxEmpL" placeholder="ابحث باسم الموظف أو رقمه…" value="' + esc(ST.emp) + '" autocomplete="off"><datalist id="dxEmpL">' + ops + '</datalist>' +
+      '<div class="dx-row dx-nl"><span>الاسم في المستند</span><div class="dx-st"><button type="button" data-l="ar" class="' + (nameLang() === 'ar' ? 'on' : '') + '">عربي</button><button type="button" data-l="en" class="' + (nameLang() === 'en' ? 'on' : '') + '">English</button></div></div>' +
+      (ST.empRec && nameLang() === 'ar' ? '<div class="dx-f dx-arn"><label>الاسم بالعربي' + ((DB.arNames || {})[arKey(ST.empRec)] ? ' <i>مصحّح</i>' : ' <i>تحويل تلقائي — راجعه</i>') + '</label><div class="dx-row"><input id="dxArN" value="' + esc(arName(ST.empRec)) + '"><button type="button" class="btn ghost sm" id="dxArS" title="يُحفظ لهذا الموظف ويُستخدم تلقائيًا في كل المستندات">حفظ التصحيح</button></div></div>' : '') +
+      '<div class="dx-h">يُعبّأ ما يطابق أسماء المتغيرات (الاسم، رقم الهوية، المسمى…). وتبقى جميع الحقول قابلة للتعديل.</div>' : '<div class="dx-h">بيانات الموظفين غير محمّلة؛ عبّئ الحقول يدويًا.</div>') + '</div>' +
     '<div class="dx-sp"><div class="dx-row"><h5>بيانات المستند (' + vs.length + ')</h5><button class="btn ghost sm" id="dxToday">تواريخ اليوم</button></div>' + (fields || '<div class="dx-h">لا توجد متغيرات في هذا القالب. يمكنك إضافتها من «تعديل القالب».</div>') + '</div>' +
     (sg ? '<div class="dx-sp"><h5>التواقيع والأختام (' + $$('#dxBody .sig').length + ')</h5><div class="dx-sgs">' + sg + '</div><div class="dx-h">اضغط على مربع التوقيع داخل الصفحة أو على الزر لاختيار توقيع محفوظ أو رسمه أو رفع صورته.</div></div>' : '') +
     '<div class="dx-sp"><button class="btn ghost sm" id="dxAddSt">+ إضافة مربع ختم لهذا المستند</button><div class="dx-h">يُضاف في آخر المستند لهذه النسخة فقط، ثم اضغط عليه لاختيار الختم.</div></div>' +
@@ -450,12 +545,18 @@ function wireFill(){
   $$('[data-n]', side).forEach(function(i){ if(i.classList.contains('dx-dt')) i.onclick = function(){ datePick(i); }; else i.addEventListener('input', function(){ ST.vals[i.getAttribute('data-n')] = i.value; paint(); }); });
   var emp = $('#dxEmp'); if(emp) emp.addEventListener('change', function(){
     var q = emp.value.trim(), m = emps.filter(function(e){ return (e.name + ' — ' + (e.employee_id || '')) === q; })[0];
-    if(!m && q){ var c = emps.filter(function(e){ return e.name.indexOf(q) > -1 || String(e.employee_id || '') === q || String(e.national_id || '') === q; }); if(c.length === 1) m = c[0]; else if(c.length > 1){ toast('يوجد أكثر من موظف مطابق — اختر من القائمة'); return; } }
+    if(!m && q){ var qk = nmKey(q), c = emps.filter(function(e){ return e.name.indexOf(q) > -1 || e.name.toLowerCase().indexOf(q.toLowerCase()) > -1 || (/[\u0600-\u06FF]/.test(q) && nmKey(arName(e)).indexOf(qk) > -1) || String(e.employee_id || '') === q || String(e.national_id || '') === q; }); if(c.length === 1) m = c[0]; else if(c.length > 1){ toast('يوجد أكثر من موظف مطابق — اختر من القائمة'); return; } }
     if(!m) return; emp.value = m.name + ' — ' + (m.employee_id || '');
-    ST.emp = emp.value; fillFromEmp(m); wireFill(); toast('تمت التعبئة من بيانات: ' + m.name);
+    ST.emp = emp.value; ST.empRec = m; fillFromEmp(m); wireFill(); toast('تمت التعبئة من بيانات: ' + (nameLang() === 'ar' ? arName(m) : m.name));
   });
+  $$('.dx-nl button', side).forEach(function(b){ b.onclick = function(){ DB.nameLang = b.getAttribute('data-l'); save(); if(ST.empRec) fillFromEmp(ST.empRec); wireFill(); }; });
+  var arS = $('#dxArS'); if(arS) arS.onclick = function(){
+    var v = $('#dxArN').value.replace(/\s+/g, ' ').trim(), k = arKey(ST.empRec); DB.arNames = DB.arNames || {};
+    if(!v || v === arAuto(ST.empRec.name)) delete DB.arNames[k]; else DB.arNames[k] = v;
+    save(); fillFromEmp(ST.empRec); wireFill(); toast(v ? 'حُفظ الاسم العربي لهذا الموظف، ويُستخدم تلقائيًا في كل المستندات' : 'رجع للتحويل التلقائي');
+  };
   $('#dxToday').onclick = function(){ vs.forEach(function(x){ if(isD(x.t) && !ST.vals[x.n]) ST.vals[x.n] = today() + (DB.cal === 'h' ? '@h' : ''); }); wireFill(); };
-  $('#dxClr').onclick = function(){ if(confirm('مسح كل البيانات والتواقيع المعبأة في هذه الصفحة؟')){ ST.vals = {}; ST.cbs = {}; ST.sig = {}; ST.emp = ''; wireFill(); } };
+  $('#dxClr').onclick = function(){ if(confirm('مسح كل البيانات والتواقيع المعبأة في هذه الصفحة؟')){ ST.vals = {}; ST.cbs = {}; ST.sig = {}; ST.emp = ''; ST.empRec = null; wireFill(); } };
   $$('.dx-sg', side).forEach(function(b){ b.onclick = function(){ sigPick(+b.getAttribute('data-i')); }; });
   $('#dxAddSt').onclick = function(){
     syncFree();
@@ -498,7 +599,7 @@ function valsFor(base, e){
   var v = JSON.parse(JSON.stringify(base || {}));
   varsOf(ST.html).vars.forEach(function(x){
     var n = x.n || x;
-    for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)){ var val = empVal(e, MAP[i][1]); if(val !== '') v[n] = val; else if(MAP[i][1] === 'name' || MAP[i][1] === 'national_id' || MAP[i][1] === 'employee_id') v[n] = ''; break; }
+    for(var i = 0; i < MAP.length; i++) if(MAP[i][0].test(n)){ var val = empVal(e, MAP[i][1], n); if(val !== '') v[n] = val; else if(MAP[i][1] === 'name' || MAP[i][1] === 'national_id' || MAP[i][1] === 'employee_id') v[n] = ''; break; }
   });
   return v;
 }
@@ -1152,7 +1253,7 @@ function docBody(html, vals, cbs, sig, blank, word){
   $$('.sig', d).forEach(function(el, i){
     var s = !blank && sig[i], st = el.classList.contains('stamp');
     var sp = document.createElement('span'); sp.className = 'sgw' + (st ? ' sgst' + (s ? ' on' : '') : ''); sp.setAttribute('data-si', i);
-    sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? 70 : 46) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 80 : 120) + '" height="' + (st ? 70 : 46) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
+    sp.innerHTML = s ? '<img class="sg' + (st ? ' st' : '') + '" src="' + s + '" height="' + (st ? 132 : 68) + '" alt="">' : (word ? '<img src="data:image/png;base64,' + TINY + '" width="' + (st ? 132 : 170) + '" height="' + (st ? 120 : 68) + '" alt="">' : '<span class="sgb' + (st ? ' stamp' : '') + '">&nbsp;</span>');
     el.parentNode.replaceChild(sp, el);
   });
   return d.innerHTML;
@@ -1545,14 +1646,14 @@ function uploadDlg(){
 }
 function backupDlg(){
   var m = modal('نسخة احتياطية', '<p class="dx-h">تشمل: تعديلاتك على القوالب، القوالب المرفوعة، مكتبة التواقيع، والنسخ المحفوظة. استخدمها لنقل عملك إلى متصفح أو جهاز آخر.</p><div class="btn-row"><button class="btn sm" id="dxBe">تصدير نسخة (JSON)</button><label class="btn ghost sm" style="cursor:pointer">استيراد نسخة<input type="file" id="dxBi" accept=".json" hidden></label></div><div id="dxBm"></div>');
-  $('#dxBe', m).onclick = function(){ download('dentera-documents-backup-' + today() + '.json', new Blob([JSON.stringify({ app:'dentera-docs', v:1, over:DB.over, custom:DB.custom, dirs:DB.dirs || {}, sigs:DB.sigs, saved:DB.saved })], { type:'application/json' })); };
+  $('#dxBe', m).onclick = function(){ download('dentera-documents-backup-' + today() + '.json', new Blob([JSON.stringify({ app:'dentera-docs', v:1, over:DB.over, custom:DB.custom, dirs:DB.dirs || {}, arNames:DB.arNames || {}, sigs:DB.sigs, saved:DB.saved })], { type:'application/json' })); };
   $('#dxBi', m).onchange = function(e){ var f = e.target.files[0]; if(!f) return; var r = new FileReader(); r.onload = function(){ importBk(r.result); m.close(); }; r.readAsText(f); };
 }
 function importBk(txt){
   try{
     var j = JSON.parse(txt); if(j.app !== 'dentera-docs') throw new Error('x');
     Object.keys(j.over || {}).forEach(function(k){ DB.over[k] = j.over[k]; }); Object.keys(j.custom || {}).forEach(function(k){ DB.custom[k] = j.custom[k]; });
-    DB.dirs = Object.assign(DB.dirs || {}, j.dirs || {});
+    DB.dirs = Object.assign(DB.dirs || {}, j.dirs || {}); DB.arNames = Object.assign(DB.arNames || {}, j.arNames || {});
     [['sigs'], ['saved']].forEach(function(p){ var k = p[0], have = {}; DB[k].forEach(function(x){ have[x.id] = 1; }); (j[k] || []).forEach(function(x){ if(!have[x.id]) DB[k].push(x); }); });
     if(save()){ toast('تم استيراد النسخة الاحتياطية'); render(); }
   }catch(e){ toast('الملف ليس نسخة احتياطية صالحة', 'err'); }
