@@ -247,6 +247,9 @@ button,input,select{font-family:inherit;color:inherit}
 /* ---------- Grid / panels ---------- */
 .grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:16px}
 .grid-2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.gs-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;margin-bottom:16px}@media (max-width:1100px){.gs-grid{grid-template-columns:1fr}}
+.gs-note{width:100%;min-width:170px;height:30px;padding:0 8px;border:1px dashed var(--border);border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px}.gs-note:hover{border-color:var(--accent)}.gs-note:focus{outline:2px solid var(--accent);outline-offset:1px;border-style:solid;background:var(--surface)}.gs-note.has{border-style:solid;background:var(--accent-soft)}
+.gn-list{display:flex;flex-direction:column;gap:8px}.gn-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2.5fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px}.gn-row b{display:block;font-size:13px}.gn-row small{color:var(--ink-faint);font-size:11.5px}.gn-row input{width:100%}.gn-add{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2.5fr) auto;gap:10px;align-items:center;margin-top:12px}@media (max-width:700px){.gn-row,.gn-add{grid-template-columns:1fr}}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
 .grid-2>*,.grid-2e>*,.grid-3>*{min-width:0}
 @media (max-width:980px){.grid-2,.grid-2e,.grid-3{grid-template-columns:1fr}}
@@ -3636,6 +3639,7 @@ function periodReportModel(st){
 }
 /* ---------------- GOSI match ---------------- */
 var GOSI_SAVED = null;   // last saved comparison (fin/gosi), admin only
+var GOSI_NOTES = {};     // admin's note per national ID on a GOSI difference (fin/gosi.notes); kept when a new month is compared
 var GOSI_NEW = null;     // just computed, not saved yet
 var GOSI_FILES = [];     // parsed uploads waiting to be compared
 function gosiEntityLabel(name){
@@ -3794,10 +3798,10 @@ function gosiModel(res, filt){
       { title: 'الملخص حسب الجهة', sheet: 'حسب الجهة', head: ['الجهة', 'المنشأة ورقم الاشتراك', 'الموظفون', 'مطابق', 'التأمينات أقل', 'التأمينات أعلى', 'أجر العقود (أساسي+سكن)', 'المسجل في التأمينات', 'صافي الفرق', 'نسبة الانحراف', 'الانحراف المطلق'],
         rows: summary, num: [2, 3, 4, 5, 6, 7, 8, 9, 10], dec: { 9: 2, 10: 2 }, pct: [9, 10], widths: [10, 44, 10, 8, 12, 12, 18, 16, 12, 12, 12] },
       { title: 'عدم التطابق', sheet: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', sub: 'كل من يختلف أجره أو قيده بين العقود والتأمينات — هذه القائمة التي تحتاج تصحيحًا',
-        head: ['نوع عدم التطابق', 'الجهة', 'الاسم', 'الهوية/الإقامة', 'العقد (أساسي+سكن)', 'التأمينات', 'الفرق', 'الانحراف'],
-        rows: mism.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [badge(r.status), r.ent, r.name, r.id, r.sub, r.wage, r.diff, r.pct]; })
-          .concat(res.payOnly.map(function(p){ return ['<span class="badge danger">غير مسجل في التأمينات</span>', '—', p.name, p.id, p.sub, 0, p.sub, 100]; }))
-          .concat(res.gosiOnly.map(function(g){ return ['<span class="badge warn">مسجل وغير موجود في المسير</span>', g.ent, g.name, g.id, 0, g.wage, -g.wage, null]; })),
+        head: ['نوع عدم التطابق', 'الجهة', 'الاسم', 'الهوية/الإقامة', 'العقد (أساسي+سكن)', 'التأمينات', 'الفرق', 'الانحراف', 'ملاحظات'],
+        rows: mism.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [badge(r.status), r.ent, r.name, r.id, r.sub, r.wage, r.diff, r.pct, GOSI_NOTES[r.id] || '']; })
+          .concat(res.payOnly.map(function(p){ return ['<span class="badge danger">غير مسجل في التأمينات</span>', '—', p.name, p.id, p.sub, 0, p.sub, 100, GOSI_NOTES[p.id] || '']; }))
+          .concat(res.gosiOnly.map(function(g){ return ['<span class="badge warn">مسجل وغير موجود في المسير</span>', g.ent, g.name, g.id, 0, g.wage, -g.wage, null, GOSI_NOTES[g.id] || '']; })),
         num: [4, 5, 6, 7], dec: { 7: 1 }, pct: [7], html: [0], widths: [28, 10, 30, 13, 14, 12, 10, 10] },
       { title: 'التفاصيل لكل موظف', sheet: 'التفاصيل', sub: filt.ent || filt.st ? 'معروض حسب الفلتر المختار' : 'غير المطابقين أولًا، مرتبين حسب حجم الانحراف',
         head: ['الجهة', 'الرقم الوظيفي', 'الاسم (المسير)', 'الاسم (التأمينات)', 'الهوية/الإقامة', 'الجنسية', 'الأساسي', 'السكن', 'النقل', 'أخرى', 'العقد (أساسي+سكن)', 'التأمينات', 'الفرق', 'الانحراف', 'الحالة'],
@@ -3827,11 +3831,73 @@ async function handleGosiFiles(list){
     if(msg) msg.innerHTML = '<div class="msg error">' + esc((e && e.message) || e) + '</div>';
   }
 }
+/* write one note (empty text deletes it) */
+async function gosiNoteSave(id, v){
+  id = String(id || '').trim(); v = String(v || '').replace(/\s+/g, ' ').trim();
+  if(!id) throw new Error('اختر الموظف أولًا.');
+  if(!FB.ok || S.role !== 'admin') throw new Error('للأدمن فقط.');
+  var old = GOSI_NOTES[id], ch = {}; ch[id] = v ? v : firebase.firestore.FieldValue.delete();
+  if(v) GOSI_NOTES[id] = v; else delete GOSI_NOTES[id];
+  try{ await FB.db.doc('fin/gosi').set({ notes: ch }, { merge: true }); }
+  catch(e){ if(old) GOSI_NOTES[id] = old; else delete GOSI_NOTES[id]; throw e; }
+}
+/* who a national ID is, and its difference in the current comparison */
+function gosiWho(id){
+  var res = GOSI_NEW || GOSI_SAVED, hit = null;
+  if(res){
+    res.rows.some(function(r){ if(r.id === id){ hit = { name: r.name, info: r.status === 'ok' ? 'مطابق حاليًا' : (GOSI_ST[r.status] + ' · الفرق ' + fmtNum(r.diff) + ' ر.س') }; return true; } });
+    if(!hit) res.payOnly.some(function(r){ if(r.id === id){ hit = { name: r.name, info: 'غير مسجل في التأمينات' }; return true; } });
+    if(!hit) res.gosiOnly.some(function(r){ if(r.id === id){ hit = { name: r.name, info: 'مسجل وغير موجود في المسير' }; return true; } });
+  }
+  if(!hit) (DATA && DATA.employees || []).concat(DATA && DATA.other_contracts || []).some(function(e){ if(digitsOf(e.national_id) === id){ hit = { name: e.name, info: 'لا يوجد فرق في آخر مطابقة' }; return true; } });
+  return hit || { name: '—', info: 'غير موجود في البيانات الحالية' };
+}
+/* «إدارة البيانات»: every note, edit / delete / add */
+function gosiNotesPanelHTML(){
+  if(S.role !== 'admin') return '';
+  var ids = Object.keys(GOSI_NOTES).sort(function(a, b){ return gosiWho(a).name.localeCompare(gosiWho(b).name, 'ar'); });
+  var res = GOSI_NEW || GOSI_SAVED, seen = {}, opts = [];
+  function opt(id, name, tag){ if(!id || seen[id]) return; seen[id] = 1; opts.push('<option value="' + esc(name + ' — ' + id) + '">' + esc(tag) + '</option>'); }
+  if(res){
+    res.rows.filter(function(r){ return r.status !== 'ok'; }).forEach(function(r){ opt(r.id, r.name, GOSI_ST[r.status]); });
+    res.payOnly.forEach(function(r){ opt(r.id, r.name, 'غير مسجل في التأمينات'); });
+    res.gosiOnly.forEach(function(r){ opt(r.id, r.name, 'مسجل وغير موجود في المسير'); });
+  }
+  (DATA && DATA.employees || []).concat(DATA && DATA.other_contracts || []).forEach(function(e){ opt(digitsOf(e.national_id), e.name, 'موظف'); });
+  return '<div class="panel" id="gnPanel"><h3>ملاحظات فروقات التأمينات <span class="chip-n">' + fmtNum(ids.length) + '</span></h3>' +
+    '<div class="panel-sub">ملاحظة لكل موظف على فرقه مع التأمينات (مثل: تم الرفع للتأمينات، قيد التصحيح). تظهر بجانب اسمه في «التقارير الشهرية ← الانحراف مع التأمينات» وفي ملفات Excel وPDF، وتبقى مع كل شهر جديد حتى تحذفها.</div>' +
+    (ids.length ? '<div class="gn-list">' + ids.map(function(id){ var w = gosiWho(id);
+      return '<div class="gn-row" data-id="' + esc(id) + '"><div><b>' + esc(w.name) + '</b><small>' + esc(id) + ' · ' + esc(w.info) + '</small></div>' +
+        '<input class="gn-txt" value="' + esc(GOSI_NOTES[id]) + '" maxlength="300">' +
+        '<div class="btn-row"><button class="btn ghost sm" data-gn="save">حفظ</button><button class="btn ghost sm danger-txt" data-gn="del">حذف</button></div></div>'; }).join('') + '</div>'
+      : '<div class="empty-state" style="padding:14px">لا توجد ملاحظات بعد.</div>') +
+    '<div class="gn-add"><input id="gnWho" list="gnWhoL" placeholder="اختر الموظف (الاسم أو رقم الهوية)…" autocomplete="off"><datalist id="gnWhoL">' + opts.join('') + '</datalist>' +
+      '<input id="gnTxt" placeholder="نص الملاحظة…" maxlength="300"><button class="btn sm" id="gnAdd">إضافة ملاحظة</button></div></div>';
+}
+function wireGosiNotesPanel(){
+  var pn = $('#gnPanel'); if(!pn) return;
+  function redraw(){ var y = window.pageYOffset; pn.outerHTML = gosiNotesPanelHTML(); wireGosiNotesPanel(); window.scrollTo(0, y); }
+  $all('.gn-row', pn).forEach(function(row){
+    var id = row.getAttribute('data-id'), t = $('.gn-txt', row);
+    $('[data-gn="save"]', row).onclick = async function(){ try{ await gosiNoteSave(id, t.value); toast(t.value.trim() ? 'حُفظت الملاحظة' : 'حُذفت الملاحظة'); redraw(); }catch(e){ toast('تعذّر الحفظ: ' + ((e && e.message) || e)); } };
+    t.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('[data-gn="save"]', row).click(); } });
+    $('[data-gn="del"]', row).onclick = async function(){ if(!confirm('حذف هذه الملاحظة؟')) return; try{ await gosiNoteSave(id, ''); toast('حُذفت الملاحظة'); redraw(); }catch(e){ toast('تعذّر الحذف: ' + ((e && e.message) || e)); } };
+  });
+  $('#gnAdd').onclick = async function(){
+    var w = $('#gnWho').value.trim(), m = /(\d{6,})\s*$/.exec(w.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x660); })), id = m ? m[1] : '';
+    if(!id && w){ var q = w.toLowerCase(), c = (DATA && DATA.employees || []).concat(DATA && DATA.other_contracts || []).filter(function(e){ return e.name && e.name.toLowerCase().indexOf(q) > -1 && digitsOf(e.national_id); }); if(c.length === 1) id = digitsOf(c[0].national_id); }
+    var v = $('#gnTxt').value.trim();
+    if(!id) return toast('اختر الموظف من القائمة (الاسم ثم رقم الهوية).');
+    if(!v) return toast('اكتب نص الملاحظة.');
+    try{ await gosiNoteSave(id, v); toast('أُضيفت الملاحظة'); redraw(); }catch(e){ toast('تعذّر الحفظ: ' + ((e && e.message) || e)); }
+  };
+  $('#gnTxt').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('#gnAdd').click(); } });
+}
 async function saveGosi(){
   var b = $('#gsSave'); if(b){ b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try{
     if(!FB.ok || S.role !== 'admin') throw new Error('الحفظ للأدمن فقط.');
-    await FB.db.doc('fin/gosi').set({ saved_at: new Date().toISOString(), by: S.username || '', s: JSON.stringify(GOSI_NEW) });
+    await FB.db.doc('fin/gosi').set({ saved_at: new Date().toISOString(), by: S.username || '', s: JSON.stringify(GOSI_NEW) }, { merge: true });
     GOSI_SAVED = GOSI_NEW; GOSI_NEW = null; GOSI_FILES = [];
     toast('حُفظت نتيجة المطابقة. تظهر لك هنا في كل مرة حتى ترفع فواتير شهر جديد.');
     RENDERERS.monthly();
@@ -3936,9 +4002,10 @@ function gosiSectionHTML(){
   var model = gosiModel(res, {}), sum = model.tables[0].rows, T = sum[sum.length - 1];
   var wage = res.rows.filter(function(r){ return r.status !== 'ok'; });
   var stBadge = function(s){ return '<span class="badge ' + (s === 'low' ? 'danger' : 'warn') + '" title="' + GOSI_ST[s] + '">' + (s === 'low' ? 'التأمينات أقل' : 'التأمينات أعلى') + '</span>'; };
-  var mism = wage.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [r.name, r.ent, stBadge(r.status), r.diff, r.pct]; })
-    .concat(res.payOnly.map(function(p){ return [p.name, '—', '<span class="badge danger">غير مسجل</span>', p.sub, null]; }))
-    .concat(res.gosiOnly.map(function(g){ return [g.name, g.ent, '<span class="badge warn">ليس في المسير</span>', -g.wage, null]; }));
+  var noteIn = function(id){ var v = GOSI_NOTES[id] || ''; return '<input class="gs-note' + (v ? ' has' : '') + '" data-id="' + esc(id) + '" value="' + esc(v) + '" placeholder="أضف ملاحظة…" maxlength="300" title="' + esc(v || 'ملاحظة على هذا الفرق — تُحفظ عند الخروج من الخانة') + '">'; };
+  var mism = wage.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [r.name, r.ent, stBadge(r.status), r.diff, r.pct, noteIn(r.id)]; })
+    .concat(res.payOnly.map(function(p){ return [p.name, '—', '<span class="badge danger">غير مسجل</span>', p.sub, null, noteIn(p.id)]; }))
+    .concat(res.gosiOnly.map(function(g){ return [g.name, g.ent, '<span class="badge warn">ليس في المسير</span>', -g.wage, null, noteIn(g.id)]; }));
   var extra = (GOSI_NEW ? '<button class="btn sm" id="gsSave">حفظ النتيجة</button><button class="btn ghost sm" id="gsClear">إلغاء</button>' : '') +
     '<button class="btn ghost sm" id="gsXl">Excel</button><button class="btn ghost sm" id="gsPdf">PDF</button>';
   return '<div id="gsSec">' + head(extra) +
@@ -3950,11 +4017,11 @@ function gosiSectionHTML(){
       kpi('في المسير وغير مسجلين', fmtNum(res.payOnly.length), 'لا يوجد لهم اشتراك في الفواتير', res.payOnly.length ? 'c-warn' : '') +
       kpi('مسجلون وغير موجودين بالمسير', fmtNum(res.gosiOnly.length), 'تحقق من الاستبعاد من التأمينات', res.gosiOnly.length ? 'c-warn' : '') +
     '</div>' +
-    '<div class="grid-2e">' +
+    '<div class="gs-grid">' +
       tableHTML({ title: 'حسب الجهة', head: ['الجهة', 'الموظفون', 'مطابق', 'غير مطابق', 'صافي الفرق', 'الانحراف'],
         rows: sum.map(function(r){ var x = [r[0], r[2], r[3], r[4] + r[5], r[8], r[9]]; x.cls = r.cls; return x; }), num: [1, 2, 3, 4, 5], dec: { 5: 2 }, pct: [5] }, { count: false }) +
-      '<div class="pr-alert">' + tableHTML({ title: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', head: ['الاسم', 'الجهة', 'النوع', 'الفرق', 'الانحراف'],
-        rows: mism, num: [3, 4], dec: { 4: 1 }, pct: [4], html: [2] }, { scroll: true }) + '</div>' +
+      '<div class="pr-alert">' + tableHTML({ title: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', head: ['الاسم', 'الجهة', 'النوع', 'الفرق', 'الانحراف', 'ملاحظات'],
+        rows: mism, num: [3, 4], dec: { 4: 1 }, pct: [4], html: [2, 5] }, { scroll: true }) + '</div>' +
     '</div>' +
     '<details class="pr-more panel"><summary>التفاصيل الكاملة لكل موظف (' + res.rows.length + ')</summary>' + tableHTML(model.tables[2], { bare: true }) + '</details>' +
     '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>' +
@@ -3970,6 +4037,18 @@ function wireGosi(){
   var sv = $('#gsSave'); if(sv) sv.addEventListener('click', saveGosi);
   var cl = $('#gsClear'); if(cl) cl.addEventListener('click', function(){ GOSI_FILES = []; GOSI_NEW = null; RENDERERS.monthly(); });
   var res = GOSI_NEW || GOSI_SAVED;
+  $all('.gs-note').forEach(function(inp){
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } });
+    inp.addEventListener('change', async function(){
+      var id = inp.getAttribute('data-id'), v = inp.value.replace(/\s+/g, ' ').trim(), old = GOSI_NOTES[id] || '';
+      if(v === old) return;
+      try{
+        await gosiNoteSave(id, v);
+        inp.classList.toggle('has', !!v); inp.title = v || 'ملاحظة على هذا الفرق — تُحفظ عند الخروج من الخانة';
+        toast(v ? 'حُفظت الملاحظة' : 'حُذفت الملاحظة');
+      }catch(e){ inp.value = old; toast('تعذّر حفظ الملاحظة: ' + ((e && e.message) || e)); }
+    });
+  });
   var xl = $('#gsXl'); if(xl) xl.addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'xlsx'); });
   var pd = $('#gsPdf'); if(pd) pd.addEventListener('click', function(){ exportModel(gosiModel(res, {}), 'pdf'); });
 }
@@ -4659,6 +4738,7 @@ RENDERERS.data = function(){
     '</div>' +
     attPanelHTML() +
     xpPanelData() +
+    gosiNotesPanelHTML() +
     '<div class="sec-title">تعديل البيانات الرئيسية</div>' +
     (HR_STATE === 'ready' ? '<div class="ds-list" id="dsList"></div><div id="edBox" style="margin-top:14px"></div>'
       : '<div class="empty-state">ستظهر جداول التعديل بعد حفظ أول ملف.</div>') +
@@ -4669,7 +4749,7 @@ RENDERERS.data = function(){
       '<li>ملفات Google هي الأصل: أي تعديل يدوي من الجداول أعلاه يُستبدل عند أول تعديل لاحق في الملف.</li>' +
     '</ol></div>';
 
-  wireAttPanel(); wireXpPanel();
+  wireAttPanel(); wireXpPanel(); wireGosiNotesPanel();
   if(HR_STATE === 'ready'){ renderDsList(); if(ED) renderEditor(); }
 };
 
@@ -5065,6 +5145,7 @@ function startPrivateTier(tier){
     var docs = docsOf(snap);
     SYNC = (S.role === 'admin' && docs.sync) ? docs.sync : null;
     GOSI_SAVED = null; if(S.role === 'admin' && docs.gosi && docs.gosi.s){ try{ GOSI_SAVED = JSON.parse(docs.gosi.s); }catch(e){} }
+    GOSI_NOTES = (S.role === 'admin' && docs.gosi && docs.gosi.notes) || {};
     var a = assemble(docs);
     if(a.state === 'partial') return;
     if(a.state === 'empty'){ DATA = null; HRMETA = null; REPORT = null; HR_STATE = 'empty'; refreshView(); return; }
@@ -5082,7 +5163,7 @@ function startPrivateTier(tier){
 function emptyData(){ var d = {}; DS_KEYS.forEach(function(k){ d[k] = []; }); return d; }
 function resetData(){
   DATA = null; HRMETA = null; REPORT = null; ED = null; UP = null; USERS = null;
-  GOSI_SAVED = null; GOSI_NEW = null; GOSI_FILES = [];
+  GOSI_SAVED = null; GOSI_NEW = null; GOSI_FILES = []; GOSI_NOTES = {};
   try{ deriveFromData(emptyData()); }catch(e){}
 }
 function recomputeReport(){
@@ -5353,7 +5434,8 @@ function refreshView(){
   var typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && $('#view').contains(ae);
   var editing = state.tab === 'data' && ED && edChanges();
   var formTab = (state.tab === 'login' && !S.user) || state.tab === 'account' || state.tab === 'users';
-  if(!editing && !(typing && formTab)) renderView();
+  var noteTyping = typing && ae.closest && !!ae.closest('.gs-note, #gnPanel');
+  if(!editing && !(typing && formTab) && !noteTyping) renderView();
   window.scrollTo(0, y);
 }
 
@@ -5423,7 +5505,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261228b"></script>
-<script src="docs.js?v=20261228b"></script><script src="idcard.js?v=20261228b"></script>
-<script src="shamind.js?v=20261228b"></script>
+<script src="docs-data.js?v=20261229a"></script>
+<script src="docs.js?v=20261229a"></script><script src="idcard.js?v=20261229a"></script>
+<script src="shamind.js?v=20261229a"></script>
 </body></html>
