@@ -248,7 +248,8 @@ button,input,select{font-family:inherit;color:inherit}
 .grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:16px}
 .grid-2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 .gs-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;margin-bottom:16px}@media (max-width:1100px){.gs-grid{grid-template-columns:1fr}}
-.gs-note{width:100%;min-width:170px;height:30px;padding:0 8px;border:1px dashed var(--border);border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px}.gs-note:hover{border-color:var(--accent)}.gs-note:focus{outline:2px solid var(--accent);outline-offset:1px;border-style:solid;background:var(--surface)}.gs-note.has{border-style:solid;background:var(--accent-soft)}
+.gs-note{width:100%;min-width:170px;height:30px;padding:0 8px;border:1px dashed var(--border);border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px}.gs-fix{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-size:12.5px;color:var(--ink-soft)}.gs-fix input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}.gs-fixed{margin-bottom:16px}
+.gs-note:hover{border-color:var(--accent)}.gs-note:focus{outline:2px solid var(--accent);outline-offset:1px;border-style:solid;background:var(--surface)}.gs-note.has{border-style:solid;background:var(--accent-soft)}
 .gn-list{display:flex;flex-direction:column;gap:8px}.gn-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2.5fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px}.gn-row b{display:block;font-size:13px}.gn-row small{color:var(--ink-faint);font-size:11.5px}.gn-row input{width:100%}.gn-add{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2.5fr) auto;gap:10px;align-items:center;margin-top:12px}@media (max-width:700px){.gn-row,.gn-add{grid-template-columns:1fr}}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
 .grid-2>*,.grid-2e>*,.grid-3>*{min-width:0}
@@ -3639,6 +3640,7 @@ function periodReportModel(st){
 }
 /* ---------------- GOSI match ---------------- */
 var GOSI_SAVED = null;   // last saved comparison (fin/gosi), admin only
+var GOSI_FIXED = {};     // national IDs the admin marked «تم التصحيح» (fin/gosi.fixed); cleared when new invoices are saved
 var GOSI_NOTES = {};     // admin's note per national ID on a GOSI difference (fin/gosi.notes); kept when a new month is compared
 var GOSI_NEW = null;     // just computed, not saved yet
 var GOSI_FILES = [];     // parsed uploads waiting to be compared
@@ -3718,15 +3720,66 @@ function gosiCompare(files){
     pay.forEach(function(p){ contracts = contracts.concat(p.rows); });
     source = 'مسير الرواتب المرفوع: ' + pay.map(function(p){ return p.file; }).join('، ');
   } else {
-    (DATA.employees || []).forEach(function(e){
-      var id = digitsOf(e.national_id); if(!id) return;
-      contracts.push({ id: id, name: e.name, emp: e.employee_id || '', loc: e.branch || '', basic: e.basic || 0, housing: e.housing || 0,
-        transport: e.transport || 0, other: (e.food || 0) + (e.additional || 0) });
-    });
-    source = 'بيانات الموظفين المحفوظة في الموقع (العقود)';
+    contracts = gosiSiteContracts();
+    source = GOSI_SITE_SRC;
   }
   var G = {};
   gosi.forEach(function(f){ f.rows.forEach(function(r){ G[r.id] = { r: r, ent: f.label, est: f.est.name }; }); });
+  var periods = gosi.map(function(f){ return f.period; }).filter(Boolean);
+  var m = gosiMatch(contracts, G);
+  return {
+    created_at: new Date().toISOString(), source: source, period: periods.length ? periods[0] : '',
+    ests: gosi.map(function(f){ return { label: f.label, name: f.est.name, no: f.est.no, n: f.rows.length, file: f.file }; }),
+    rows: m.rows, payOnly: m.payOnly, gosiOnly: m.gosiOnly
+  };
+}
+var GOSI_SITE_SRC = 'بيانات الموظفين المحفوظة في الموقع (العقود)';
+function gosiSiteContracts(){
+  var out = [];
+  (DATA && DATA.employees || []).forEach(function(e){
+    var id = digitsOf(e.national_id); if(!id) return;
+    out.push({ id: id, name: e.name, emp: e.employee_id || '', loc: e.branch || '', basic: e.basic || 0, housing: e.housing || 0,
+      transport: e.transport || 0, other: (e.food || 0) + (e.additional || 0) });
+  });
+  return out;
+}
+/* the saved comparison, redone against today's contracts: salaries corrected in the sheet show as matched at once.
+   GOSI wages stay those of the last uploaded invoices. A comparison made from an uploaded payroll file is kept as saved. */
+function gosiLive(res){ return gosiApplyFixed(gosiRecalc(res)); }
+/* rows marked «تم التصحيح» count as matched (the GOSI wage is taken as corrected to the contract); kept aside to undo */
+function gosiApplyFixed(res){
+  if(!res || !Object.keys(GOSI_FIXED).length) return res;
+  var out = {}, fx = [];
+  Object.keys(res).forEach(function(k){ out[k] = res[k]; });
+  out.rows = res.rows.map(function(r){
+    if(r.status === 'ok' || !GOSI_FIXED[r.id]) return r;
+    fx.push({ id: r.id, name: r.name, ent: r.ent, kind: GOSI_ST[r.status], diff: r.diff });
+    var c = {}; Object.keys(r).forEach(function(k){ c[k] = r[k]; }); c.wage = r.sub; c.diff = 0; c.pct = 0; c.status = 'ok'; return c;
+  });
+  out.payOnly = res.payOnly.filter(function(r){ if(!GOSI_FIXED[r.id]) return true; fx.push({ id: r.id, name: r.name, ent: '—', kind: 'غير مسجل في التأمينات', diff: r.sub }); return false; });
+  out.gosiOnly = res.gosiOnly.filter(function(r){ if(!GOSI_FIXED[r.id]) return true; fx.push({ id: r.id, name: r.name, ent: r.ent, kind: 'مسجل وغير موجود في المسير', diff: -r.wage }); return false; });
+  out.fixed = fx;
+  return out;
+}
+async function gosiFixSave(id, on){
+  if(!FB.ok || S.role !== 'admin') throw new Error('للأدمن فقط.');
+  var old = GOSI_FIXED[id], ch = {}; ch[id] = on ? new Date().toISOString().slice(0, 10) : firebase.firestore.FieldValue.delete();
+  if(on) GOSI_FIXED[id] = ch[id]; else delete GOSI_FIXED[id];
+  try{ await FB.db.doc('fin/gosi').set({ fixed: ch }, { merge: true }); }
+  catch(e){ if(old) GOSI_FIXED[id] = old; else delete GOSI_FIXED[id]; throw e; }
+}
+function gosiRecalc(res){
+  if(!res || res.source !== GOSI_SITE_SRC || !DATA || !(DATA.employees || []).length) return res;
+  var G = {};
+  res.rows.forEach(function(r){ G[r.id] = { r: { id: r.id, name: r.gname, nat: r.nat, wage: r.wage }, ent: r.ent, est: '' }; });
+  res.gosiOnly.forEach(function(g){ G[g.id] = { r: { id: g.id, name: g.name, nat: g.nat, wage: g.wage }, ent: g.ent, est: g.est }; });
+  res.rows.forEach(function(r){ var e = res.ests.filter(function(x){ return x.label === r.ent; })[0]; if(e) G[r.id].est = e.name; });
+  var m = gosiMatch(gosiSiteContracts(), G), out = {};
+  Object.keys(res).forEach(function(k){ out[k] = res[k]; });
+  out.rows = m.rows; out.payOnly = m.payOnly; out.gosiOnly = m.gosiOnly;
+  return out;
+}
+function gosiMatch(contracts, G){
   var seen = {}, rows = [], payOnly = [];
   contracts.forEach(function(c){
     if(seen[c.id]) return; seen[c.id] = 1;
@@ -3740,12 +3793,7 @@ function gosiCompare(files){
   });
   var gosiOnly = [];
   Object.keys(G).forEach(function(id){ if(!seen[id]) gosiOnly.push({ ent: G[id].ent, est: G[id].est, name: G[id].r.name, id: id, nat: G[id].r.nat, wage: G[id].r.wage }); });
-  var periods = gosi.map(function(f){ return f.period; }).filter(Boolean);
-  return {
-    created_at: new Date().toISOString(), source: source, period: periods.length ? periods[0] : '',
-    ests: gosi.map(function(f){ return { label: f.label, name: f.est.name, no: f.est.no, n: f.rows.length, file: f.file }; }),
-    rows: rows, payOnly: payOnly, gosiOnly: gosiOnly
-  };
+  return { rows: rows, payOnly: payOnly, gosiOnly: gosiOnly };
 }
 var GOSI_ST = { ok: 'مطابق', low: 'التأمينات أقل من العقد', high: 'التأمينات أعلى من العقد' };
 var ENT_ORDER = ['الشركة', 'المجمع', 'المعمل'];
@@ -3843,7 +3891,7 @@ async function gosiNoteSave(id, v){
 }
 /* who a national ID is, and its difference in the current comparison */
 function gosiWho(id){
-  var res = GOSI_NEW || GOSI_SAVED, hit = null;
+  var res = gosiLive(GOSI_NEW || GOSI_SAVED), hit = null;
   if(res){
     res.rows.some(function(r){ if(r.id === id){ hit = { name: r.name, info: r.status === 'ok' ? 'مطابق حاليًا' : (GOSI_ST[r.status] + ' · الفرق ' + fmtNum(r.diff) + ' ر.س') }; return true; } });
     if(!hit) res.payOnly.some(function(r){ if(r.id === id){ hit = { name: r.name, info: 'غير مسجل في التأمينات' }; return true; } });
@@ -3856,7 +3904,7 @@ function gosiWho(id){
 function gosiNotesPanelHTML(){
   if(S.role !== 'admin') return '';
   var ids = Object.keys(GOSI_NOTES).sort(function(a, b){ return gosiWho(a).name.localeCompare(gosiWho(b).name, 'ar'); });
-  var res = GOSI_NEW || GOSI_SAVED, seen = {}, opts = [];
+  var res = gosiLive(GOSI_NEW || GOSI_SAVED), seen = {}, opts = [];
   function opt(id, name, tag){ if(!id || seen[id]) return; seen[id] = 1; opts.push('<option value="' + esc(name + ' — ' + id) + '">' + esc(tag) + '</option>'); }
   if(res){
     res.rows.filter(function(r){ return r.status !== 'ok'; }).forEach(function(r){ opt(r.id, r.name, GOSI_ST[r.status]); });
@@ -3897,7 +3945,8 @@ async function saveGosi(){
   var b = $('#gsSave'); if(b){ b.disabled = true; b.textContent = 'جاري الحفظ…'; }
   try{
     if(!FB.ok || S.role !== 'admin') throw new Error('الحفظ للأدمن فقط.');
-    await FB.db.doc('fin/gosi').set({ saved_at: new Date().toISOString(), by: S.username || '', s: JSON.stringify(GOSI_NEW) }, { merge: true });
+    await FB.db.doc('fin/gosi').set({ saved_at: new Date().toISOString(), by: S.username || '', s: JSON.stringify(GOSI_NEW), fixed: firebase.firestore.FieldValue.delete() }, { merge: true });
+    GOSI_FIXED = {};
     GOSI_SAVED = GOSI_NEW; GOSI_NEW = null; GOSI_FILES = [];
     toast('حُفظت نتيجة المطابقة. تظهر لك هنا في كل مرة حتى ترفع فواتير شهر جديد.');
     RENDERERS.monthly();
@@ -3989,7 +4038,7 @@ function drawTurnover(M){
 
 /* GOSI deviation: four figures, the per-entity summary and the mismatch list side by side */
 function gosiSectionHTML(){
-  var res = GOSI_NEW || GOSI_SAVED;
+  var res = gosiLive(GOSI_NEW || GOSI_SAVED);
   var upBtn = '<label class="btn ghost sm" style="cursor:pointer">' + (res ? 'رفع فواتير جديدة' : 'رفع فواتير التأمينات') +
     '<input type="file" id="gsFile" accept=".xlsx,.xls" multiple hidden></label>';
   var head = function(extra){
@@ -4003,9 +4052,14 @@ function gosiSectionHTML(){
   var wage = res.rows.filter(function(r){ return r.status !== 'ok'; });
   var stBadge = function(s){ return '<span class="badge ' + (s === 'low' ? 'danger' : 'warn') + '" title="' + GOSI_ST[s] + '">' + (s === 'low' ? 'التأمينات أقل' : 'التأمينات أعلى') + '</span>'; };
   var noteIn = function(id){ var v = GOSI_NOTES[id] || ''; return '<input class="gs-note' + (v ? ' has' : '') + '" data-id="' + esc(id) + '" value="' + esc(v) + '" placeholder="أضف ملاحظة…" maxlength="300" title="' + esc(v || 'ملاحظة على هذا الفرق — تُحفظ عند الخروج من الخانة') + '">'; };
-  var mism = wage.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [r.name, r.ent, stBadge(r.status), r.diff, r.pct, noteIn(r.id)]; })
-    .concat(res.payOnly.map(function(p){ return [p.name, '—', '<span class="badge danger">غير مسجل</span>', p.sub, null, noteIn(p.id)]; }))
-    .concat(res.gosiOnly.map(function(g){ return [g.name, g.ent, '<span class="badge warn">ليس في المسير</span>', -g.wage, null, noteIn(g.id)]; }));
+  var fixIn = function(id){ return '<label class="gs-fix" title="صححت الفرق؟ أشّر هنا فيختفي من القائمة ويُحسب مطابقًا"><input type="checkbox" data-fix="' + esc(id) + '"> تم</label>'; };
+  var mism = wage.slice().sort(function(a, b){ return Math.abs(b.pct) - Math.abs(a.pct); }).map(function(r){ return [r.name, r.ent, stBadge(r.status), r.diff, r.pct, noteIn(r.id), fixIn(r.id)]; })
+    .concat(res.payOnly.map(function(p){ return [p.name, '—', '<span class="badge danger">غير مسجل</span>', p.sub, null, noteIn(p.id), fixIn(p.id)]; }))
+    .concat(res.gosiOnly.map(function(g){ return [g.name, g.ent, '<span class="badge warn">ليس في المسير</span>', -g.wage, null, noteIn(g.id), fixIn(g.id)]; }));
+  var fixed = res.fixed || [];
+  var fixedHTML = fixed.length ? '<details class="pr-more panel gs-fixed"><summary>تم تصحيحها (' + fixed.length + ') — تُحسب مطابقة حتى ترفع فواتير جديدة</summary><div class="gn-list">' +
+    fixed.map(function(f){ return '<div class="gn-row"><div><b>' + esc(f.name) + '</b><small>' + esc(f.ent + ' · ' + f.kind + ' · الفرق كان ' + fmtNum(f.diff) + ' ر.س · أُشّر ' + (GOSI_FIXED[f.id] || '')) + '</small></div><div>' + esc(GOSI_NOTES[f.id] || '') + '</div><div class="btn-row"><button class="btn ghost sm" data-unfix="' + esc(f.id) + '">إرجاعه للقائمة</button></div></div>'; }).join('') +
+    '</div></details>' : '';
   var extra = (GOSI_NEW ? '<button class="btn sm" id="gsSave">حفظ النتيجة</button><button class="btn ghost sm" id="gsClear">إلغاء</button>' : '') +
     '<button class="btn ghost sm" id="gsXl">Excel</button><button class="btn ghost sm" id="gsPdf">PDF</button>';
   return '<div id="gsSec">' + head(extra) +
@@ -4020,10 +4074,11 @@ function gosiSectionHTML(){
     '<div class="gs-grid">' +
       tableHTML({ title: 'حسب الجهة', head: ['الجهة', 'الموظفون', 'مطابق', 'غير مطابق', 'صافي الفرق', 'الانحراف'],
         rows: sum.map(function(r){ var x = [r[0], r[2], r[3], r[4] + r[5], r[8], r[9]]; x.cls = r.cls; return x; }), num: [1, 2, 3, 4, 5], dec: { 5: 2 }, pct: [5] }, { count: false }) +
-      '<div class="pr-alert">' + tableHTML({ title: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', head: ['الاسم', 'الجهة', 'النوع', 'الفرق', 'الانحراف', 'ملاحظات'],
-        rows: mism, num: [3, 4], dec: { 4: 1 }, pct: [4], html: [2, 5] }, { scroll: true }) + '</div>' +
-    '</div>' +
+      '<div class="pr-alert">' + tableHTML({ title: 'عدم التطابق', empty: 'لا يوجد عدم تطابق — كل الأجور والقيود مطابقة', head: ['الاسم', 'الجهة', 'النوع', 'الفرق', 'الانحراف', 'ملاحظات', 'تم التصحيح'],
+        rows: mism, num: [3, 4], dec: { 4: 1 }, pct: [4], html: [2, 5, 6] }, { scroll: true }) + '</div>' +
+    '</div>' + fixedHTML +
     '<details class="pr-more panel"><summary>التفاصيل الكاملة لكل موظف (' + res.rows.length + ')</summary>' + tableHTML(model.tables[2], { bare: true }) + '</details>' +
+    (res.source === GOSI_SITE_SRC ? '<div class="legend-row"><span>تُقارن رواتب العقود الحالية (تتحدث مع كل تعديل في الشيت) بالأجور المسجلة في آخر فواتير تأمينات مرفوعة (' + esc(res.period || '—') + '). إذا صححت الأجر في التأمينات نفسها، ارفع فواتير الشهر الجديد.</span></div>' : '') +
     '<div class="legend-row"><span>' + esc(model.notes[0]) + '</span></div>' +
   '</div>';
 }
@@ -4036,7 +4091,20 @@ function wireGosi(){
   sec.addEventListener('drop', function(e){ var l = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); if(l.length) handleGosiFiles(l); });
   var sv = $('#gsSave'); if(sv) sv.addEventListener('click', saveGosi);
   var cl = $('#gsClear'); if(cl) cl.addEventListener('click', function(){ GOSI_FILES = []; GOSI_NEW = null; RENDERERS.monthly(); });
-  var res = GOSI_NEW || GOSI_SAVED;
+  var res = gosiLive(GOSI_NEW || GOSI_SAVED);
+  $all('[data-fix]').forEach(function(cb){
+    cb.addEventListener('change', async function(){
+      var id = cb.getAttribute('data-fix'); cb.disabled = true;
+      try{ await gosiFixSave(id, true); toast('تم — حُذف من قائمة عدم التطابق'); RENDERERS.monthly(); }
+      catch(e){ cb.checked = false; cb.disabled = false; toast('تعذّر الحفظ: ' + ((e && e.message) || e)); }
+    });
+  });
+  $all('[data-unfix]').forEach(function(b){
+    b.addEventListener('click', async function(){
+      try{ await gosiFixSave(b.getAttribute('data-unfix'), false); toast('أُرجع إلى قائمة عدم التطابق'); RENDERERS.monthly(); }
+      catch(e){ toast('تعذّر الحفظ: ' + ((e && e.message) || e)); }
+    });
+  });
   $all('.gs-note').forEach(function(inp){
     inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } });
     inp.addEventListener('change', async function(){
@@ -5146,6 +5214,7 @@ function startPrivateTier(tier){
     SYNC = (S.role === 'admin' && docs.sync) ? docs.sync : null;
     GOSI_SAVED = null; if(S.role === 'admin' && docs.gosi && docs.gosi.s){ try{ GOSI_SAVED = JSON.parse(docs.gosi.s); }catch(e){} }
     GOSI_NOTES = (S.role === 'admin' && docs.gosi && docs.gosi.notes) || {};
+    GOSI_FIXED = (S.role === 'admin' && docs.gosi && docs.gosi.fixed) || {};
     var a = assemble(docs);
     if(a.state === 'partial') return;
     if(a.state === 'empty'){ DATA = null; HRMETA = null; REPORT = null; HR_STATE = 'empty'; refreshView(); return; }
@@ -5163,7 +5232,7 @@ function startPrivateTier(tier){
 function emptyData(){ var d = {}; DS_KEYS.forEach(function(k){ d[k] = []; }); return d; }
 function resetData(){
   DATA = null; HRMETA = null; REPORT = null; ED = null; UP = null; USERS = null;
-  GOSI_SAVED = null; GOSI_NEW = null; GOSI_FILES = []; GOSI_NOTES = {};
+  GOSI_SAVED = null; GOSI_NEW = null; GOSI_FILES = []; GOSI_NOTES = {}; GOSI_FIXED = {};
   try{ deriveFromData(emptyData()); }catch(e){}
 }
 function recomputeReport(){
@@ -5505,7 +5574,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 })();
 </script>
-<script src="docs-data.js?v=20261229a"></script>
-<script src="docs.js?v=20261229a"></script><script src="idcard.js?v=20261229a"></script>
-<script src="shamind.js?v=20261229a"></script>
+<script src="docs-data.js?v=20261229c"></script>
+<script src="docs.js?v=20261229c"></script><script src="idcard.js?v=20261229c"></script>
+<script src="shamind.js?v=20261229c"></script>
 </body></html>
