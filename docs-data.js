@@ -34,10 +34,20 @@ T('interview_eval', 'emp', 'استمارة تقييم متقدم (مقابلة)'
   '<p>التقرير العام للمقابلة — General Comments for the Interview: {{تقرير المقابلة الإدارية|a}}</p><p>أجرى المقابلة — Interviewed By: {{اسم المقابِل الإداري}}</p><p>القرار النهائي — Final Decision: [[cb الموافقة Accepted]] &nbsp; [[cb عدم الموافقة Not Accepted]]</p><p>توقيع مدير الموارد البشرية — HR Manager Sign.: [[sig مدير الموارد البشرية]] &nbsp; التاريخ — Date: {{تاريخ القرار|d}}</p>');
 
 T('work_start', 'emp', 'مباشرة عمل', 'Work Commencement Form',
-  '<h2>مباشرة عمل — WORK COMMENCEMENT FORM</h2>' + TB([R('المسمى الوظيفي<br><small>JOB TITLE</small>', '{{المسمى الوظيفي}}', '30%'), R('اسم الموظف<br><small>EMPLOYEE NAME</small>', '{{الاسم}}'), R('تاريخ المباشرة<br><small>STARTING DATE</small>', '{{تاريخ المباشرة|d}}'), R('الإدارة<br><small>DEPARTMENT</small>', '{{القسم}}'),
-    R('سبب مباشرة العمل<br><small>REASON FOR REPORTING</small>', '<p>[[cb تعيين جديد — New Appointment]]</p><p>[[cb عودة من إجازة — Returned from Vacation]]</p><p>[[cb إجازة مرضية — Sick Leave]]</p><p>[[cb اضطرارية — Emergency]]</p><p>[[cb أخرى (حدد) — Other (Specify):]] {{سبب آخر}}</p>')]) +
-  '<p>&nbsp;</p>[[sigrow الموظف|مدير الموارد البشرية|المدير العام]]<p class="sm sub ctr">توقيع الموظف — Employee signature &nbsp;|&nbsp; مدير الموارد البشرية — HR Manager &nbsp;|&nbsp; المدير العام — General Manager</p>');
-
+  /* the company's own form, box for box: sizes in mm measured from the original PDF */
+  '<h2 class="wsf-h">مباشرة عمل&nbsp; WORK&nbsp; COMMENCEMENT FORM</h2><div class="wsf">' +
+  '<table class="wsf-t"><tbody>' +
+  '<tr><td class="wl"><div>المسمى الوظيفي&nbsp; JOB TITLE :</div></td><td class="wg"></td><td class="wv"><div>{{المسمى الوظيفي}}</div></td></tr>' +
+  '<tr><td class="wl"><div>اسم الموظف&nbsp; EMPLOYEE NAME:</div></td><td class="wg"></td><td class="wv"><div>{{الاسم}}</div></td></tr>' +
+  '<tr><td class="wl"><div>تاريخ المباشرة&nbsp; STARTING DATE:</div></td><td class="wg"></td><td class="wv"><div>{{تاريخ المباشرة|d}}</div></td></tr>' +
+  '<tr><td class="wl"><div>الإدارة&nbsp; DEPARTMENT :</div></td><td class="wg"></td><td class="wv"><div>{{القسم}}</div></td></tr>' +
+  '<tr class="wsr"><td class="wl"><div>سبب مباشرة العمل<br>REASON FOR REPORTING:</div></td><td class="wg"></td><td class="wc">' +
+    '<p>[[cb]]<span>تعيين جديد&nbsp; New Appointment</span></p><p>[[cb]]<span>عودة من إجازة&nbsp; Returned from Vacation</span></p>' +
+    '<p>[[cb]]<span>إجازة مرضية&nbsp; Sick Leave</span></p><p>[[cb]]<span>اضطرارية&nbsp; Emergency</span></p>' +
+    '<p>[[cb]]<span>أخرى (حدد)&nbsp; <span dir="ltr">Other (Specify)</span></span></p><div class="wo">{{سبب آخر}}</div></td></tr>' +
+  '</tbody></table>' +
+  '<table class="wsf-s"><tbody><tr class="wsl"><td>توقيع الموظف&nbsp; Employee signature</td><td class="wg"></td><td>المدير العام&nbsp; General Manager</td><td class="wg"></td><td>مدير الموارد البشرية&nbsp; HR Manager</td></tr>' +
+  '<tr><td class="wb">[[sig الموظف]]</td><td class="wg"></td><td class="wb">[[sig المدير العام]]</td><td class="wg"></td><td class="wb">[[sig مدير الموارد البشرية]]</td></tr></tbody></table></div>');
 T('training_start', 'emp', 'مباشرة فرصة تدريبية', 'Training Opportunity Commencement',
   '<h2>نموذج مباشرة فرصة تدريبية</h2>' + BAR('أولاً: بيانات المتدرب/ة') + TB([R4('الاسم الرباعي', '{{الاسم}}', 'رقم الهوية / الإقامة', '{{رقم الهوية}}'), R4('المؤهل العلمي', '{{المؤهل العلمي}}', 'رقم الجوال', '{{رقم الجوال}}')]) +
   BAR('ثانياً: بيانات الفرصة التدريبية') + TB([R('مسمى الفرصة التدريبية', '{{مسمى الفرصة التدريبية}}', '22%'), R4('الإدارة / القسم', '{{القسم}}', 'مقر التدريب', '{{مقر التدريب}}'), R4('المشرف المباشر', '{{المشرف المباشر}}', 'رقم التواصل', '{{رقم تواصل المشرف}}'), R4('تاريخ بداية التدريب', '{{تاريخ بداية التدريب|d}}', 'تاريخ نهاية التدريب', '{{تاريخ نهاية التدريب|d}}'), R4('أيام التدريب', '{{أيام التدريب}}', 'ساعات التدريب اليومية', '{{ساعات التدريب اليومية}}'),
